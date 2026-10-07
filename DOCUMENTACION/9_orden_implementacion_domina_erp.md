@@ -36,6 +36,7 @@ Cada etapa indica:
   8     `8_arquitectura_proyecto`                   Capas, paquetes, arranque, configuración, reglas de Swing
   9     `9_orden_implementacion` (este)             Orden de trabajo y qué consultar
   10    `10_estado_implementacion`                  Avance real y decisiones tomadas
+  11    `11_estructura_menus`                       Módulos, páginas y menú por rol
   --    `domina-erp-h2.sql`                         Estructura y datos iniciales en H2
   --    `domina-erp-postgresql.sql`                 Estructura y datos iniciales en PostgreSQL
 

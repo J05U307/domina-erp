@@ -85,4 +85,8 @@ implementación.
     Credenciales por defecto: **`admin` / `admin123`**. Las pruebas usan
     H2 en memoria (`src/test/resources/application-h2.properties`).
 -   **2.5** UI de login, usuarios y roles.
+    -   **2.5a Terminada.** `VentanaPrincipal` con sidebar de módulos y
+        `PaginaMenu` (menú por rol); estructura documentada en el doc 11.
+    -   **2.5b** Login real conectado a `AuthController`.
+
 -   **2.6** Pruebas del Service.
