@@ -6,7 +6,7 @@
 respecto al orden del doc 9 y las decisiones tomadas durante la
 implementación.
 
-Última actualización: Etapa 4 terminada.
+Última actualización: Etapa 5 terminada.
 
 ------------------------------------------------------------------------
 
@@ -19,7 +19,7 @@ implementación.
   2       Seguridad (CU-01, CU-02)                 Terminada
   3       Catálogos base                           Terminada
   4       Insumos                                  Terminada
-  5       Productos, variantes y recetas           Pendiente
+  5       Productos, variantes y recetas           Terminada
   6       Inventario                               Pendiente
   7       Clientes y proveedores                   Pendiente
   8       Compras                                  Pendiente
@@ -159,3 +159,32 @@ implementación.
     usa la regla literal `stock_actual <= stock_minimo`.
 -   Criterio de terminado cumplido: insumo creado con stock `0`, stock no
     editable desde el formulario, y filtro de bajo stock correcto.
+
+------------------------------------------------------------------------
+
+# 7. Avance de la Etapa 5
+
+-   **5.1-5.2 Terminadas.** Paquete `com.domina.erp.catalogo`: entidades
+    `Producto`, `VarianteProducto`, `Receta`, `DetalleReceta` (con
+    `cascade` + `orphanRemoval`) y enum `TipoProducto`; repositorios y
+    DTOs.
+-   **5.3 Terminada.** `ProductoService/Controller` (productos y
+    variantes). Lectura ADMIN/CAJERO; escritura ADMIN. Reglas: categoría
+    activa, `precio >= 0`, nombre de variante único por producto,
+    PREPARADO sin insumo de reventa, REVENTA exige insumo activo y tipo
+    fijo tras crear.
+-   **5.4 Terminada.** `RecetaService/Controller`
+    (`obtenerPorVariante`, `guardar` transaccional). Reglas: variante
+    PREPARADA, ≥1 insumo, insumos activos, `cantidad > 0`, sin repetidos.
+    `guardar` reemplaza los detalles (con `flush` previo para no chocar
+    con `UNIQUE(id_receta, id_insumo)`).
+-   **5.5 Terminada.** `VentanaProductos` (maestro-detalle) y
+    `VentanaRecetas`, con `FormularioProducto`, `FormularioVariante` y
+    `FormularioReceta`. `VarianteResponse` incluye `productoNombre` y el
+    campo calculado `vendible`.
+-   **5.6 Terminada.** Pruebas de `ProductoService` y `RecetaService`
+    (53 pruebas en total).
+-   Criterio de terminado cumplido: producto PREPARADO con variantes y
+    receta de varios insumos; REVENTA con variante vinculada a insumo;
+    recetas con insumo repetido, inactivo o cantidad `<= 0` rechazadas;
+    variante preparada sin receta marcada como no vendible.
