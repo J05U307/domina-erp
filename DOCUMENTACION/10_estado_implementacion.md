@@ -6,7 +6,7 @@
 respecto al orden del doc 9 y las decisiones tomadas durante la
 implementación.
 
-Última actualización: Etapa 3 terminada.
+Última actualización: Etapa 4 terminada.
 
 ------------------------------------------------------------------------
 
@@ -18,7 +18,7 @@ implementación.
   1       Base técnica compartida                  Terminada
   2       Seguridad (CU-01, CU-02)                 Terminada
   3       Catálogos base                           Terminada
-  4       Insumos                                  Pendiente
+  4       Insumos                                  Terminada
   5       Productos, variantes y recetas           Pendiente
   6       Inventario                               Pendiente
   7       Clientes y proveedores                   Pendiente
@@ -138,3 +138,24 @@ implementación.
 -   Criterio de terminado cumplido: listar, crear, editar y desactivar
     los tres catálogos; `factorBase` no acepta valores `<= 0`; los
     nombres duplicados se rechazan.
+
+------------------------------------------------------------------------
+
+# 6. Avance de la Etapa 4
+
+-   **4.1-4.3 Terminadas.** Paquete `com.domina.erp.inventario`:
+    entidad `Insumo` (`@ManyToOne` a `UnidadMedida`), `InsumoRepository`
+    con filtros `buscar` y `buscarBajoStock`, DTOs e
+    `InsumoService/Controller`.
+-   **4.4 Terminada.** Pantalla `VentanaInsumos` (filtros buscar, estado
+    y **solo bajo stock**, con paginación) + `FormularioInsumo` +
+    `InsumoTableModel`. El stock actual no se edita desde el formulario.
+-   **4.5 Terminada.** Pruebas de `InsumoService`: stock inicial `0`,
+    `actualizar` conserva el stock, unidad inexistente, `stockMinimo`
+    negativo, filtro `bajoStock` y permisos. 41 pruebas en total.
+-   Decisiones: se permiten nombres de insumo repetidos (la tabla no
+    tiene `UNIQUE(nombre)`); la unidad base puede cambiarse al editar;
+    lectura ADMIN/COMPRAS/ALMACEN y escritura ADMIN; el filtro bajo stock
+    usa la regla literal `stock_actual <= stock_minimo`.
+-   Criterio de terminado cumplido: insumo creado con stock `0`, stock no
+    editable desde el formulario, y filtro de bajo stock correcto.

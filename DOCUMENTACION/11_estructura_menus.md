@@ -94,7 +94,8 @@ en código está en `ui.comun.menu.PaginaMenu`.
     `Fuentes`, `Metricas`).
 -   Las páginas se reemplazan por pantallas reales en cada etapa; hasta
     entonces muestran un placeholder.
--   Pantallas implementadas hasta la Etapa 3: `USUARIOS`, `ROLES`,
-    `CATEGORIAS`, `UNIDADES`, `MEDIOS_PAGO`. El resto son placeholders.
+-   Pantallas implementadas hasta la Etapa 4: `USUARIOS`, `ROLES`,
+    `CATEGORIAS`, `UNIDADES`, `INSUMOS`, `MEDIOS_PAGO`. El resto son
+    placeholders.
 -   Las pantallas de catálogos abren en modo lectura si el rol no tiene
     permiso de escritura (botones de alta/edición/estado deshabilitados).
