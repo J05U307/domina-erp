@@ -6,7 +6,7 @@
 respecto al orden del doc 9 y las decisiones tomadas durante la
 implementación.
 
-Última actualización: Etapa 2 en curso.
+Última actualización: Etapa 2 en curso (2.5 terminada).
 
 ------------------------------------------------------------------------
 
@@ -84,9 +84,17 @@ implementación.
     `cerrarSesion`, `usuarioActual`) y seed del administrador inicial.
     Credenciales por defecto: **`admin` / `admin123`**. Las pruebas usan
     H2 en memoria (`src/test/resources/application-h2.properties`).
--   **2.5** UI de login, usuarios y roles.
+-   **2.5 Terminada.** UI de login, usuarios y roles.
     -   **2.5a Terminada.** `VentanaPrincipal` con sidebar de módulos y
         `PaginaMenu` (menú por rol); estructura documentada en el doc 11.
-    -   **2.5b** Login real conectado a `AuthController`.
+    -   **2.5b Terminada.** Login real conectado a `AuthController`; abre
+        `VentanaPrincipal` y permite cerrar sesión.
+    -   **2.5c Terminada.** Pantalla de roles (`VentanaRoles` +
+        `FormularioRol` + `RolTableModel`).
+    -   **2.5d Terminada.** Pantalla de usuarios (`VentanaUsuarios` +
+        `FormularioUsuario` + `UsuarioTableModel`), con filtros y
+        paginación.
+    -   Interfaz `ui.comun.PantallaModulo` para registrar pantallas en la
+        ventana principal.
 
 -   **2.6** Pruebas del Service.
