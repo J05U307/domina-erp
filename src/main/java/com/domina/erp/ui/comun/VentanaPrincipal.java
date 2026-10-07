@@ -46,6 +46,7 @@ public class VentanaPrincipal extends JFrame {
 
     private final SesionUsuario sesionUsuario;
     private final AuthService authService;
+    private final Map<String, PantallaModulo> pantallas = new LinkedHashMap<>();
 
     private final Map<String, JButton> botonesPorPagina = new LinkedHashMap<>();
     private JPanel menuContainer;
@@ -60,9 +61,14 @@ public class VentanaPrincipal extends JFrame {
     private Runnable alCerrarSesion = () -> {
     };
 
-    public VentanaPrincipal(SesionUsuario sesionUsuario, AuthService authService) {
+    public VentanaPrincipal(SesionUsuario sesionUsuario,
+                            AuthService authService,
+                            List<PantallaModulo> pantallasDisponibles) {
         this.sesionUsuario = sesionUsuario;
         this.authService = authService;
+        for (PantallaModulo pantalla : pantallasDisponibles) {
+            this.pantallas.put(pantalla.pagina().name(), pantalla);
+        }
         initUI();
     }
 
@@ -127,7 +133,13 @@ public class VentanaPrincipal extends JFrame {
                 botonesPorPagina.put(pagina.name(), boton);
                 submenu.add(boton);
                 submenu.add(Box.createRigidArea(new Dimension(0, Metricas.ESPACIO_XS)));
-                contentPanel.add(crearPlaceholder(pagina.titulo()), pagina.name());
+
+                PantallaModulo pantalla = pantallas.get(pagina.name());
+                if (pantalla != null) {
+                    contentPanel.add(pantalla.componente(), pagina.name());
+                } else {
+                    contentPanel.add(crearPlaceholder(pagina.titulo()), pagina.name());
+                }
             }
 
             menuContainer.add(crearGrupoAcordeon(entrada.getKey(), submenu, primero));
@@ -154,6 +166,11 @@ public class VentanaPrincipal extends JFrame {
         lblTituloPagina.setText(pagina.titulo());
         cardLayout.show(contentPanel, pagina.name());
         botonesPorPagina.values().forEach(JComponent::repaint);
+
+        PantallaModulo pantalla = pantallas.get(pagina.name());
+        if (pantalla != null) {
+            pantalla.alMostrar();
+        }
     }
 
     private JPanel crearSidebar() {
