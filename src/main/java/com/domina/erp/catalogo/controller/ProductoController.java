@@ -52,6 +52,10 @@ public class ProductoController {
         return productoService.obtenerVariante(idVariante);
     }
 
+    public List<VarianteResponse> listarVariantesPreparadas() {
+        return productoService.listarVariantesPreparadas();
+    }
+
     public VarianteResponse crearVariante(Long idProducto, VarianteCreateRequest request) {
         return productoService.crearVariante(idProducto, request);
     }

@@ -128,6 +128,15 @@ public class ProductoService {
         return toResponse(buscarVariante(idVariante));
     }
 
+    @Transactional(readOnly = true)
+    public List<VarianteResponse> listarVariantesPreparadas() {
+        sesionUsuario.requerirRol(Roles.ADMINISTRADOR);
+        return varianteRepository.listarPorTipoProducto(TipoProducto.PREPARADO)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     @Transactional
     public VarianteResponse crearVariante(Long idProducto, VarianteCreateRequest request) {
         sesionUsuario.requerirRol(Roles.ADMINISTRADOR);
@@ -245,6 +254,7 @@ public class ProductoService {
         return new VarianteResponse(
                 variante.getId(),
                 variante.getProducto().getId(),
+                variante.getProducto().getNombre(),
                 variante.getNombre(),
                 variante.getPrecio(),
                 insumoResumen,

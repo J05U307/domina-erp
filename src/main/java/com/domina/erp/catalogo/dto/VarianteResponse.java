@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 public record VarianteResponse(
         Long id,
         Long idProducto,
+        String productoNombre,
         String nombre,
         BigDecimal precio,
         InsumoResumenResponse insumoReventa,
