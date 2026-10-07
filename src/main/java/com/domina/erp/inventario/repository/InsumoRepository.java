@@ -1,0 +1,31 @@
+package com.domina.erp.inventario.repository;
+
+import com.domina.erp.inventario.entity.Insumo;
+import com.domina.erp.shared.enums.Estado;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface InsumoRepository extends JpaRepository<Insumo, Long> {
+
+    @Query("""
+            select i from Insumo i
+            where (:estado is null or i.estado = :estado)
+              and (:buscar is null or lower(i.nombre) like lower(concat('%', :buscar, '%')))
+            """)
+    Page<Insumo> buscar(@Param("buscar") String buscar,
+                        @Param("estado") Estado estado,
+                        Pageable pageable);
+
+    @Query("""
+            select i from Insumo i
+            where (:estado is null or i.estado = :estado)
+              and (:buscar is null or lower(i.nombre) like lower(concat('%', :buscar, '%')))
+              and i.stockActual <= i.stockMinimo
+            """)
+    Page<Insumo> buscarBajoStock(@Param("buscar") String buscar,
+                                 @Param("estado") Estado estado,
+                                 Pageable pageable);
+}
