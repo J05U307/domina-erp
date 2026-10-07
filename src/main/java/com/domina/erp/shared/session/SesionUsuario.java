@@ -45,4 +45,16 @@ public class SesionUsuario {
             throw NoAutorizadoException.sinPermiso(roles);
         }
     }
+
+    public boolean tieneRol(String... roles) {
+        if (!haySesion()) {
+            return false;
+        }
+        if (roles == null || roles.length == 0) {
+            return true;
+        }
+        String rolActual = usuario.rol();
+        return Arrays.stream(roles)
+                .anyMatch(rol -> rol.equals(rolActual));
+    }
 }
