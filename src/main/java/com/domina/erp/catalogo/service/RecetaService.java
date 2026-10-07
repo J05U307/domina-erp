@@ -76,6 +76,7 @@ public class RecetaService {
             receta.setEstado(Estado.ACTIVO);
         } else {
             receta.limpiarDetalles();
+            recetaRepository.flush();
         }
         detalles.forEach(receta::agregarDetalle);
 
