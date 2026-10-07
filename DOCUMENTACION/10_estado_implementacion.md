@@ -70,11 +70,19 @@ implementación.
 
 # 4. Avance de la Etapa 2
 
--   **2.1** Entidades `Rol` y `Usuario` + `RolRepository` y
+-   **2.1 Terminada.** Entidades `Rol` y `Usuario` + `RolRepository` y
     `UsuarioRepository` (mapeo validado por Hibernate con
     `ddl-auto=validate`).
--   **2.2** DTOs de seguridad.
--   **2.3** `RolService/Controller` y `UsuarioService/Controller`.
--   **2.4** `AuthService/Controller` con BCrypt y seed del administrador.
+-   **2.2 Terminada.** DTOs de seguridad (`LoginRequest`, `RolRequest`,
+    `RolResponse`, `RolResumenResponse`, `UsuarioCreateRequest`,
+    `UsuarioUpdateRequest`, `UsuarioResponse`, `UsuarioFiltro`,
+    `CambioPasswordRequest`).
+-   **2.3 Terminada.** `RolService/Controller` y
+    `UsuarioService/Controller` con reglas y `@Transactional`, y
+    `CryptoConfig` (bean `BCryptPasswordEncoder`).
+-   **2.4 Terminada.** `AuthService/Controller` (`iniciarSesion`,
+    `cerrarSesion`, `usuarioActual`) y seed del administrador inicial.
+    Credenciales por defecto: **`admin` / `admin123`**. Las pruebas usan
+    H2 en memoria (`src/test/resources/application-h2.properties`).
 -   **2.5** UI de login, usuarios y roles.
 -   **2.6** Pruebas del Service.
