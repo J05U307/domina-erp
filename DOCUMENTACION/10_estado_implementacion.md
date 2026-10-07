@@ -6,7 +6,7 @@
 respecto al orden del doc 9 y las decisiones tomadas durante la
 implementación.
 
-Última actualización: Etapa 3 en curso (3.1 categorías terminada).
+Última actualización: Etapa 3 en curso (3.1 y 3.2 terminadas).
 
 ------------------------------------------------------------------------
 
@@ -17,7 +17,7 @@ implementación.
   0       Proyecto y arranque                      Terminada
   1       Base técnica compartida                  Terminada
   2       Seguridad (CU-01, CU-02)                 Terminada
-  3       Catálogos base                           En curso (3.1)
+  3       Catálogos base                           En curso (3.1-3.2)
   4       Insumos                                  Pendiente
   5       Productos, variantes y recetas           Pendiente
   6       Inventario                               Pendiente
@@ -122,6 +122,10 @@ implementación.
     `CategoriaProducto` + `CategoriaRepository`, DTOs,
     `CategoriaService/Controller` y pantalla `VentanaCategorias` con modo
     lectura por rol. Reglas: nombre obligatorio y único.
--   **3.2** Unidades de medida (paquete `inventario`).
+-   **3.2 Terminada (unidades de medida).** Paquete
+    `com.domina.erp.inventario`: `UnidadMedida` + `Magnitud` +
+    `UnidadMedidaRepository`, DTOs, `UnidadMedidaService/Controller` y
+    pantalla `VentanaUnidadesMedida`. Reglas: `factorBase > 0`, magnitud
+    válida y nombre único.
 -   **3.3** Medios de pago (paquete `configuracion`).
 -   **3.4** Pruebas y cierre de la etapa.
