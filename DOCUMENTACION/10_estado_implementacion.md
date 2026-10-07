@@ -6,7 +6,7 @@
 respecto al orden del doc 9 y las decisiones tomadas durante la
 implementación.
 
-Última actualización: Etapa 3 en curso (3.1 y 3.2 terminadas).
+Última actualización: Etapa 3 terminada.
 
 ------------------------------------------------------------------------
 
@@ -17,7 +17,7 @@ implementación.
   0       Proyecto y arranque                      Terminada
   1       Base técnica compartida                  Terminada
   2       Seguridad (CU-01, CU-02)                 Terminada
-  3       Catálogos base                           En curso (3.1-3.2)
+  3       Catálogos base                           Terminada
   4       Insumos                                  Pendiente
   5       Productos, variantes y recetas           Pendiente
   6       Inventario                               Pendiente
@@ -127,5 +127,14 @@ implementación.
     `UnidadMedidaRepository`, DTOs, `UnidadMedidaService/Controller` y
     pantalla `VentanaUnidadesMedida`. Reglas: `factorBase > 0`, magnitud
     válida y nombre único.
--   **3.3** Medios de pago (paquete `configuracion`).
--   **3.4** Pruebas y cierre de la etapa.
+-   **3.3 Terminada (medios de pago).** Paquete
+    `com.domina.erp.configuracion`: `MedioPago` + `TipoMedioPago` +
+    `MedioPagoRepository`, DTOs, `MedioPagoService/Controller` y pantalla
+    `VentanaMediosPago`. Reglas: nombre único y tipo válido. Lectura
+    ADMIN/CAJERO; escritura ADMIN.
+-   **3.4 Terminada.** Pruebas de los tres Services de catálogos
+    (nombre duplicado, `factorBase <= 0` y permisos de solo lectura). 35
+    pruebas en total en el proyecto.
+-   Criterio de terminado cumplido: listar, crear, editar y desactivar
+    los tres catálogos; `factorBase` no acepta valores `<= 0`; los
+    nombres duplicados se rechazan.

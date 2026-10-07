@@ -49,6 +49,7 @@ en código está en `ui.comun.menu.PaginaMenu`.
   Reportes     Reporte de Inventario     `REPORTE_INVENTARIO` ADMINISTRADOR
   Seguridad    Usuarios                  `USUARIOS`           ADMINISTRADOR
   Seguridad    Roles                     `ROLES`              ADMINISTRADOR
+  Configuración Medios de Pago           `MEDIOS_PAGO`        ADMINISTRADOR, CAJERO
 
 > Nota: en las filas de "solo consulta" (`L` en la matriz) la pantalla
 > debe abrir en modo lectura; la escritura se reserva al rol con `E`.
@@ -61,10 +62,10 @@ en código está en `ui.comun.menu.PaginaMenu`.
     Categorías, Productos y Variantes, Recetas, Insumos, Unidades de
     Medida, Movimientos, Mermas y Ajustes, Proveedores, Registrar
     Compra, Clientes, Reporte de Ventas, Reporte de Inventario, Usuarios,
-    Roles.
+    Roles, Medios de Pago.
 -   **CAJERO:** Punto de Venta, Historial de Ventas, Apertura y Cierre,
     Movimientos de Caja, Categorías, Productos y Variantes, Unidades de
-    Medida, Clientes.
+    Medida, Clientes, Medios de Pago.
 -   **COMPRAS:** Categorías, Insumos, Unidades de Medida, Proveedores,
     Registrar Compra.
 -   **ALMACEN:** Categorías, Insumos, Unidades de Medida, Movimientos,
@@ -93,3 +94,7 @@ en código está en `ui.comun.menu.PaginaMenu`.
     `Fuentes`, `Metricas`).
 -   Las páginas se reemplazan por pantallas reales en cada etapa; hasta
     entonces muestran un placeholder.
+-   Pantallas implementadas hasta la Etapa 3: `USUARIOS`, `ROLES`,
+    `CATEGORIAS`, `UNIDADES`, `MEDIOS_PAGO`. El resto son placeholders.
+-   Las pantallas de catálogos abren en modo lectura si el rol no tiene
+    permiso de escritura (botones de alta/edición/estado deshabilitados).
