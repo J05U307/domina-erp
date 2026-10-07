@@ -7,7 +7,7 @@ import java.util.List;
 public enum PaginaMenu {
 
     // Ventas
-    POS_VENTAS("Ventas", "Punto de Venta", Roles.CAJERO),
+    POS_VENTAS("Ventas", "Punto de Venta", Roles.CAJERO, Roles.ADMINISTRADOR),
     HISTORIAL_VENTAS("Ventas", "Historial de Ventas", Roles.ADMINISTRADOR, Roles.CAJERO),
 
     // Caja
@@ -38,7 +38,10 @@ public enum PaginaMenu {
 
     // Seguridad
     USUARIOS("Seguridad", "Usuarios", Roles.ADMINISTRADOR),
-    ROLES("Seguridad", "Roles", Roles.ADMINISTRADOR);
+    ROLES("Seguridad", "Roles", Roles.ADMINISTRADOR),
+
+    // Configuración
+    MEDIOS_PAGO("Configuración", "Medios de Pago", Roles.ADMINISTRADOR, Roles.CAJERO);
 
     private final String modulo;
     private final String titulo;
