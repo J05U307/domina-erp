@@ -6,7 +6,7 @@
 respecto al orden del doc 9 y las decisiones tomadas durante la
 implementación.
 
-Última actualización: Etapa 2 en curso (2.5 terminada).
+Última actualización: Etapa 2 terminada.
 
 ------------------------------------------------------------------------
 
@@ -16,7 +16,7 @@ implementación.
   ------- ---------------------------------------- -----------------------
   0       Proyecto y arranque                      Terminada
   1       Base técnica compartida                  Terminada
-  2       Seguridad (CU-01, CU-02)                 En curso (2.1)
+  2       Seguridad (CU-01, CU-02)                 Terminada
   3       Catálogos base                           Pendiente
   4       Insumos                                  Pendiente
   5       Productos, variantes y recetas           Pendiente
@@ -97,4 +97,8 @@ implementación.
     -   Interfaz `ui.comun.PantallaModulo` para registrar pantallas en la
         ventana principal.
 
--   **2.6** Pruebas del Service.
+-   **2.6 Terminada.** Pruebas de `AuthService`, `UsuarioService` y
+    `RolService` (24 pruebas en total en el proyecto).
+-   Criterio de terminado cumplido: login con el administrador, creación
+    de usuario y validación de contraseña con hash BCrypt (nunca en texto
+    plano), usuario inactivo rechazado y reglas de rol/usuario cubiertas.
