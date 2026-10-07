@@ -35,6 +35,7 @@ Cada etapa indica:
   7     `7_contrato_controladores_servicios`        Métodos de cada Controller, DTO, errores, permisos
   8     `8_arquitectura_proyecto`                   Capas, paquetes, arranque, configuración, reglas de Swing
   9     `9_orden_implementacion` (este)             Orden de trabajo y qué consultar
+  10    `10_estado_implementacion`                  Avance real y decisiones tomadas
   --    `domina-erp-h2.sql`                         Estructura y datos iniciales en H2
   --    `domina-erp-postgresql.sql`                 Estructura y datos iniciales en PostgreSQL
 
@@ -573,13 +574,35 @@ Antes de cambiar de base de datos, se prueba el sistema completo.
 
 # 7. Puntos a confirmar antes de implementar
 
-  Tema                                     Antes de la etapa   Dónde está
+  Tema                                     Antes de la etapa   Estado
   ---------------------------------------- ------------------- --------------------------
-  Flyway o inicializador propio            0                   Doc 8, sección 7.3
-  Pendientes por validar con Domina        según el tema       Doc 3, sección 6
-  Fórmula del monto esperado en caja       9                   Doc 3, sección 6; doc 7, sección 17
-  Matriz de permisos y un rol por usuario  2                   Doc 7, sección 27
-  Fechas: `OffsetDateTime` en entidad y `LocalDateTime` en DTO   1   Doc 6, sección 2.8; doc 7, sección 2.6
+  Flyway o inicializador propio            0                   Resuelto: Flyway
+  Matriz de permisos y un rol por usuario  2                   Resuelto (ver abajo)
+  Fechas: `OffsetDateTime` en entidad y `LocalDateTime` en DTO   1   Resuelto (ver abajo)
+  Pendientes por validar con Domina        según el tema       Pendiente (operativo)
+  Fórmula del monto esperado en caja       9                   Pendiente (antes de Etapa 9)
+
+**Detalle de los resueltos**
+
+-   **Flyway (Etapa 0):** se usa Flyway con migración por perfil
+    (`db/migration/h2/V1__esquema_inicial.sql`). Decisión y estado en el
+    doc 8, sección 7.3.
+-   **Matriz de permisos y un rol por usuario (Etapa 2):** se valida la
+    matriz del doc 7, sección 27, contra los actores del doc 1. V1 asigna
+    **un rol por usuario** (`usuario.id_rol`, FK `NOT NULL`); no se cambia
+    el modelo. `ADMINISTRADOR` **no** es superusuario: se respeta la
+    matriz (`E`/`L`) y `SesionUsuario.requerirRol` es estricto. Los
+    nombres de rol se centralizan en `com.domina.erp.seguridad.Roles`.
+-   **Fechas (Etapa 1):** en entidades `OffsetDateTime` (columna
+    `TIMESTAMP WITH TIME ZONE`); en DTO `LocalDateTime`. Ver doc 6,
+    sección 2.8, y doc 7, sección 2.6.
+
+**Pendientes**
+
+-   **Validar con Domina (doc 3, sección 6):** medios de pago, arqueo de
+    caja, recetas, control de existencias, recepción de compras y mermas.
+-   **Fórmula del monto esperado en caja:** confirmar antes de la Etapa 9
+    (doc 3, sección 6; doc 7, sección 17).
 
 ------------------------------------------------------------------------
 

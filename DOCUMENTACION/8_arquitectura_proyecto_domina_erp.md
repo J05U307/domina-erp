@@ -367,11 +367,11 @@ Diferencias entre ambos:
     PostgreSQL con un índice único parcial y en H2 con una columna
     generada (`abierta_unica`) y un índice único normal.
 
-## 7.3 Ejecución del script (decisión pendiente)
+## 7.3 Ejecución del script (decisión: Flyway)
 
 Con `ddl-auto=validate` la estructura debe existir antes de que
 Hibernate valide. Como H2 en modo archivo conserva los datos, el script
-**no debe ejecutarse en cada arranque**. Opciones:
+**no debe ejecutarse en cada arranque**. Opciones evaluadas:
 
 1.  **Flyway** (recomendada): una migración inicial por motor (por
     ejemplo `db/migration/h2` y `db/migration/postgresql`, elegida por
@@ -383,7 +383,16 @@ Hibernate valide. Como H2 en modo archivo conserva los datos, el script
     `ResourceDatabasePopulator`. Sin dependencias nuevas, pero se
     mantiene manualmente.
 
-Esta decisión se confirma al crear el proyecto (Etapa 1).
+**Decisión tomada (Etapa 0): Flyway.** Estado actual:
+
+-   dependencia `spring-boot-starter-flyway` en el `pom.xml`;
+-   migración `src/main/resources/db/migration/h2/V1__esquema_inicial.sql`
+    (21 tablas + datos base);
+-   `application-h2.properties` define
+    `spring.flyway.locations=classpath:db/migration/h2`;
+-   la migración ya se aplicó en `data/domina_erp.mv.db` (existe
+    `flyway_schema_history`); Hibernate valida las entidades contra el
+    esquema migrado.
 
 ------------------------------------------------------------------------
 
