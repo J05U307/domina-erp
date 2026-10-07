@@ -1,7 +1,8 @@
 package com.domina.erp.ui.comun;
 
+import com.domina.erp.seguridad.controller.AuthController;
+import com.domina.erp.seguridad.dto.LoginRequest;
 import com.domina.erp.shared.exception.NegocioException;
-import com.domina.erp.shared.exception.ValidacionException;
 import com.domina.erp.ui.comun.theme.Colores;
 import com.domina.erp.ui.comun.theme.Fuentes;
 import com.domina.erp.ui.comun.theme.Metricas;
@@ -12,7 +13,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
@@ -34,11 +34,16 @@ import java.awt.geom.RoundRectangle2D;
 @Component
 public class VentanaLogin extends JFrame {
 
+    private final AuthController authController;
+    private final VentanaPrincipal ventanaPrincipal;
+
     private JTextField txtUsuario;
     private JPasswordField txtPassword;
     private JButton btnIngresar;
 
-    public VentanaLogin() {
+    public VentanaLogin(AuthController authController, VentanaPrincipal ventanaPrincipal) {
+        this.authController = authController;
+        this.ventanaPrincipal = ventanaPrincipal;
         initUI();
     }
 
@@ -140,20 +145,22 @@ public class VentanaLogin extends JFrame {
     private void autenticar() {
         try {
             String usuario = txtUsuario.getText().trim();
-            String password = new String(txtPassword.getPassword()).trim();
+            String password = new String(txtPassword.getPassword());
+            authController.iniciarSesion(new LoginRequest(usuario, password));
 
-            if (usuario.isEmpty() || password.isEmpty()) {
-                throw new ValidacionException("Ingrese usuario y contraseña");
-            }
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "La autenticación contra la base de datos se implementa en la Etapa 2.",
-                    "Domina ERP",
-                    JOptionPane.INFORMATION_MESSAGE);
+            ventanaPrincipal.setAlCerrarSesion(this::volverAMostrar);
+            setVisible(false);
+            ventanaPrincipal.abrir();
         } catch (NegocioException ex) {
             Dialogos.mostrarError(this, ex);
         }
+    }
+
+    private void volverAMostrar() {
+        txtUsuario.setText("");
+        txtPassword.setText("");
+        setVisible(true);
+        txtUsuario.requestFocusInWindow();
     }
 
     private JTextField crearCampoTexto() {
