@@ -6,7 +6,7 @@
 respecto al orden del doc 9 y las decisiones tomadas durante la
 implementación.
 
-Última actualización: Etapa 2 terminada.
+Última actualización: Etapa 3 en curso (3.1 categorías terminada).
 
 ------------------------------------------------------------------------
 
@@ -17,7 +17,7 @@ implementación.
   0       Proyecto y arranque                      Terminada
   1       Base técnica compartida                  Terminada
   2       Seguridad (CU-01, CU-02)                 Terminada
-  3       Catálogos base                           Pendiente
+  3       Catálogos base                           En curso (3.1)
   4       Insumos                                  Pendiente
   5       Productos, variantes y recetas           Pendiente
   6       Inventario                               Pendiente
@@ -43,6 +43,14 @@ implementación.
     estricto, sin bypass.
 -   **Constantes de rol:** `com.domina.erp.seguridad.Roles`
     (`ADMINISTRADOR`, `CAJERO`, `COMPRAS`, `ALMACEN`).
+-   **Organización por menú (Etapa 3):** los paquetes siguen los módulos
+    de `PaginaMenu`. Categorías → `catalogo`; unidades de medida →
+    `inventario`; medios de pago → `configuracion`. Nota: el doc 8 §5
+    ubica `medio_pago` en `ventas`; se desvía a `configuracion` para
+    coincidir con el módulo del menú.
+-   **Modo lectura por rol:** las pantallas de catálogos deshabilitan los
+    botones de escritura si el rol es de solo consulta; el Service
+    igualmente valida con `requerirRol`.
 -   **Fechas:** `OffsetDateTime` en entidades; `LocalDateTime` en DTO.
 -   **Ventanas Swing:** beans de Spring anotados con `@Lazy` (un `JFrame`
     se instancia solo al pedirlo, para no romper los tests en modo
@@ -102,3 +110,18 @@ implementación.
 -   Criterio de terminado cumplido: login con el administrador, creación
     de usuario y validación de contraseña con hash BCrypt (nunca en texto
     plano), usuario inactivo rechazado y reglas de rol/usuario cubiertas.
+
+------------------------------------------------------------------------
+
+# 5. Avance de la Etapa 3
+
+-   **3.0 Terminada.** `SesionUsuario.tieneRol(...)` para consultar
+    permisos sin lanzar excepción; página `MEDIOS_PAGO` y módulo
+    **Configuración** en `PaginaMenu`.
+-   **3.1 Terminada (categorías).** Paquete `com.domina.erp.catalogo`:
+    `CategoriaProducto` + `CategoriaRepository`, DTOs,
+    `CategoriaService/Controller` y pantalla `VentanaCategorias` con modo
+    lectura por rol. Reglas: nombre obligatorio y único.
+-   **3.2** Unidades de medida (paquete `inventario`).
+-   **3.3** Medios de pago (paquete `configuracion`).
+-   **3.4** Pruebas y cierre de la etapa.
