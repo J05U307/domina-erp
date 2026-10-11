@@ -18,6 +18,9 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "producto")
+
+
+//lombok
 @Getter
 @Setter
 @NoArgsConstructor
