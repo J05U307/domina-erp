@@ -6,7 +6,7 @@
 respecto al orden del doc 9 y las decisiones tomadas durante la
 implementación.
 
-Última actualización: Etapa 5 terminada.
+Última actualización: Etapa 6 terminada.
 
 ------------------------------------------------------------------------
 
@@ -20,7 +20,7 @@ implementación.
   3       Catálogos base                           Terminada
   4       Insumos                                  Terminada
   5       Productos, variantes y recetas           Terminada
-  6       Inventario                               Pendiente
+  6       Inventario                               Terminada
   7       Clientes y proveedores                   Pendiente
   8       Compras                                  Pendiente
   9       Caja                                     Pendiente
@@ -188,3 +188,27 @@ implementación.
     receta de varios insumos; REVENTA con variante vinculada a insumo;
     recetas con insumo repetido, inactivo o cantidad `<= 0` rechazadas;
     variante preparada sin receta marcada como no vendible.
+
+------------------------------------------------------------------------
+
+# 8. Avance de la Etapa 6
+
+-   **6.1-6.2 Terminadas.** Paquete `com.domina.erp.inventario`: entidad
+    `MovimientoInventario` (con `id_compra`/`id_venta` como `Long` por
+    ahora), enum `TipoMovimiento` y repositorio con filtro por insumo,
+    rango de fechas y tipo; DTOs de merma, ajuste, filtro y movimiento.
+-   **6.3 Terminada.** `InventarioService` con la operación reutilizable
+    `registrarMovimiento(...)` (registra el movimiento y actualiza
+    `stock_actual` en la misma transacción, rechazando stock negativo con
+    `STOCK_INSUFICIENTE`). `registrarMerma` y `registrarAjuste` solo
+    ALMACEN; `listarMovimientos` ADMIN/ALMACEN. Métodos añadidos a
+    `InsumoController`.
+-   **6.4 Terminada.** `VentanaMermasAjustes` (tabla de insumos +
+    diálogo de merma/ajuste) y `VentanaMovimientos` (kardex con filtros
+    por insumo, fechas y tipo, con paginación).
+-   **6.5 Terminada.** Pruebas de `InventarioService` (62 pruebas en
+    total).
+-   Criterio de terminado cumplido: una merma o ajuste de salida no deja
+    stock negativo; cada operación crea un movimiento con tipo, cantidad,
+    usuario y motivo y actualiza el stock en la misma transacción; los
+    movimientos se filtran por fecha y tipo.
