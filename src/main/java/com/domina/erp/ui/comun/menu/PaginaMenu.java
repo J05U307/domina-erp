@@ -11,7 +11,7 @@ public enum PaginaMenu {
     HISTORIAL_VENTAS("Ventas", "Historial de Ventas", Roles.ADMINISTRADOR, Roles.CAJERO),
 
     // Caja
-    CAJA_APERTURA("Caja", "Apertura y Cierre", Roles.CAJERO),
+    CAJA_APERTURA("Caja", "Apertura y Cierre", Roles.ADMINISTRADOR, Roles.CAJERO),
     CAJA_MOVIMIENTOS("Caja", "Movimientos de Caja", Roles.CAJERO, Roles.ADMINISTRADOR),
 
     // Catálogo

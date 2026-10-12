@@ -59,7 +59,7 @@ public class VentanaMermasAjustes extends JPanel implements PantallaModulo {
 
     @Override
     public void alMostrar() {
-        boolean puedeRegistrar = sesionUsuario.tieneRol(Roles.ALMACEN);
+        boolean puedeRegistrar = sesionUsuario.tieneRol(Roles.ADMINISTRADOR, Roles.ALMACEN);
         btnMerma.setEnabled(puedeRegistrar);
         btnAjuste.setEnabled(puedeRegistrar);
         cargar();
