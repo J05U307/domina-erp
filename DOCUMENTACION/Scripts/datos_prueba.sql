@@ -32,21 +32,21 @@
 --    admin / admin123 ya existe (lo crea la aplicacion).
 -- ------------------------------------------------------------
 INSERT INTO usuario (id_rol, nombres, apellidos, username, password_hash, estado)
-SELECT r.id_rol, 'Ana', 'Torres Rios', 'cajero1',
+SELECT r.id_rol, 'Josue', 'Cusquisiban Alcantara', 'cajero1',
        '$2a$10$Qm9C6Q4q2CJwPd96UrjVy.qoZsV85rxVvKFDXNWGWADz.w.vUjZhS', 'ACTIVO'
 FROM rol r
 WHERE r.nombre = 'CAJERO'
   AND NOT EXISTS (SELECT 1 FROM usuario u WHERE u.username = 'cajero1');
 
 INSERT INTO usuario (id_rol, nombres, apellidos, username, password_hash, estado)
-SELECT r.id_rol, 'Luis', 'Ramos Diaz', 'compras1',
+SELECT r.id_rol, 'Luis', 'Ibanez Araujo', 'compras1',
        '$2a$10$i32A/Mq4.8yNkkBANTaKUeyVlRsuK9fgeGM/NGCET/fL7OKjLftIK', 'ACTIVO'
 FROM rol r
 WHERE r.nombre = 'COMPRAS'
   AND NOT EXISTS (SELECT 1 FROM usuario u WHERE u.username = 'compras1');
 
 INSERT INTO usuario (id_rol, nombres, apellidos, username, password_hash, estado)
-SELECT r.id_rol, 'Alison', 'Cipriano Vega', 'almacen1',
+SELECT r.id_rol, 'Alison', 'Cipriano Gomez', 'almacen1',
        '$2a$10$rr8wnyNa7NNI1amwa14z2e9fWx58DF0cjjsIk7aBVKuBcv0ERcbru', 'ACTIVO'
 FROM rol r
 WHERE r.nombre = 'ALMACEN'
