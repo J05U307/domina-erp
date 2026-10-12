@@ -38,9 +38,11 @@ implementación.
 -   **Roles por usuario:** un rol por usuario en V1 (`usuario.id_rol`,
     FK `NOT NULL`). Si se requieren varias funciones, se usa un rol
     compuesto o se amplía el modelo en una versión futura.
--   **Administrador:** no es superusuario. Se respeta la matriz de
-    permisos (doc 7, sección 27.2); `SesionUsuario.requerirRol` es
-    estricto, sin bypass.
+-   **Administrador:** es superusuario. `SesionUsuario.requerirRol` y
+    `tieneRol` autorizan siempre al rol `ADMINISTRADOR`, por lo que puede
+    entrar a cualquier módulo y ejecutar cualquier operación de escritura.
+    Los demás roles siguen sujetos a la matriz de permisos (doc 7,
+    sección 27.2).
 -   **Constantes de rol:** `com.domina.erp.seguridad.Roles`
     (`ADMINISTRADOR`, `CAJERO`, `COMPRAS`, `ALMACEN`).
 -   **Organización por menú (Etapa 3):** los paquetes siguen los módulos

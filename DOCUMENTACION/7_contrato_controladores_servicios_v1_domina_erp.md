@@ -1442,7 +1442,8 @@ ALMACEN
 -   **Service:** valida el rol con `sesionUsuario.requerirRol(...)` al
     inicio de cada operación (seguridad real).
 
-`ADMINISTRADOR` tiene acceso general.
+`ADMINISTRADOR` es superusuario: `requerirRol`/`tieneRol` siempre lo
+autorizan, así que accede a todo módulo y ejecuta toda operación.
 
 ## 27.2 Matriz de permisos
 
@@ -1456,12 +1457,12 @@ ALMACEN
   Productos y variantes          E               L        —         —
   Recetas                        E               —        —         —
   Insumos (catálogo)             E               —        L         L
-  Merma, ajuste, movimientos     L               —        —         E
+  Merma, ajuste, movimientos     E               —        —         E
   Proveedores                    E               —        E         —
-  Compras                        L               —        E         —
-  Caja                           L               E        —         —
+  Compras                        E               —        E         —
+  Caja                           E               E        —         —
   Medios de pago                 E               L        —         —
-  Ventas y ticket                L               E        —         —
+  Ventas y ticket                E               E        —         —
   Reporte de ventas              E               —        —         —
   Reporte de inventario          E               —        —         —
 

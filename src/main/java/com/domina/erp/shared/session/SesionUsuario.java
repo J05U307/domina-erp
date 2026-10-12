@@ -9,6 +9,8 @@ import java.util.Arrays;
 @Component
 public class SesionUsuario {
 
+    private static final String ROL_ADMINISTRADOR = "ADMINISTRADOR";
+
     private UsuarioSesionResponse usuario;
 
     public boolean haySesion() {
@@ -38,6 +40,9 @@ public class SesionUsuario {
         if (roles == null || roles.length == 0) {
             return;
         }
+        if (esAdministrador()) {
+            return;
+        }
         String rolActual = usuario.rol();
         boolean autorizado = Arrays.stream(roles)
                 .anyMatch(rol -> rol.equals(rolActual));
@@ -50,11 +55,18 @@ public class SesionUsuario {
         if (!haySesion()) {
             return false;
         }
+        if (esAdministrador()) {
+            return true;
+        }
         if (roles == null || roles.length == 0) {
             return true;
         }
         String rolActual = usuario.rol();
         return Arrays.stream(roles)
                 .anyMatch(rol -> rol.equals(rolActual));
+    }
+
+    private boolean esAdministrador() {
+        return haySesion() && ROL_ADMINISTRADOR.equals(usuario.rol());
     }
 }

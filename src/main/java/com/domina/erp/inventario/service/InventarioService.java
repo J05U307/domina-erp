@@ -50,7 +50,7 @@ public class InventarioService {
 
     @Transactional
     public MovimientoInventarioResponse registrarMerma(Long idInsumo, MermaRequest request) {
-        sesionUsuario.requerirRol(Roles.ALMACEN);
+        sesionUsuario.requerirRol(Roles.ADMINISTRADOR, Roles.ALMACEN);
         validador.validar(request);
         Insumo insumo = buscarInsumo(idInsumo);
         MovimientoInventario movimiento = registrarMovimiento(
@@ -60,7 +60,7 @@ public class InventarioService {
 
     @Transactional
     public MovimientoInventarioResponse registrarAjuste(Long idInsumo, AjusteInventarioRequest request) {
-        sesionUsuario.requerirRol(Roles.ALMACEN);
+        sesionUsuario.requerirRol(Roles.ADMINISTRADOR, Roles.ALMACEN);
         validador.validar(request);
 
         TipoMovimiento tipo = request.tipo();

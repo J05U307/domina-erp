@@ -160,7 +160,23 @@ class InventarioServiceTest {
     }
 
     @Test
-    void soloAlmacenPuedeRegistrarMerma() {
+    void administradorPuedeRegistrarMerma() {
+        fijarStock("100");
+
+        MovimientoInventarioResponse movimiento = inventarioService.registrarMerma(
+                insumoId, new MermaRequest(new BigDecimal("10"), "Ajuste admin"));
+
+        assertEquals(TipoMovimiento.MERMA, movimiento.tipo());
+        assertEquals(0, new BigDecimal("90").compareTo(stockActual()));
+    }
+
+    @Test
+    void rolSinPermisoNoPuedeRegistrarMerma() {
+        Long rolCajero = rolRepository.findByNombre("CAJERO").orElseThrow().getId();
+        usuarioService.crear(new UsuarioCreateRequest(rolCajero, "Caja", "Uno", "caja1", "clave123"));
+        sesionUsuario.cerrar();
+        authService.iniciarSesion(new LoginRequest("caja1", "clave123"));
+
         assertThrows(NoAutorizadoException.class, () -> inventarioService.registrarMerma(
                 insumoId, new MermaRequest(new BigDecimal("10"), "Derrame")));
     }

@@ -21,16 +21,27 @@ class SesionUsuarioTest {
     }
 
     @Test
-    void requerirRolValidaRolDeLaSesion() {
+    void administradorTieneAccesoATodosLosRoles() {
         sesion.iniciar(new UsuarioSesionResponse(
                 1L, "admin", "Administrador", "Sistema", "ADMINISTRADOR"));
 
         assertTrue(sesion.haySesion());
         assertDoesNotThrow(() -> sesion.requerirRol("ADMINISTRADOR"));
+        assertDoesNotThrow(() -> sesion.requerirRol("CAJERO"));
+        assertDoesNotThrow(() -> sesion.requerirRol("ALMACEN"));
+        assertTrue(sesion.tieneRol("CAJERO", "ALMACEN"));
+    }
 
+    @Test
+    void rolSinPermisoLanzaNoAutorizado() {
+        sesion.iniciar(new UsuarioSesionResponse(
+                2L, "cajero", "Juan", "Pérez", "CAJERO"));
+
+        assertDoesNotThrow(() -> sesion.requerirRol("CAJERO"));
         NoAutorizadoException ex = assertThrows(NoAutorizadoException.class,
-                () -> sesion.requerirRol("CAJERO"));
+                () -> sesion.requerirRol("ALMACEN"));
         assertTrue(ex.getCodigo().equals("SIN_PERMISO"));
+        assertFalse(sesion.tieneRol("ALMACEN"));
     }
 
     @Test

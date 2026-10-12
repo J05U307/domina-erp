@@ -39,9 +39,9 @@ filas (usa `INSERT ... SELECT ... WHERE NOT EXISTS`).
 | `compras1` | `demo123` | COMPRAS | consulta de insumos |
 | `almacen1` | `demo123` | ALMACEN | **registrar merma y ajuste** de inventario |
 
-> Para probar **Mermas y Ajustes**, inicie sesión con `almacen1`: los
-> botones solo se habilitan con el rol `ALMACEN` (matriz de permisos,
-> doc 7 §27.2).
+> Para probar **Mermas y Ajustes**, use `admin` o `almacen1`: el
+> `ADMINISTRADOR` es superusuario y `almacen1` tiene el rol `ALMACEN`
+> (matriz de permisos, doc 7 §27.2).
 
 ## Qué crea
 
