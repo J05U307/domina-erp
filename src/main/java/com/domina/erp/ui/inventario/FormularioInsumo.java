@@ -10,6 +10,7 @@ import com.domina.erp.shared.enums.Estado;
 import com.domina.erp.shared.exception.NegocioException;
 import com.domina.erp.shared.exception.ValidacionException;
 import com.domina.erp.ui.comun.Dialogos;
+import com.domina.erp.ui.comun.Formato;
 import com.domina.erp.ui.comun.theme.Colores;
 import com.domina.erp.ui.comun.theme.Fuentes;
 import com.domina.erp.ui.comun.theme.Metricas;
@@ -179,8 +180,8 @@ public class FormularioInsumo extends JDialog {
         }
         txtNombre.setText(insumoExistente.nombre());
         txtDescripcion.setText(insumoExistente.descripcion());
-        txtStockMinimo.setText(insumoExistente.stockMinimo().toPlainString());
-        txtStockActual.setText(insumoExistente.stockActual().toPlainString());
+        txtStockMinimo.setText(Formato.cantidad(insumoExistente.stockMinimo()));
+        txtStockActual.setText(Formato.cantidad(insumoExistente.stockActual()));
 
         if (insumoExistente.unidadBase() != null) {
             for (int i = 0; i < cmbUnidad.getItemCount(); i++) {

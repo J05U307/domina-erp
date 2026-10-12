@@ -1,6 +1,7 @@
 package com.domina.erp.ui.inventario;
 
 import com.domina.erp.inventario.dto.UnidadMedidaResponse;
+import com.domina.erp.ui.comun.Formato;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.ArrayList;
@@ -43,7 +44,7 @@ public class UnidadMedidaTableModel extends AbstractTableModel {
             case 1 -> unidad.nombre();
             case 2 -> unidad.simbolo();
             case 3 -> unidad.magnitud();
-            case 4 -> unidad.factorBase();
+            case 4 -> Formato.cantidad(unidad.factorBase());
             case 5 -> unidad.estado();
             default -> null;
         };

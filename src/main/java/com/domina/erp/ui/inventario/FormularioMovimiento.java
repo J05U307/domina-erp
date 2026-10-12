@@ -8,6 +8,7 @@ import com.domina.erp.inventario.entity.TipoMovimiento;
 import com.domina.erp.shared.exception.NegocioException;
 import com.domina.erp.shared.exception.ValidacionException;
 import com.domina.erp.ui.comun.Dialogos;
+import com.domina.erp.ui.comun.Formato;
 import com.domina.erp.ui.comun.theme.Colores;
 import com.domina.erp.ui.comun.theme.Fuentes;
 import com.domina.erp.ui.comun.theme.Metricas;
@@ -75,7 +76,7 @@ public class FormularioMovimiento extends JDialog {
 
         int fila = 0;
         agregarCampo(formulario, gbc, fila++, "Stock actual",
-                new JLabel(insumo.stockActual() + " " + (insumo.unidadBase() == null ? "" : insumo.unidadBase().simbolo())));
+                new JLabel(Formato.cantidad(insumo.stockActual()) + " " + (insumo.unidadBase() == null ? "" : insumo.unidadBase().simbolo())));
         if (esAjuste) {
             agregarCampo(formulario, gbc, fila++, "Tipo", cmbTipo);
         }

@@ -13,6 +13,7 @@ import com.domina.erp.shared.enums.Estado;
 import com.domina.erp.shared.exception.NegocioException;
 import com.domina.erp.shared.exception.ValidacionException;
 import com.domina.erp.ui.comun.Dialogos;
+import com.domina.erp.ui.comun.Formato;
 import com.domina.erp.ui.comun.theme.Colores;
 import com.domina.erp.ui.comun.theme.Fuentes;
 import com.domina.erp.ui.comun.theme.Metricas;
@@ -179,7 +180,7 @@ public class FormularioVariante extends JDialog {
             return;
         }
         txtNombre.setText(varianteExistente.nombre());
-        txtPrecio.setText(varianteExistente.precio().toPlainString());
+        txtPrecio.setText(Formato.moneda(varianteExistente.precio()));
 
         if (esReventa() && varianteExistente.insumoReventa() != null) {
             for (int i = 0; i < cmbInsumo.getItemCount(); i++) {

@@ -1,6 +1,7 @@
 package com.domina.erp.ui.catalogo;
 
 import com.domina.erp.catalogo.dto.DetalleRecetaResponse;
+import com.domina.erp.ui.comun.Formato;
 
 import javax.swing.table.AbstractTableModel;
 import java.math.BigDecimal;
@@ -73,7 +74,7 @@ public class DetalleRecetaTableModel extends AbstractTableModel {
         return switch (columna) {
             case 0 -> item.insumo();
             case 1 -> item.unidad();
-            case 2 -> item.cantidad();
+            case 2 -> Formato.cantidad(item.cantidad());
             default -> null;
         };
     }

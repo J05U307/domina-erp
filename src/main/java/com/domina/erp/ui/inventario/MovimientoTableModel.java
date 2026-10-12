@@ -1,6 +1,7 @@
 package com.domina.erp.ui.inventario;
 
 import com.domina.erp.inventario.dto.MovimientoInventarioResponse;
+import com.domina.erp.ui.comun.Formato;
 
 import javax.swing.table.AbstractTableModel;
 import java.time.format.DateTimeFormatter;
@@ -41,7 +42,7 @@ public class MovimientoTableModel extends AbstractTableModel {
             case 0 -> movimiento.fecha() == null ? "" : FORMATO.format(movimiento.fecha());
             case 1 -> movimiento.insumo();
             case 2 -> movimiento.tipo();
-            case 3 -> movimiento.cantidad() + (movimiento.unidad() == null ? "" : " " + movimiento.unidad());
+            case 3 -> Formato.cantidad(movimiento.cantidad()) + (movimiento.unidad() == null ? "" : " " + movimiento.unidad());
             case 4 -> movimiento.motivo();
             case 5 -> movimiento.usuario();
             default -> null;

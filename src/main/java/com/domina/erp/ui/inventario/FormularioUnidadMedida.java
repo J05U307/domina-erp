@@ -7,6 +7,7 @@ import com.domina.erp.inventario.entity.Magnitud;
 import com.domina.erp.shared.exception.NegocioException;
 import com.domina.erp.shared.exception.ValidacionException;
 import com.domina.erp.ui.comun.Dialogos;
+import com.domina.erp.ui.comun.Formato;
 import com.domina.erp.ui.comun.theme.Colores;
 import com.domina.erp.ui.comun.theme.Fuentes;
 import com.domina.erp.ui.comun.theme.Metricas;
@@ -120,7 +121,7 @@ public class FormularioUnidadMedida extends JDialog {
         txtNombre.setText(unidadExistente.nombre());
         txtSimbolo.setText(unidadExistente.simbolo());
         cmbMagnitud.setSelectedItem(unidadExistente.magnitud());
-        txtFactorBase.setText(unidadExistente.factorBase().toPlainString());
+        txtFactorBase.setText(Formato.cantidad(unidadExistente.factorBase()));
     }
 
     private void guardar() {

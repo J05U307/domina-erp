@@ -1,6 +1,7 @@
 package com.domina.erp.ui.inventario;
 
 import com.domina.erp.inventario.dto.InsumoResponse;
+import com.domina.erp.ui.comun.Formato;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.ArrayList;
@@ -42,8 +43,8 @@ public class InsumoTableModel extends AbstractTableModel {
             case 0 -> insumo.id();
             case 1 -> insumo.nombre();
             case 2 -> insumo.unidadBase() == null ? "" : insumo.unidadBase().simbolo();
-            case 3 -> insumo.stockActual();
-            case 4 -> insumo.stockMinimo();
+            case 3 -> Formato.cantidad(insumo.stockActual());
+            case 4 -> Formato.cantidad(insumo.stockMinimo());
             case 5 -> insumo.estado();
             default -> null;
         };

@@ -1,6 +1,7 @@
 package com.domina.erp.ui.catalogo;
 
 import com.domina.erp.catalogo.dto.VarianteResponse;
+import com.domina.erp.ui.comun.Formato;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.ArrayList;
@@ -41,7 +42,7 @@ public class VarianteTableModel extends AbstractTableModel {
         return switch (columna) {
             case 0 -> variante.id();
             case 1 -> variante.nombre();
-            case 2 -> variante.precio();
+            case 2 -> Formato.moneda(variante.precio());
             case 3 -> variante.insumoReventa() == null ? "" : variante.insumoReventa().nombre();
             case 4 -> variante.vendible() ? "Sí" : "No";
             case 5 -> variante.estado();
