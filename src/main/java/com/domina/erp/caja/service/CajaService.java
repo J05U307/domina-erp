@@ -397,6 +397,20 @@ public class CajaService {
         return sesionAbiertaBloqueada();
     }
 
+    // ------------------------------------------------------------------ para reportes
+
+    /**
+     * Efectivo esperado de la sesión: el guardado al cerrar o, si sigue ABIERTA, el calculado en
+     * vivo (mismo cálculo del cierre). No valida roles (lo hace el Service de reportes).
+     */
+    @Transactional(readOnly = true)
+    public BigDecimal esperadoDe(SesionCaja sesion) {
+        if (sesion.getEstado() != EstadoSesionCaja.ABIERTA && sesion.getMontoEsperado() != null) {
+            return escala(sesion.getMontoEsperado());
+        }
+        return cuadre(sesion).esperado();
+    }
+
     // ------------------------------------------------------------------ cálculo
 
     /** Totales de la sesión. Ventas: solo pagos de ventas CONFIRMADAS (ver PagoRepository). */
