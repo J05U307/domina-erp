@@ -277,7 +277,7 @@ public final class VisorDocumento extends OverlayBase<VisorDocumento> {
             fc.setInitialDirectory(new File(home));
         }
         Window w = lienzo.getScene() == null ? null : lienzo.getScene().getWindow();
-        File destino = fc.showSaveDialog(w);
+        File destino = com.domina.erp.ui.infra.DialogosArchivo.guardar(fc, w);
         if (destino == null) {
             return;
         }

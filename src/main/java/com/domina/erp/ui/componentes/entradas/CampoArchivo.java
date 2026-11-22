@@ -403,7 +403,7 @@ public final class CampoArchivo implements Entrada<CampoArchivo.Adjunto> {
                 new FileChooser.ExtensionFilter("PDF o imagen (" + TipoArchivo.listaLegible() + ")",
                         "*.pdf", "*.png", "*.jpg", "*.jpeg", "*.PDF", "*.PNG", "*.JPG", "*.JPEG"),
                 new FileChooser.ExtensionFilter("Todos los archivos", "*.*"));
-        File f = fc.showOpenDialog(raiz.getScene().getWindow());
+        File f = com.domina.erp.ui.infra.DialogosArchivo.abrir(fc, raiz.getScene().getWindow());
         if (f != null) {
             seleccionar(f.toPath());
         }
