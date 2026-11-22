@@ -4,9 +4,12 @@ import com.domina.erp.ui.infra.Preferencias;
 import com.domina.erp.ui.tema.Iconos;
 import com.domina.erp.ui.tema.Movimiento;
 import com.domina.erp.ui.tema.Tokens;
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.css.PseudoClass;
 import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
@@ -25,24 +28,34 @@ import javafx.util.Duration;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Barra lateral del shell (doc 12 · 07 §1, 09-3 tarea 2.3).
+ * Barra lateral del shell (doc 12 · 07 §1, 09-3 tarea 2.3). Ocupa todo el
+ * alto de la ventana; la {@link Topbar} queda a su derecha.
  *
  * <ul>
- *   <li>Arriba: logo + "Domina" (solo logo si está colapsada).</li>
- *   <li>Inicio suelto; luego un grupo-acordeón por módulo con las páginas
- *       visibles para el rol ({@link EstructuraMenu}).</li>
+ *   <li>Arriba: logo + "Domina" (solo logo si está colapsada), del mismo alto
+ *       que la topbar.</li>
+ *   <li><b>Expandida</b>: Inicio suelto y un grupo-acordeón por módulo con
+ *       las páginas visibles para el rol ({@link EstructuraMenu}).</li>
+ *   <li><b>Colapsada</b> ({@link Tokens#ANCHO_SIDEBAR_COLAPSADO} px): Inicio
+ *       y un ícono por módulo. Al pasar el mouse aparece un
+ *       {@link GloboMenu} a la derecha con el nombre del módulo y sus
+ *       páginas; el ícono del módulo de la página activa queda marcado.</li>
  *   <li>Ítem activo con pseudo-clase {@code :activo} y un único indicador
  *       lateral que se desliza ({@link Movimiento#deslizarY}).</li>
- *   <li>Abajo: estado de caja (oculto hasta la etapa 9) y "Colapsar".
- *       Colapsada mide {@link Tokens#ANCHO_SIDEBAR_COLAPSADO} px, solo íconos
- *       con tooltip y los grupos se ven como separadores. El estado se guarda
- *       en {@link Preferencias}.</li>
+ *   <li>El botón para colapsar/expandir vive en la {@link Topbar} (y
+ *       {@code Ctrl+B}); el estado se guarda en {@link Preferencias} y el
+ *       ancho se anima con {@link Movimiento#anchura}.</li>
+ *   <li>Abajo: estado de caja (oculto hasta la etapa 9).</li>
  * </ul>
+ *
+ * <p>Sin {@link ControlGlobos} (p. ej. en pruebas) los íconos colapsados
+ * usan un tooltip simple.</p>
  */
 public final class Sidebar extends VBox {
 
@@ -53,14 +66,19 @@ public final class Sidebar extends VBox {
 
     private final Consumer<PaginaMenu> alElegir;
     private final Map<PaginaMenu, Button> items = new EnumMap<>(PaginaMenu.class);
+    /** Ícono por módulo de la vista colapsada (incluye {@link PaginaMenu#GENERAL} = Inicio). */
+    private final Map<String, Button> modulos = new LinkedHashMap<>();
+    private final Map<String, List<PaginaMenu>> paginasModulo = new LinkedHashMap<>();
     private final List<Grupo> grupos = new ArrayList<>();
     private final Region indicador = new Region();
+    private final VBox listaExpandida = new VBox(2);
+    private final VBox listaColapsada = new VBox(4);
     private final CapaItems capa;
     private final Label nombre = new Label("Domina");
-    private final Button colapsar = new Button();
     private final HBox estadoCaja = new HBox();
+    private final ReadOnlyBooleanWrapper colapsada = new ReadOnlyBooleanWrapper();
+    private ControlGlobos globos;
     private PaginaMenu activa;
-    private boolean colapsada;
     private boolean deslizando;
 
     public Sidebar(String rol, Consumer<PaginaMenu> alElegir) {
@@ -68,51 +86,64 @@ public final class Sidebar extends VBox {
         getStyleClass().add("dm-sidebar");
         setFillWidth(true);
 
-        // Marca
+        // Marca (mismo alto que la topbar)
         HBox marca = new HBox(Tokens.ESPACIO_SM);
         marca.getStyleClass().add("dm-sidebar__marca");
         marca.setAlignment(Pos.CENTER_LEFT);
+        marca.setMinHeight(Tokens.ALTO_TOPBAR);
+        marca.setPrefHeight(Tokens.ALTO_TOPBAR);
+        marca.setMaxHeight(Tokens.ALTO_TOPBAR);
         ImageView logo = logo();
         if (logo != null) {
             marca.getChildren().add(logo);
         }
         nombre.getStyleClass().add("dm-sidebar__nombre");
+        nombre.setMinWidth(Region.USE_PREF_SIZE);
         marca.getChildren().add(nombre);
 
-        // Ítems
-        VBox lista = new VBox(2);
-        lista.getStyleClass().add("dm-sidebar__lista");
+        // Vista expandida: Inicio + grupos acordeón
+        listaExpandida.getStyleClass().addAll("dm-sidebar__lista", "dm-sidebar__lista--expandida");
+        listaExpandida.setMinWidth(Tokens.ANCHO_SIDEBAR);
+        listaExpandida.setMaxWidth(Tokens.ANCHO_SIDEBAR);
+        // Vista colapsada: Inicio + un ícono por módulo
+        listaColapsada.getStyleClass().addAll("dm-sidebar__lista", "dm-sidebar__lista--colapsada");
+        listaColapsada.setAlignment(Pos.TOP_LEFT);
+
         if (PaginaMenu.INICIO.visiblePara(rol)) {
-            lista.getChildren().add(crearItem(PaginaMenu.INICIO));
+            listaExpandida.getChildren().add(crearItem(PaginaMenu.INICIO));
+            listaColapsada.getChildren().add(crearModulo(PaginaMenu.GENERAL, List.of()));
+            Region sep = new Region();
+            sep.getStyleClass().add("dm-sidebar__separador");
+            listaColapsada.getChildren().add(sep);
         }
         for (EstructuraMenu.Grupo g : EstructuraMenu.gruposPara(rol)) {
             Grupo grupo = new Grupo(g);
             grupos.add(grupo);
-            lista.getChildren().add(grupo);
+            listaExpandida.getChildren().add(grupo);
+            listaColapsada.getChildren().add(crearModulo(g.modulo(), g.paginas()));
         }
         indicador.getStyleClass().add("dm-sidebar__indicador");
         indicador.setManaged(false);
         indicador.setVisible(false);
-        capa = new CapaItems(lista);
+        capa = new CapaItems();
 
         ScrollPane scroll = new ScrollPane(capa);
         scroll.getStyleClass().add("dm-sidebar__scroll");
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);
+        // Al desplazar la lista, el globo quedaría desalineado.
+        scroll.vvalueProperty().addListener((o, a, b) -> cerrarGlobo());
 
         // Pie
         // ETAPA 9: indicador "Caja abierta" (punto verde) para el cajero.
         estadoCaja.getStyleClass().add("dm-sidebar__caja");
         estadoCaja.setVisible(false);
         estadoCaja.setManaged(false);
-
-        colapsar.getStyleClass().add("dm-sidebar__colapsar");
-        colapsar.setMaxWidth(Double.MAX_VALUE);
-        colapsar.setAlignment(Pos.CENTER_LEFT);
-        colapsar.setOnAction(e -> alternarColapso());
-        VBox pie = new VBox(Tokens.ESPACIO_XS, estadoCaja, colapsar);
+        VBox pie = new VBox(Tokens.ESPACIO_XS, estadoCaja);
         pie.getStyleClass().add("dm-sidebar__pie");
+        pie.visibleProperty().bind(estadoCaja.visibleProperty());
+        pie.managedProperty().bind(estadoCaja.managedProperty());
 
         getChildren().addAll(marca, scroll, pie);
 
@@ -124,55 +155,66 @@ public final class Sidebar extends VBox {
         aplicarColapso(Preferencias.get().isSidebarColapsado(), false);
     }
 
-    /** Marca la página activa y desliza el indicador hasta ella. */
+    /** Usa la capa flotante del shell para los globos de la vista colapsada. */
+    public void usarGlobos(ControlGlobos control) {
+        this.globos = control;
+        modulos.values().forEach(b -> b.setTooltip(null));
+    }
+
+    /** Marca la página activa (ítem y módulo), desliza el indicador y cierra el globo. */
     public void marcarActiva(PaginaMenu pagina) {
-        if (activa != null && items.containsKey(activa)) {
-            items.get(activa).pseudoClassStateChanged(ACTIVO, false);
+        cerrarGlobo();
+        if (activa != null) {
+            Button previo = items.get(activa);
+            if (previo != null) {
+                previo.pseudoClassStateChanged(ACTIVO, false);
+            }
+            Button moduloPrevio = modulos.get(activa.modulo());
+            if (moduloPrevio != null) {
+                moduloPrevio.pseudoClassStateChanged(ACTIVO, false);
+            }
         }
         activa = pagina;
-        Button item = pagina == null ? null : items.get(pagina);
-        if (item == null) {
+        if (pagina == null) {
             indicador.setVisible(false);
             return;
         }
-        item.pseudoClassStateChanged(ACTIVO, true);
+        Button item = items.get(pagina);
+        if (item != null) {
+            item.pseudoClassStateChanged(ACTIVO, true);
+        }
+        Button modulo = modulos.get(pagina.modulo());
+        if (modulo != null) {
+            modulo.pseudoClassStateChanged(ACTIVO, true);
+        }
         for (Grupo g : grupos) {
             if (g.contiene(pagina) && !g.abierto) {
                 g.abrir(true);
             }
         }
-        boolean primeraVez = !indicador.isVisible();
-        capa.requestLayout();
-        capa.layout();
-        Double y = yDe(item);
-        if (y == null) {
-            indicador.setVisible(false);
-            return;
-        }
-        indicador.setVisible(true);
-        if (primeraVez) {
-            Movimiento.detener(indicador);
-            indicador.setTranslateY(y);
-            return;
-        }
-        deslizando = true;
-        Movimiento.deslizarY(indicador, y, () -> deslizando = false);
+        moverIndicador(true);
     }
 
     public boolean estaColapsada() {
-        return colapsada;
+        return colapsada.get();
+    }
+
+    /** Colapsada/expandida (observable): la topbar cambia su ícono y tooltip. */
+    public ReadOnlyBooleanProperty colapsadaProperty() {
+        return colapsada.getReadOnlyProperty();
     }
 
     /** Alterna colapsada/expandida, con animación del ancho, y lo recuerda. */
     public void alternarColapso() {
-        aplicarColapso(!colapsada, true);
-        Preferencias.get().setSidebarColapsado(colapsada);
+        aplicarColapso(!colapsada.get(), true);
+        Preferencias.get().setSidebarColapsado(colapsada.get());
     }
 
     // ------------------------------------------------------------ interno
 
     private void aplicarColapso(boolean valor, boolean animar) {
-        colapsada = valor;
+        cerrarGlobo();
+        colapsada.set(valor);
         pseudoClassStateChanged(COLAPSADA, valor);
         double ancho = valor ? Tokens.ANCHO_SIDEBAR_COLAPSADO : Tokens.ANCHO_SIDEBAR;
         if (animar) {
@@ -183,18 +225,48 @@ public final class Sidebar extends VBox {
         }
         setMaxWidth(Region.USE_PREF_SIZE);
         nombre.setVisible(!valor);
-        nombre.setManaged(!valor);
-        ContentDisplay modo = valor ? ContentDisplay.GRAPHIC_ONLY : ContentDisplay.LEFT;
-        items.forEach((p, b) -> {
-            b.setContentDisplay(modo);
-            b.setTooltip(valor ? tooltip(p.titulo()) : null);
-        });
-        grupos.forEach(g -> g.colapsar(valor));
-        colapsar.setText(valor ? "" : "Colapsar");
-        colapsar.setGraphic(Iconos.crear(valor ? Iconos.EXPANDIR : Iconos.COLAPSAR, Tokens.ICONO_MD));
-        colapsar.setContentDisplay(modo);
-        colapsar.setTooltip(valor ? tooltip("Expandir menú") : null);
+        listaExpandida.setVisible(!valor);
+        listaExpandida.setManaged(!valor);
+        listaColapsada.setVisible(valor);
+        listaColapsada.setManaged(valor);
+        if (animar) {
+            Movimiento.entrar(valor ? listaColapsada : listaExpandida);
+        }
+        moverIndicador(false);
+    }
+
+    /** Reubica el indicador en el ítem (o módulo) activo de la vista actual. */
+    private void moverIndicador(boolean deslizar) {
+        Button destino = itemIndicado();
+        if (destino == null) {
+            indicador.setVisible(false);
+            return;
+        }
+        boolean primeraVez = !indicador.isVisible();
         capa.requestLayout();
+        capa.layout();
+        Double y = yDe(destino);
+        if (y == null) {
+            indicador.setVisible(false);
+            return;
+        }
+        indicador.setVisible(true);
+        if (primeraVez || !deslizar) {
+            Movimiento.detener(indicador);
+            deslizando = false;
+            indicador.setTranslateY(y);
+            return;
+        }
+        deslizando = true;
+        Movimiento.deslizarY(indicador, y, () -> deslizando = false);
+    }
+
+    /** Botón que lleva el indicador: el ítem en la vista expandida, el módulo en la colapsada. */
+    private Button itemIndicado() {
+        if (activa == null) {
+            return null;
+        }
+        return colapsada.get() ? modulos.get(activa.modulo()) : items.get(activa);
     }
 
     private Button crearItem(PaginaMenu pagina) {
@@ -209,9 +281,64 @@ public final class Sidebar extends VBox {
         return b;
     }
 
+    /** Ícono de módulo de la vista colapsada: pulsar va a su primera página; hover abre el globo. */
+    private Button crearModulo(String modulo, List<PaginaMenu> paginas) {
+        boolean inicio = PaginaMenu.GENERAL.equals(modulo);
+        String titulo = inicio ? PaginaMenu.INICIO.titulo() : modulo;
+        Button b = new Button(null, Iconos.crear(EstructuraMenu.iconoModulo(modulo), Tokens.ICONO_MD));
+        b.getStyleClass().addAll("dm-sidebar__item", "dm-sidebar__modulo");
+        b.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        b.setMnemonicParsing(false);
+        b.setAccessibleText(titulo);
+        b.setTooltip(tooltip(titulo));
+        PaginaMenu destino = inicio ? PaginaMenu.INICIO : paginas.get(0);
+        b.setOnAction(e -> {
+            cerrarGlobo();
+            alElegir.accept(destino);
+        });
+        b.setOnMouseEntered(e -> abrirGlobo(modulo, b));
+        b.setOnMouseExited(e -> {
+            if (globos != null) {
+                globos.programarCierre();
+            }
+        });
+        modulos.put(modulo, b);
+        paginasModulo.put(modulo, paginas);
+        return b;
+    }
+
+    private void abrirGlobo(String modulo, Button ancla) {
+        if (globos == null || !colapsada.get()) {
+            return;
+        }
+        boolean inicio = PaginaMenu.GENERAL.equals(modulo);
+        String titulo = inicio ? PaginaMenu.INICIO.titulo() : modulo;
+        GloboMenu globo = new GloboMenu(titulo, paginasModulo.getOrDefault(modulo, List.of()), activa,
+                GloboMenu.Lado.DERECHA, p -> {
+                    cerrarGlobo();
+                    alElegir.accept(p);
+                });
+        globos.mostrar(ancla, globo);
+    }
+
+    private void cerrarGlobo() {
+        if (globos != null && globos.estaAbierto() && isAncestroDe(globos.ancla())) {
+            globos.cerrar();
+        }
+    }
+
+    private boolean isAncestroDe(Node n) {
+        for (Node p = n; p != null; p = p.getParent()) {
+            if (p == this) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Y del ítem en coordenadas de la capa, o {@code null} si no se ve (grupo cerrado). */
     private Double yDe(Button item) {
-        for (javafx.scene.Node n = item; n != null && n != capa; n = n.getParent()) {
+        for (Node n = item; n != null && n != capa; n = n.getParent()) {
             if (!n.isVisible() || !n.isManaged()) {
                 return null;
             }
@@ -238,18 +365,18 @@ public final class Sidebar extends VBox {
         return v;
     }
 
-    /** Contenedor de los ítems con el indicador lateral encima, que reubica tras cada layout. */
+    /** Contenedor de las dos vistas con el indicador lateral encima, que reubica tras cada layout. */
     private final class CapaItems extends StackPane {
 
-        CapaItems(VBox lista) {
-            getChildren().addAll(lista, indicador);
+        CapaItems() {
+            getChildren().addAll(listaExpandida, listaColapsada, indicador);
             setAlignment(Pos.TOP_LEFT);
         }
 
         @Override
         protected void layoutChildren() {
             super.layoutChildren();
-            Button item = activa == null ? null : items.get(activa);
+            Button item = itemIndicado();
             Double y = item == null ? null : yDe(item);
             if (y == null) {
                 indicador.setVisible(false);
@@ -268,7 +395,6 @@ public final class Sidebar extends VBox {
 
         private final EstructuraMenu.Grupo datos;
         private final Button cabecera;
-        private final Region separador = new Region();
         private final VBox contenido = new VBox(2);
         private boolean abierto = true;
 
@@ -283,13 +409,10 @@ public final class Sidebar extends VBox {
             cabecera.setMnemonicParsing(false);
             cabecera.setOnAction(e -> abrir(!abierto));
             cabecera.pseudoClassStateChanged(ABIERTO, true);
-            separador.getStyleClass().add("dm-sidebar__separador");
-            separador.setVisible(false);
-            separador.setManaged(false);
             for (PaginaMenu p : datos.paginas()) {
                 contenido.getChildren().add(crearItem(p));
             }
-            getChildren().addAll(cabecera, separador, contenido);
+            getChildren().addAll(cabecera, contenido);
         }
 
         boolean contiene(PaginaMenu p) {
@@ -299,30 +422,37 @@ public final class Sidebar extends VBox {
         void abrir(boolean valor) {
             abierto = valor;
             cabecera.pseudoClassStateChanged(ABIERTO, valor);
-            boolean mostrar = valor || colapsada;
             boolean estabaOculto = !contenido.isVisible();
-            contenido.setVisible(mostrar);
-            contenido.setManaged(mostrar);
-            if (mostrar && estabaOculto) {
+            contenido.setVisible(valor);
+            contenido.setManaged(valor);
+            if (valor && estabaOculto) {
                 Movimiento.entrar(contenido);
             }
             capa.requestLayout();
         }
-
-        /** Colapsada: la cabecera se vuelve separador y los ítems se muestran siempre. */
-        void colapsar(boolean valor) {
-            cabecera.setVisible(!valor);
-            cabecera.setManaged(!valor);
-            separador.setVisible(valor);
-            separador.setManaged(valor);
-            boolean mostrar = valor || abierto;
-            contenido.setVisible(mostrar);
-            contenido.setManaged(mostrar);
-        }
     }
 
-    /** Solo para pruebas o depuración: si el ítem de la página existe en el sidebar. */
+    /** Solo para pruebas: si el ítem de la página existe en el sidebar. */
     boolean tieneItem(PaginaMenu pagina) {
         return items.containsKey(pagina);
+    }
+
+    /** Solo para pruebas: módulos de la vista colapsada, en orden ("General" = Inicio). */
+    List<String> modulosColapsados() {
+        return List.copyOf(modulos.keySet());
+    }
+
+    /** Solo para pruebas: si el ícono del módulo está marcado como activo. */
+    boolean moduloActivo(String modulo) {
+        Button b = modulos.get(modulo);
+        return b != null && b.getPseudoClassStates().contains(ACTIVO);
+    }
+
+    /** Solo para pruebas: abre el globo del módulo como si el mouse entrara en su ícono. */
+    void simularHover(String modulo) {
+        Button b = modulos.get(modulo);
+        if (b != null) {
+            abrirGlobo(modulo, b);
+        }
     }
 }

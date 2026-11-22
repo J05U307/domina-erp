@@ -43,6 +43,8 @@
   -dm-grafico-4: #6FB0D2;
   -dm-grafico-5: #E0A84A;
   -dm-grafico-6: #E0705F;
+  -dm-login-brillo: rgba(200,147,90,0.30);
+  -dm-login-halo: rgba(232,192,143,0.20);
 
   /* ===== Puente hacia AtlantaFX (sus controles toman la marca) ===== */
   -color-fg-default:       -dm-texto;

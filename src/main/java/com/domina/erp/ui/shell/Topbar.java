@@ -15,32 +15,32 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
 /**
- * Barra superior del shell (doc 12 · 07 §1): breadcrumb
- * ("Inventario › Insumos") a la izquierda; a la derecha el botón tipo campo
- * "Buscar… Ctrl+K" (abre la paleta), sol/luna ({@link Tema#alternar()} con
- * {@link Movimiento#cruzarTema}) y el {@link MenuUsuario}.
+ * Barra superior del shell (doc 12 · 07 §1). Va a la derecha del
+ * {@link Sidebar} (que ocupa todo el alto), sobre el área de contenido.
+ *
+ * <p>A la izquierda, el botón para colapsar/expandir el menú lateral
+ * ({@code Ctrl+B}); a la derecha el botón tipo campo "Buscar… Ctrl+K" (abre la
+ * paleta), sol/luna ({@link Tema#alternar()} con {@link Movimiento#cruzarTema})
+ * y el {@link MenuUsuario}. El breadcrumb ya no vive aquí: va arriba del
+ * contenido ({@link Migas}).</p>
  */
 public final class Topbar extends HBox {
 
-    private final Label modulo = new Label();
-    private final Label separador = new Label("›");
-    private final Label titulo = new Label();
-    private final HBox migas;
+    private final Boton menuLateral;
     private final ChangeListener<Tema.Modo> alCambiarTema;
 
-    public Topbar(Runnable abrirPaleta, MenuUsuario menuUsuario) {
+    public Topbar(Runnable abrirPaleta, Runnable alternarMenu, MenuUsuario menuUsuario) {
         getStyleClass().add("dm-topbar");
         setAlignment(Pos.CENTER_LEFT);
-        setSpacing(Tokens.ESPACIO_MD);
+        setSpacing(Tokens.ESPACIO_SM);
         setMinHeight(Tokens.ALTO_TOPBAR);
         setPrefHeight(Tokens.ALTO_TOPBAR);
+        setMaxHeight(Tokens.ALTO_TOPBAR);
 
-        modulo.getStyleClass().add("dm-topbar__modulo");
-        separador.getStyleClass().add("dm-topbar__separador");
-        titulo.getStyleClass().add("dm-topbar__titulo");
-        migas = new HBox(Tokens.ESPACIO_SM, modulo, separador, titulo);
-        migas.setAlignment(Pos.CENTER_LEFT);
-        migas.getStyleClass().add("dm-topbar__migas");
+        menuLateral = Boton.icono(Iconos.MENU_LATERAL, "Colapsar menú");
+        menuLateral.getStyleClass().add("dm-topbar__menu-lateral");
+        menuLateral.atajo("Ctrl+B");
+        menuLateral.alPulsar(alternarMenu);
 
         Region espacio = new Region();
         HBox.setHgrow(espacio, Priority.ALWAYS);
@@ -74,20 +74,17 @@ public final class Topbar extends HBox {
         // Débil: el modo es estático y el shell se descarta al cerrar sesión.
         Tema.modoProperty().addListener(new WeakChangeListener<>(alCambiarTema));
 
-        getChildren().addAll(migas, espacio, buscar, tema, menuUsuario);
+        Region division = new Region();
+        division.getStyleClass().add("dm-topbar__division");
+
+        getChildren().addAll(menuLateral, espacio, buscar, tema, division, menuUsuario);
     }
 
-    /** Actualiza el breadcrumb ("Inicio" va solo). */
-    public void mostrarPagina(PaginaMenu pagina) {
-        boolean conModulo = pagina != null && !PaginaMenu.GENERAL.equals(pagina.modulo());
-        modulo.setText(conModulo ? pagina.modulo() : "");
-        modulo.setVisible(conModulo);
-        modulo.setManaged(conModulo);
-        separador.setVisible(conModulo);
-        separador.setManaged(conModulo);
-        titulo.setText(pagina == null ? "" : pagina.titulo());
-        migas.setAccessibleText(EstructuraMenu.migas(pagina));
-        Movimiento.entrar(migas);
+    /** Ajusta el tooltip del botón del menú lateral al estado del sidebar. */
+    public void mostrarColapso(boolean colapsada) {
+        String texto = colapsada ? "Expandir menú" : "Colapsar menú";
+        menuLateral.tooltip(texto);
+        menuLateral.setAccessibleText(texto);
     }
 
     private static org.kordamp.ikonli.Ikon iconoTema() {

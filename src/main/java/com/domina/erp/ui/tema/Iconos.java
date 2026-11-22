@@ -89,6 +89,18 @@ public final class Iconos {
     public static final Ikon MEDIO_PAGO = Feather.CREDIT_CARD;
     public static final Ikon CONFIGURACION = Feather.SETTINGS;
 
+    // Módulos del menú (sidebar colapsado y breadcrumb)
+    public static final Ikon MODULO_VENTAS = Feather.SHOPPING_CART;
+    public static final Ikon MODULO_CAJA = Feather.INBOX;
+    public static final Ikon MODULO_CATALOGO = Feather.GRID;
+    public static final Ikon MODULO_INVENTARIO = Feather.PACKAGE;
+    public static final Ikon MODULO_COMPRAS = Feather.SHOPPING_BAG;
+    public static final Ikon MODULO_CLIENTES = Feather.USERS;
+    public static final Ikon MODULO_REPORTES = Feather.BAR_CHART_2;
+    public static final Ikon MODULO_SEGURIDAD = Feather.SHIELD;
+    public static final Ikon MODULO_CONFIGURACION = Feather.SETTINGS;
+    public static final Ikon MENU_LATERAL = Feather.SIDEBAR;
+
     private Iconos() {
     }
 
