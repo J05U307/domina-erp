@@ -40,6 +40,20 @@ public interface PantallaModulo {
     }
 
     /**
+     * Texto propio del aviso de salida cuando {@link #tieneCambiosSinGuardar()}
+     * es {@code true} y la pantalla no guarda desde el aviso (p. ej. el POS: "La
+     * venta en curso se guardará para continuar luego"). {@code null} = el aviso
+     * genérico "¿Salir sin guardar?".
+     */
+    default AvisoSalida avisoSalida() {
+        return null;
+    }
+
+    /** Pregunta del aviso de salida: título, mensaje, botón de salir y botón de quedarse. */
+    record AvisoSalida(String titulo, String mensaje, String botonSalir, String botonQuedarse) {
+    }
+
+    /**
      * ¿Puede guardar sus cambios desde el aviso de salida? Si es
      * {@code true}, el {@code Navegador} ofrece "Guardar" además de
      * "Descartar" y "Seguir editando", y llama a {@link #guardarCambios}.

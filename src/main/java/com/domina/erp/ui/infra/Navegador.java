@@ -269,6 +269,12 @@ public class Navegador {
                     actual::guardarCambios, accion);
             return;
         }
+        PantallaModulo.AvisoSalida aviso = actual.avisoSalida();
+        if (aviso != null) {
+            Confirmacion.preguntar(aviso.titulo(), aviso.mensaje(), aviso.botonSalir(), TipoAccion.NORMAL,
+                    aviso.botonQuedarse(), accion, null);
+            return;
+        }
         Confirmacion.preguntar("¿Salir sin guardar?",
                 "Hay cambios en esta página que no se han guardado y se perderán.",
                 "Salir sin guardar", TipoAccion.PELIGRO, "Seguir editando", accion, null);
