@@ -9,10 +9,13 @@ import com.domina.erp.caja.dto.EstadoCajaResponse;
 import com.domina.erp.caja.dto.MovimientoCajaFiltro;
 import com.domina.erp.caja.dto.MovimientoCajaRequest;
 import com.domina.erp.caja.dto.MovimientoCajaResponse;
+import com.domina.erp.caja.dto.MovimientoUnificadoFiltro;
+import com.domina.erp.caja.dto.MovimientoUnificadoResponse;
 import com.domina.erp.caja.dto.SesionCajaFiltro;
 import com.domina.erp.caja.dto.SesionCajaResponse;
 import com.domina.erp.caja.dto.SesionCajaResumenResponse;
 import com.domina.erp.caja.service.CajaService;
+import com.domina.erp.caja.service.MovimientosCajaService;
 import com.domina.erp.shared.dto.EstadoRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,9 +29,11 @@ import java.util.Optional;
 public class CajaController {
 
     private final CajaService cajaService;
+    private final MovimientosCajaService movimientosCajaService;
 
-    public CajaController(CajaService cajaService) {
+    public CajaController(CajaService cajaService, MovimientosCajaService movimientosCajaService) {
         this.cajaService = cajaService;
+        this.movimientosCajaService = movimientosCajaService;
     }
 
     public EstadoCajaResponse estado() {
@@ -53,6 +58,15 @@ public class CajaController {
 
     public Page<MovimientoCajaResponse> listarMovimientos(MovimientoCajaFiltro filtro, Pageable pageable) {
         return cajaService.listarMovimientos(filtro, pageable);
+    }
+
+    /**
+     * Ingresos/egresos manuales y pagos de ventas CONFIRMADAS en una sola lista (solo lectura).
+     * Orden por fecha (DESC por defecto); ver {@link MovimientosCajaService}.
+     */
+    public Page<MovimientoUnificadoResponse> listarMovimientosUnificados(MovimientoUnificadoFiltro filtro,
+                                                                         Pageable pageable) {
+        return movimientosCajaService.listar(filtro, pageable);
     }
 
     public Page<SesionCajaResumenResponse> listarSesiones(SesionCajaFiltro filtro, Pageable pageable) {

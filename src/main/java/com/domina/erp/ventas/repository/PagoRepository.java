@@ -4,13 +4,14 @@ import com.domina.erp.caja.dto.TotalMedioPago;
 import com.domina.erp.ventas.entity.EstadoVenta;
 import com.domina.erp.ventas.entity.Pago;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
 
-public interface PagoRepository extends JpaRepository<Pago, Long> {
+public interface PagoRepository extends JpaRepository<Pago, Long>, JpaSpecificationExecutor<Pago> {
 
     /**
      * Totales de pagos por medio de pago en una sesión de caja (JPQL portable). Solo ventas en
