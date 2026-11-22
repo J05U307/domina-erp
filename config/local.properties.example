@@ -20,3 +20,8 @@
 # domina.archivos.r2.access-key-id=TU_ACCESS_KEY_ID
 # domina.archivos.r2.secret-access-key=TU_SECRET_ACCESS_KEY
 # domina.archivos.r2.bucket=domina-erp-archivos
+
+# ===== Caja de esta PC =====
+# Id de la caja que usa esta computadora (tabla caja). Si se deja comentada, la app pregunta
+# la primera vez y la recuerda en las preferencias del usuario (no va a Git ni a la BD).
+# domina.caja.id=1
