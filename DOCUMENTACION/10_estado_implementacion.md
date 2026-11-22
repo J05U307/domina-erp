@@ -287,4 +287,27 @@ Rama de trabajo: `refactor/frontend-javafx`.
     (Windows y Linux). Detalles cosméticos anotados: modales altos con
     pocos campos, texto del toast un poco arriba del ícono, segmentado
     a todo el ancho en formularios, título del `EncabezadoPagina` sin
-    subtítulo alineado arriba.
+    subtítulo alineado arriba. (Modales altos: corregido; ahora miden su contenido.)
+
+## Fase 2 — Shell, login e inicio (terminada, falta revisión visual)
+
+-   **2.1** `ui.shell.PaginaMenu` con ícono y palabras clave, `INICIO`
+    primero; el ADMINISTRADOR ve todo. Anotación `@Pantalla`.
+-   **2.2** `PantallaLogin` (panel de marca oculto con ancho < 900 px,
+    recordar usuario, error con sacudida). `PruebaHumo` borrado.
+    Pendiente: imagen `login-fondo` (hoy es un degradado CSS).
+-   **2.3** `Navegador` completo (registro de `@Pantalla` sin instanciar,
+    caché por sesión, confirmación de cambios sin guardar, historial
+    `Alt+←`), `Shell`, `Sidebar` colapsable (recordado), `Topbar`,
+    `MenuUsuario`, `PaginaProximamente`. Lógica pura en
+    `EstructuraMenu` y `HistorialNavegacion`.
+-   **2.4** `PaletaComandos` (`Ctrl+K`) y atajos globales en `Atajos`.
+    La paginación de tablas pasa a `Alt+RePág` / `Alt+AvPág` para no
+    chocar con `Alt+←` (atrás).
+-   **2.5** `PantallaInicio` por rol (KPIs de insumos, bajo stock,
+    últimos movimientos, accesos rápidos). "Sin stock" se cuenta entre
+    los 100 de menor stock (no hay filtro en el backend).
+-   **2.6** `ModalCambiarPassword`: solo ADMINISTRADOR, porque
+    `UsuarioService.cambiarPassword` lo exige (anotado en doc 08).
+-   238 pruebas en verde. No verificado aún a la vista: login, shell,
+    paleta e Inicio con cada rol.

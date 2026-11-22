@@ -65,4 +65,22 @@ class AtajosTest {
         assertThat(Atajos.ctrl(KeyCode.F).getControl()).isEqualTo(KeyCombination.ModifierValue.UP);
         assertThat(Atajos.alt(KeyCode.LEFT).getAlt()).isEqualTo(KeyCombination.ModifierValue.DOWN);
     }
+
+    @Test
+    void globalFuncionaSinAtajosDePaginaYSobreviveALaLimpieza() {
+        Atajos a = new Atajos();
+        a.setHayOverlay(() -> false);
+        a.registrarGlobal(Atajos.ctrl(KeyCode.K), () -> ejecutados.add("paleta"));
+        a.quitarTodosDePagina();
+        assertThat(a.despachar(c -> c.equals(Atajos.ctrl(KeyCode.K)))).isTrue();
+        assertThat(ejecutados).containsExactly("paleta");
+    }
+
+    @Test
+    void bloqueadoSuspendeGlobalesYDePagina() {
+        atajos.registrarGlobal(Atajos.ctrl(KeyCode.K), () -> ejecutados.add("paleta"));
+        atajos.setBloqueado(true);
+        assertThat(atajos.despachar(c -> true)).isFalse();
+        assertThat(ejecutados).isEmpty();
+    }
 }

@@ -27,7 +27,7 @@ import javafx.scene.input.KeyCode;
  *       refresca datos ({@link #refrescar()}; no la primera vez, porque los
  *       componentes ya cargan al conectarse), aplica {@code Movimiento.entrar} y
  *       registra los atajos: {@code Ctrl+N} → {@link #nuevo()}, {@code Ctrl+F} →
- *       {@link #buscar()}, {@code F5} → {@link #refrescar()}, {@code Alt+←/→} →
+ *       {@link #buscar()}, {@code F5} → {@link #refrescar()}, {@code Alt+RePág/AvPág} →
  *       {@link #paginaAnterior()}/{@link #paginaSiguiente()}, más
  *       {@link #atajosExtra(Atajos)}.</li>
  *   <li>{@link #alOcultar()}: cancela tareas y quita los atajos.</li>
@@ -153,11 +153,11 @@ public abstract class PantallaBase implements PantallaModulo {
     protected void refrescar() {
     }
 
-    /** {@code Alt+←}. */
+    /** {@code Alt+RePág}. */
     protected void paginaAnterior() {
     }
 
-    /** {@code Alt+→}. */
+    /** {@code Alt+AvPág}. */
     protected void paginaSiguiente() {
     }
 
@@ -203,8 +203,8 @@ public abstract class PantallaBase implements PantallaModulo {
         atajos.registrar(Atajos.ctrl(KeyCode.N), this::nuevo)
               .registrar(Atajos.ctrl(KeyCode.F), this::buscar)
               .registrar(Atajos.tecla(KeyCode.F5), this::refrescar)
-              .registrar(Atajos.alt(KeyCode.LEFT), this::paginaAnterior)
-              .registrar(Atajos.alt(KeyCode.RIGHT), this::paginaSiguiente);
+              .registrar(Atajos.alt(KeyCode.PAGE_UP), this::paginaAnterior)
+              .registrar(Atajos.alt(KeyCode.PAGE_DOWN), this::paginaSiguiente);
         atajosExtra(atajos);
     }
 

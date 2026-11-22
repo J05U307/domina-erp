@@ -1,0 +1,264 @@
+package com.domina.erp.ui.modulos.inicio;
+
+import com.domina.erp.inventario.controller.InsumoController;
+import com.domina.erp.inventario.dto.InsumoFiltro;
+import com.domina.erp.inventario.dto.InsumoResponse;
+import com.domina.erp.inventario.dto.MovimientoFiltro;
+import com.domina.erp.inventario.dto.MovimientoInventarioResponse;
+import com.domina.erp.seguridad.dto.UsuarioSesionResponse;
+import com.domina.erp.shared.enums.Estado;
+import com.domina.erp.shared.session.SesionUsuario;
+import com.domina.erp.ui.componentes.basicos.Badge;
+import com.domina.erp.ui.componentes.basicos.Tono;
+import com.domina.erp.ui.componentes.bloques.Tarjeta;
+import com.domina.erp.ui.componentes.bloques.TarjetaKpi;
+import com.domina.erp.ui.componentes.entradas.RangoFechas;
+import com.domina.erp.ui.componentes.estados.EstadoVacio;
+import com.domina.erp.ui.infra.Formato;
+import com.domina.erp.ui.infra.Navegador;
+import com.domina.erp.ui.infra.Tareas;
+import com.domina.erp.ui.plantillas.PantallaDashboard;
+import com.domina.erp.ui.shell.FiltroInicial;
+import com.domina.erp.ui.shell.PaginaMenu;
+import com.domina.erp.ui.shell.Pantalla;
+import com.domina.erp.ui.tema.Iconos;
+import com.domina.erp.ui.tema.Tokens;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.scene.layout.Region;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+
+/**
+ * Inicio por rol (doc 12 · 09-3 tarea 2.5): saludo, KPIs de insumos, lista de
+ * bajo stock, últimos movimientos y accesos rápidos, según el rol de la sesión.
+ *
+ * <p>Los datos salen de {@code InsumoController.listar} (conteos con páginas
+ * pequeñas) y {@code listarMovimientos} (sin insumo = todos). El backend no
+ * tiene un filtro "sin stock": se cuenta sobre los 100 insumos con menos stock
+ * de la lista "bajo stock" (que incluye los de stock 0).</p>
+ *
+ * <p>La pantalla es singleton y su rejilla se arma una vez; al mostrarse se
+ * ocultan las tarjetas que el rol no puede ver ({@link #refrescarPermisos()}).
+ * Cada tarjeta de {@code Bajo stock} abre Insumos con
+ * {@link FiltroInicial#bajoStock()} (lo consume la pantalla de Insumos,
+ * Fase 3, con {@code ConParametro<FiltroInicial>}).</p>
+ */
+@Component
+@Lazy
+@Pantalla(PaginaMenu.INICIO)
+public class PantallaInicio extends PantallaDashboard {
+
+    private static final Logger log = LoggerFactory.getLogger(PantallaInicio.class);
+    private static final int FILAS = 5;
+    private static final int MUESTRA_BAJO_STOCK = 100;
+
+    private final InsumoController insumos;
+    private final SesionUsuario sesion;
+    private final Navegador navegador;
+
+    private TarjetaKpi kpiActivos;
+    private TarjetaKpi kpiBajo;
+    private TarjetaKpi kpiSin;
+    private Tarjeta tarjetaAccesos;
+    private Tarjeta tarjetaBajoStock;
+    private Tarjeta tarjetaMovimientos;
+    private FlowPane accesos;
+    private VBox listaBajoStock;
+    private VBox listaMovimientos;
+
+    private record Datos(long activos, long bajo, long sin, List<InsumoResponse> bajos,
+                          List<MovimientoInventarioResponse> movimientos) {
+    }
+
+    public PantallaInicio(InsumoController insumos, SesionUsuario sesion, @Lazy Navegador navegador) {
+        this.insumos = insumos;
+        this.sesion = sesion;
+        this.navegador = navegador;
+    }
+
+    @Override
+    public PaginaMenu pagina() {
+        return PaginaMenu.INICIO;
+    }
+
+    @Override
+    protected Node construir() {
+        Node raiz = super.construir();
+        refrescarPermisos();
+        return raiz;
+    }
+
+    @Override
+    protected void armar() {
+        encabezado().setSubtitulo(Formato.fechaLarga(LocalDate.now()));
+        encabezado().tituloLabel().setText(saludo());
+
+        kpiActivos = kpi("Insumos activos", Iconos.INSUMO, Tono.PRIMARIO);
+        kpiBajo = kpi("Bajo stock", Iconos.ALERTA, Tono.ADVERTENCIA)
+                .alPulsar(() -> navegador.ir(PaginaMenu.INSUMOS, FiltroInicial.bajoStock()));
+        kpiSin = kpi("Sin stock", Iconos.ERROR, Tono.PELIGRO);
+        // ETAPA 9/10/11: aquí van los KPI "Caja" (estado de la caja abierta) y
+        // "Ventas de hoy" (monto y cantidad) para ADMINISTRADOR y CAJERO.
+
+        accesos = new FlowPane(Tokens.ESPACIO_MD, Tokens.ESPACIO_MD);
+        listaBajoStock = new VBox(Tokens.ESPACIO_SM);
+        listaMovimientos = new VBox(Tokens.ESPACIO_SM);
+        tarjetaAccesos = tarjetaAncha("Accesos rápidos", accesos);
+        tarjetaBajoStock = tarjeta("Insumos con bajo stock", listaBajoStock);
+        tarjetaMovimientos = tarjeta("Últimos movimientos", listaMovimientos);
+        // ETAPA 9/10/11: tarjetas "Ventas de hoy" y "Estado de caja" del dashboard.
+    }
+
+    @Override
+    protected void refrescarPermisos() {
+        super.refrescarPermisos();
+        if (accesos == null) {
+            return;
+        }
+        String rol = rol();
+        boolean kpis = LogicaInicio.verKpisInsumos(rol);
+        mostrar(kpiActivos, kpis);
+        mostrar(kpiBajo, kpis);
+        mostrar(kpiSin, kpis);
+        mostrar(kpiActivos.getParent(), kpis);
+        mostrar(tarjetaBajoStock, LogicaInicio.verBajoStock(rol));
+        mostrar(tarjetaMovimientos, LogicaInicio.verMovimientos(rol));
+        encabezado().tituloLabel().setText(saludo());
+        encabezado().setSubtitulo(Formato.fechaLarga(LocalDate.now()));
+        pintarAccesos(rol);
+    }
+
+    @Override
+    protected void cargar(RangoFechas.Rango rango) {
+        String rol = rol();
+        boolean kpis = LogicaInicio.verKpisInsumos(rol);
+        boolean bajoStock = LogicaInicio.verBajoStock(rol);
+        boolean movimientos = LogicaInicio.verMovimientos(rol);
+        if (!bajoStock && !movimientos) {
+            return;
+        }
+        tarea(Tareas.ejecutar(() -> leer(kpis, bajoStock, movimientos), this::pintar, e -> {
+            log.warn("No se pudo cargar el Inicio", e);
+            pintarError();
+        }));
+    }
+
+    // ===== Datos (hilo de fondo) =====
+
+    private Datos leer(boolean kpis, boolean bajoStock, boolean movimientos) {
+        long activos = kpis
+                ? insumos.listar(new InsumoFiltro(null, Estado.ACTIVO, null), PageRequest.of(0, 1)).getTotalElements()
+                : 0;
+        long bajo = 0;
+        long sin = 0;
+        List<InsumoResponse> bajos = List.of();
+        if (bajoStock) {
+            var pagina = insumos.listar(new InsumoFiltro(null, Estado.ACTIVO, true),
+                    PageRequest.of(0, MUESTRA_BAJO_STOCK, Sort.by("stockActual", "nombre")));
+            bajo = pagina.getTotalElements();
+            sin = LogicaInicio.contarSinStock(pagina.getContent());
+            bajos = pagina.getContent().stream().limit(FILAS).toList();
+        }
+        List<MovimientoInventarioResponse> ultimos = movimientos
+                ? insumos.listarMovimientos(null, new MovimientoFiltro(null, null, null),
+                        PageRequest.of(0, FILAS, Sort.by(Sort.Direction.DESC, "fecha"))).getContent()
+                : List.of();
+        return new Datos(activos, bajo, sin, bajos, ultimos);
+    }
+
+    // ===== Pintado (hilo de UI) =====
+
+    private void pintar(Datos d) {
+        kpiActivos.setValor(d.activos());
+        kpiBajo.setValor(d.bajo());
+        kpiSin.setValor(d.sin());
+        listaBajoStock.getChildren().setAll(d.bajos().isEmpty()
+                ? List.of(EstadoVacio.sinDatos(Iconos.EXITO, "Todo en orden", "No hay insumos con bajo stock.", null))
+                : d.bajos().stream().map(this::filaInsumo).toList());
+        listaMovimientos.getChildren().setAll(d.movimientos().isEmpty()
+                ? List.of(EstadoVacio.sinDatos(Iconos.KARDEX, "Sin movimientos", "Aún no hay movimientos de inventario.", null))
+                : d.movimientos().stream().map(this::filaMovimiento).toList());
+    }
+
+    private void pintarError() {
+        kpiActivos.setTexto("—");
+        kpiBajo.setTexto("—");
+        kpiSin.setTexto("—");
+        Label aviso = new Label("No se pudieron cargar los datos. Presiona F5 para reintentar.");
+        aviso.getStyleClass().addAll("texto-muted", "texto-pequeno");
+        listaBajoStock.getChildren().setAll(aviso);
+    }
+
+    private Node filaInsumo(InsumoResponse i) {
+        String unidad = i.unidadBase() == null ? "" : i.unidadBase().simbolo();
+        Label nombre = new Label(i.nombre());
+        Label stock = new Label(Formato.cantidad(i.stockActual()) + " / mín. "
+                + Formato.cantidad(i.stockMinimo()) + " " + unidad);
+        stock.getStyleClass().addAll("texto-muted", "texto-pequeno");
+        boolean sin = i.stockActual() == null || i.stockActual().signum() <= 0;
+        Badge badge = Badge.de(sin ? "Sin stock" : "Bajo", sin ? Tono.PELIGRO : Tono.ADVERTENCIA);
+        return fila(new VBox(2, nombre, stock), badge);
+    }
+
+    private Node filaMovimiento(MovimientoInventarioResponse m) {
+        Label insumo = new Label(m.insumo());
+        Label detalle = new Label(Formato.fechaHora(m.fecha()) + " · " + Formato.cantidad(m.cantidad())
+                + " " + m.unidad());
+        detalle.getStyleClass().addAll("texto-muted", "texto-pequeno");
+        Tono tono = m.tipo().esEntrada() ? Tono.EXITO : Tono.INFO;
+        return fila(new VBox(2, insumo, detalle), Badge.de(Formato.legible(m.tipo()), tono));
+    }
+
+    private static Node fila(Node texto, Node derecha) {
+        Region resorte = new Region();
+        HBox.setHgrow(resorte, Priority.ALWAYS);
+        HBox fila = new HBox(Tokens.ESPACIO_SM, texto, resorte, derecha);
+        fila.setAlignment(Pos.CENTER_LEFT);
+        return fila;
+    }
+
+    private void pintarAccesos(String rol) {
+        accesos.getChildren().setAll(LogicaInicio.accesosRapidos(rol).stream().map(this::acceso).toList());
+    }
+
+    private Node acceso(PaginaMenu pagina) {
+        Label titulo = new Label(pagina.titulo());
+        titulo.getStyleClass().add("texto-subtitulo");
+        HBox contenido = new HBox(Tokens.ESPACIO_SM, Iconos.crear(pagina.icono(), Tokens.ICONO_MD), titulo);
+        contenido.setAlignment(Pos.CENTER_LEFT);
+        Tarjeta t = new Tarjeta(contenido).interactiva(() -> navegador.ir(pagina));
+        t.setMinWidth(200);
+        return t;
+    }
+
+    // ===== Utilidades =====
+
+    private String saludo() {
+        UsuarioSesionResponse u = sesion.getUsuario();
+        return LogicaInicio.saludoCompleto(LocalTime.now(), u == null ? null : u.nombres());
+    }
+
+    private String rol() {
+        UsuarioSesionResponse u = sesion.getUsuario();
+        return u == null ? "" : u.rol();
+    }
+
+    private static void mostrar(Node nodo, boolean visible) {
+        nodo.setVisible(visible);
+        nodo.setManaged(visible);
+    }
+}

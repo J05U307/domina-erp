@@ -1,0 +1,76 @@
+package com.domina.erp.ui.modulos.inicio;
+
+import com.domina.erp.inventario.dto.InsumoResponse;
+import com.domina.erp.seguridad.Roles;
+import com.domina.erp.ui.shell.PaginaMenu;
+
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Map;
+
+/** Reglas puras de Inicio (sin JavaFX): saludo, accesos por rol y conteos. */
+final class LogicaInicio {
+
+    /** Máximo de accesos rápidos mostrados. */
+    static final int MAX_ACCESOS = 4;
+
+    // ETAPA 9/10/11: agregar POS_VENTAS, HISTORIAL_VENTAS y CAJA_APERTURA a los
+    // accesos de CAJERO (y de ADMINISTRADOR) cuando existan esas pantallas.
+    private static final Map<String, List<PaginaMenu>> PREFERIDAS = Map.of(
+            Roles.ADMINISTRADOR, List.of(PaginaMenu.INSUMOS, PaginaMenu.PRODUCTOS,
+                    PaginaMenu.MOVIMIENTOS, PaginaMenu.CATEGORIAS),
+            Roles.ALMACEN, List.of(PaginaMenu.INSUMOS, PaginaMenu.MOVIMIENTOS,
+                    PaginaMenu.MERMAS_AJUSTES, PaginaMenu.UNIDADES),
+            Roles.COMPRAS, List.of(PaginaMenu.INSUMOS, PaginaMenu.PROVEEDORES,
+                    PaginaMenu.COMPRAS, PaginaMenu.UNIDADES),
+            Roles.CAJERO, List.of(PaginaMenu.PRODUCTOS, PaginaMenu.CATEGORIAS));
+
+    private LogicaInicio() {
+    }
+
+    /** "Buenos días" (5–11 h), "Buenas tardes" (12–18 h) o "Buenas noches". */
+    static String saludo(LocalTime hora) {
+        int h = hora.getHour();
+        if (h >= 5 && h < 12) {
+            return "Buenos días";
+        }
+        return h >= 12 && h < 19 ? "Buenas tardes" : "Buenas noches";
+    }
+
+    /** "Buenos días, Ana María" (sin nombres: solo el saludo). */
+    static String saludoCompleto(LocalTime hora, String nombres) {
+        String s = saludo(hora);
+        return nombres == null || nombres.isBlank() ? s : s + ", " + nombres.trim();
+    }
+
+    /** Hasta {@value #MAX_ACCESOS} páginas preferidas del rol que este puede ver. */
+    static List<PaginaMenu> accesosRapidos(String rol) {
+        List<PaginaMenu> base = PREFERIDAS.getOrDefault(rol, List.of());
+        return base.stream()
+                .filter(p -> p != PaginaMenu.INICIO && p.visiblePara(rol))
+                .limit(MAX_ACCESOS)
+                .toList();
+    }
+
+    /** KPIs de insumos: ADMINISTRADOR y ALMACEN. */
+    static boolean verKpisInsumos(String rol) {
+        return Roles.ADMINISTRADOR.equals(rol) || Roles.ALMACEN.equals(rol);
+    }
+
+    /** Lista de bajo stock: quien puede abrir Insumos (ADMIN, COMPRAS, ALMACEN). */
+    static boolean verBajoStock(String rol) {
+        return PaginaMenu.INSUMOS.visiblePara(rol);
+    }
+
+    /** Últimos movimientos: quien puede abrir Movimientos (ADMIN, ALMACEN). */
+    static boolean verMovimientos(String rol) {
+        return PaginaMenu.MOVIMIENTOS.visiblePara(rol);
+    }
+
+    /** Insumos sin existencias (stock ≤ 0) dentro de la lista dada. */
+    static long contarSinStock(List<InsumoResponse> insumos) {
+        return insumos.stream()
+                .filter(i -> i.stockActual() == null || i.stockActual().signum() <= 0)
+                .count();
+    }
+}

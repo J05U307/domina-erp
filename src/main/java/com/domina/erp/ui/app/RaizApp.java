@@ -1,5 +1,6 @@
 package com.domina.erp.ui.app;
 
+import com.domina.erp.ui.componentes.complejos.PaletaComandos;
 import com.domina.erp.ui.infra.Preferencias;
 import com.domina.erp.ui.tema.Tema;
 import javafx.geometry.Pos;
@@ -75,6 +76,9 @@ public class RaizApp {
         ubicar(stage, guardado);
         stage.setOnCloseRequest(e -> guardarVentana());
 
+        if (!galeria) {
+            PaletaComandos.instalarAtajosGlobales(escena);
+        }
         arranque.mostrarPrimeraPantalla(this, galeria);
         stage.show();
     }

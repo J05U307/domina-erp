@@ -185,6 +185,52 @@ public final class Movimiento {
         fade.play();
     }
 
+    /**
+     * Fundido cruzado dentro de un {@link StackPane} (Login ↔ Shell): el nodo
+     * nuevo entra encima con fade (LENTA) y al terminar se quitan los demás
+     * hijos. Con animaciones reducidas reemplaza al instante.
+     */
+    public static void fundirCruzado(StackPane contenedor, Node nuevo) {
+        Duration d = Duraciones.lenta();
+        contenedor.getChildren().forEach(Movimiento::detener);
+        if (d.equals(Duration.ZERO) || contenedor.getChildren().isEmpty()) {
+            detener(nuevo);
+            nuevo.setOpacity(1);
+            contenedor.getChildren().setAll(nuevo);
+            return;
+        }
+        contenedor.getChildren().remove(nuevo);
+        contenedor.getChildren().add(nuevo);
+        nuevo.setOpacity(0);
+        FadeTransition fade = new FadeTransition(d, nuevo);
+        fade.setToValue(1);
+        fade.setInterpolator(Interpolator.EASE_OUT);
+        fade.setOnFinished(e -> contenedor.getChildren().retainAll(nuevo));
+        iniciar(nuevo, fade);
+    }
+
+    /** Desliza el nodo verticalmente hasta {@code y} (indicador del ítem activo del sidebar). */
+    public static void deslizarY(Node nodo, double y, Runnable alTerminar) {
+        Duration d = Duraciones.normal();
+        if (d.equals(Duration.ZERO)) {
+            detener(nodo);
+            nodo.setTranslateY(y);
+            if (alTerminar != null) {
+                alTerminar.run();
+            }
+            return;
+        }
+        TranslateTransition t = new TranslateTransition(d, nodo);
+        t.setToY(y);
+        t.setInterpolator(Interpolator.EASE_OUT);
+        t.setOnFinished(e -> {
+            if (alTerminar != null) {
+                alTerminar.run();
+            }
+        });
+        iniciar(nodo, t);
+    }
+
     /** Detiene la animación activa del nodo, si hay. */
     public static void detener(Node nodo) {
         Object previa = nodo.getProperties().remove(CLAVE);

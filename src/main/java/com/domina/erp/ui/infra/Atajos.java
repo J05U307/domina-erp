@@ -14,11 +14,18 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 /**
- * Atajos de teclado de la página activa, registrados sobre la {@link Scene}
- * de la app (versión mínima de la tarea 1.11; la tarea 2.4 agrega los
- * globales y la ayuda de atajos).
+ * Atajos de teclado registrados sobre la {@link Scene} de la app, de dos
+ * tipos (tarea 2.4):
  *
  * <ul>
+ *   <li><b>Globales</b> ({@link #registrarGlobal}): viven toda la sesión de la
+ *       escena (Ctrl+K, Alt+←) y se evalúan primero; su acción decide si aplica.</li>
+ *   <li><b>De página</b> ({@link #registrar}): los cambia cada pantalla y se
+ *       limpian con {@link #quitarTodosDePagina()}.</li>
+ * </ul>
+ *
+ * <ul>
+ *   <li>Ninguno se dispara con la paleta abierta ({@link #setBloqueado}).</li>
  *   <li>Usa un manejador (no un filtro) en la escena: si un control ya
  *       consumió la tecla, el atajo no se dispara.</li>
  *   <li>No se dispara si hay un modal, drawer o confirmación abierto
@@ -44,6 +51,8 @@ public final class Atajos {
     }
 
     private final List<Registro> dePagina = new ArrayList<>();
+    private final List<Registro> globales = new ArrayList<>();
+    private boolean bloqueado;
     private BooleanSupplier hayOverlay = OverlayBase::hayAbiertos;
 
     Atajos() {
@@ -90,6 +99,20 @@ public final class Atajos {
         return this;
     }
 
+    /** Registra un atajo global (no lo borra {@link #quitarTodosDePagina()}). Reemplaza el de igual combinación. */
+    public Atajos registrarGlobal(KeyCombination combinacion, Runnable accion) {
+        Objects.requireNonNull(combinacion, "combinacion");
+        Objects.requireNonNull(accion, "accion");
+        globales.removeIf(r -> r.combinacion().equals(combinacion));
+        globales.add(new Registro(combinacion, accion));
+        return this;
+    }
+
+    /** Suspende todos los atajos (la paleta abierta maneja su propio teclado). */
+    public void setBloqueado(boolean bloqueado) {
+        this.bloqueado = bloqueado;
+    }
+
     /** Quita todos los atajos de página (al ocultar la página). */
     public void quitarTodosDePagina() {
         dePagina.clear();
@@ -105,8 +128,14 @@ public final class Atajos {
      * poder probarlo sin toolkit.
      */
     boolean despachar(Predicate<KeyCombination> coincide) {
-        if (dePagina.isEmpty() || hayOverlay.getAsBoolean()) {
+        if (bloqueado || hayOverlay.getAsBoolean()) {
             return false;
+        }
+        for (Registro r : List.copyOf(globales)) {
+            if (coincide.test(r.combinacion())) {
+                r.accion().run();
+                return true;
+            }
         }
         for (Registro r : List.copyOf(dePagina)) {
             if (coincide.test(r.combinacion())) {

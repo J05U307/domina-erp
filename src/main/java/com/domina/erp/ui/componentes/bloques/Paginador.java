@@ -26,8 +26,8 @@ import java.util.function.Consumer;
 public final class Paginador extends HBox {
 
     private final Label texto = new Label();
-    private final Boton anterior = Boton.icono(Iconos.FLECHA_IZQ, "Página anterior").atajo("Alt+←");
-    private final Boton siguiente = Boton.icono(Iconos.FLECHA_DER, "Página siguiente").atajo("Alt+→");
+    private final Boton anterior = Boton.icono(Iconos.FLECHA_IZQ, "Página anterior").atajo("Alt+RePág");
+    private final Boton siguiente = Boton.icono(Iconos.FLECHA_DER, "Página siguiente").atajo("Alt+AvPág");
     private final ComboBox<Integer> tamanos = new ComboBox<>(FXCollections.observableArrayList(20, 50, 100));
     private EstadoPaginacion estado = EstadoPaginacion.inicial(20);
     private Consumer<EstadoPaginacion> oyente = e -> { };

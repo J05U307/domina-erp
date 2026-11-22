@@ -138,6 +138,16 @@ sus pantallas, ver el **doc 07 §8** y para sus tablas el **doc 06 §4.2**.
   Jars por sistema (perfiles `windows`/`linux`) + scripts de arranque   `pom.xml`, `distribucion/`
   Actualizar docs 8, 10 y 11                                   `DOCUMENTACION/`
   Capturas nuevas para informe y PPT                           `DOCUMENTACION/`
+  Cambiar la **propia** contraseña sin ser ADMINISTRADOR (ver nota)   `UsuarioService.cambiarPassword`
+
+> **Nota (tarea 2.6, pendiente de backend):** `UsuarioService.cambiarPassword`
+> llama a `sesionUsuario.requerirRol(ADMINISTRADOR)`, así que CAJERO,
+> COMPRAS y ALMACEN no pueden cambiar su propia contraseña (HU SEG-10
+> queda solo para el administrador). Propuesta: permitir la llamada si
+> `id` es el del usuario en sesión (y, opcionalmente, pedir la contraseña
+> actual). Mientras tanto la UI oculta "Cambiar contraseña" en el menú de
+> usuario para esos roles (`ModalCambiarPassword.disponiblePara`); al
+> corregir el Service basta con devolver `true` ahí.
 
 ------------------------------------------------------------------------
 

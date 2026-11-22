@@ -1,6 +1,7 @@
 package com.domina.erp.ui.app;
 
 import com.domina.erp.ui.galeria.GaleriaComponentes;
+import com.domina.erp.ui.infra.Navegador;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
@@ -24,6 +25,6 @@ public class ArranqueUi {
             raiz.mostrarContenido(ctx.getBean(GaleriaComponentes.class).vista());
             return;
         }
-        raiz.mostrarContenido(ctx.getBean(PruebaHumo.class).vista());
+        ctx.getBean(Navegador.class).mostrarLogin();
     }
 }

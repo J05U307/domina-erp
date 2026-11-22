@@ -2,7 +2,7 @@ package com.domina.erp.ui.plantillas;
 
 import com.domina.erp.seguridad.Roles;
 import com.domina.erp.shared.enums.Estado;
-import com.domina.erp.ui.comun.menu.PaginaMenu;
+import com.domina.erp.ui.shell.PaginaMenu;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
 
