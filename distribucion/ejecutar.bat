@@ -37,5 +37,13 @@ if not exist "%JAR%" (
 rem Consulta RENIEC/SUNAT: token en la variable de entorno FACTILIZA_TOKEN
 rem o en config\local.properties dentro de esta carpeta.
 cd /d "%~dp0"
+rem Con --datos-demo se usa java (con consola) para ver el resumen y el codigo de salida.
+echo %* | findstr /i /c:"--datos-demo" >nul
+if not errorlevel 1 (
+    "%JAVA%" -jar "%JAR%" %*
+    set "CODIGO=!errorlevel!"
+    pause
+    exit /b !CODIGO!
+)
 start "" "%JAVAW%" -jar "%JAR%" %*
 endlocal
