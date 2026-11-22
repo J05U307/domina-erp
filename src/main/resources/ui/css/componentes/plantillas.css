@@ -81,3 +81,57 @@
 .dm-tablero__titulo {
   -fx-text-fill: -dm-texto;
 }
+
+/* ---------- Documento con líneas (PantallaDocumento) ---------- */
+.dm-documento__titulo-tarjeta {
+  -fx-padding: 0 0 4px 0;
+}
+
+.dm-documento__cabecera {
+  -fx-padding: 20px;
+}
+
+.dm-documento__lineas {
+  -fx-padding: 20px;
+}
+
+.dm-documento__totales {
+  -fx-padding: 20px;
+  -fx-spacing: 12px;
+  -fx-background-color: -dm-superficie-alta;
+}
+
+.dm-documento__total-etiqueta {
+  -fx-text-fill: -dm-texto-secundario;
+}
+
+.dm-documento__total-valor {
+  -fx-text-fill: -dm-texto;
+  -fx-font-weight: 600;
+}
+
+.dm-documento__total--destacado {
+  -fx-border-color: -dm-borde transparent transparent transparent;
+  -fx-border-width: 1px 0 0 0;
+  -fx-padding: 12px 0 0 0;
+}
+
+.dm-documento__total--destacado > .dm-documento__total-etiqueta {
+  -fx-text-fill: -dm-texto;
+  -fx-font-weight: bold;
+}
+
+.dm-documento__total--destacado > .dm-documento__total-valor {
+  -fx-font-size: 1.6em;
+  -fx-font-weight: bold;
+  -fx-text-fill: -dm-primario;
+}
+
+/* El badge de estado se ilumina un momento al cambiar (p. ej. a CONFIRMADA). */
+.dm-documento__estado:resaltada {
+  -fx-effect: dropshadow(gaussian, -dm-primario-anillo, 12, 0.5, 0, 0);
+}
+
+.dm-documento__barra-cambios {
+  -fx-effect: dropshadow(gaussian, -dm-sombra, 12, 0, 0, 2);
+}
