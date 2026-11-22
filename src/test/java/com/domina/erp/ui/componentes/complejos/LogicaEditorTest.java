@@ -53,4 +53,14 @@ class LogicaEditorTest {
         assertEquals(2, LogicaEditor.primeraEditable(new boolean[]{false, false, true}));
         assertEquals(-1, LogicaEditor.primeraEditable(new boolean[]{false}));
     }
+
+    @Test
+    void textoErroresLineasDiceElMotivoConcreto() {
+        assertEquals("Línea 2: La unidad no es compatible",
+                LogicaEditor.textoErroresLineas(java.util.Map.of(1, "La unidad no es compatible")));
+        java.util.Map<Integer, String> varios = new java.util.HashMap<>();
+        varios.put(2, "Costo negativo");
+        varios.put(0, "Cantidad 0");
+        assertEquals("Línea 1: Cantidad 0\nLínea 3: Costo negativo", LogicaEditor.textoErroresLineas(varios));
+    }
 }

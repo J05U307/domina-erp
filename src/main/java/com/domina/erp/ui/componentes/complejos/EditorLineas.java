@@ -373,7 +373,8 @@ public final class EditorLineas<T> {
             return true;
         }
         int n = errores.size();
-        alerta.mostrar(n == 1 ? "Hay 1 línea con datos por corregir." : "Hay " + n + " líneas con datos por corregir.");
+        alerta.mostrar(n == 1 ? "Línea " + (errores.keySet().iterator().next() + 1) + ": " + errores.values().iterator().next()
+                : "Hay " + n + " líneas con datos por corregir (pasa el mouse sobre cada una para ver el motivo).");
         Movimiento.sacudir(tabla);
         irAlPrimerError();
         return false;
@@ -398,7 +399,7 @@ public final class EditorLineas<T> {
         }
         tabla.refresh();
         if (generales.isEmpty() && !errores.isEmpty()) {
-            alerta.mostrar("Revisa las líneas marcadas.");
+            alerta.mostrar(LogicaEditor.textoErroresLineas(errores));
         } else if (generales.isEmpty()) {
             alerta.mostrar(e.getMessage());
         } else {

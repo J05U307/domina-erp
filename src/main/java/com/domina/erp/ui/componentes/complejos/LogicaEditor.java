@@ -88,4 +88,18 @@ final class LogicaEditor {
         }
         return -1;
     }
+
+    /**
+     * Aviso para errores de línea del backend: el motivo concreto ("Línea 2: …");
+     * con varias líneas, cada motivo en su renglón (sin repetir).
+     */
+    static String textoErroresLineas(java.util.Map<Integer, String> errores) {
+        java.util.List<Integer> filas = new java.util.ArrayList<>(errores.keySet());
+        java.util.Collections.sort(filas);
+        java.util.LinkedHashSet<String> textos = new java.util.LinkedHashSet<>();
+        for (Integer f : filas) {
+            textos.add("Línea " + (f + 1) + ": " + errores.get(f));
+        }
+        return String.join("\n", textos);
+    }
 }
