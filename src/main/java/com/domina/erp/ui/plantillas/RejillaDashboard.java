@@ -28,6 +28,8 @@ final class RejillaDashboard extends GridPane {
     void agregar(Node nodo, int ancho) {
         nodos.add(nodo);
         anchos.add(ancho);
+        // Una tarjeta oculta (managed=false) no debe dejar un hueco: se reubica sin ella.
+        nodo.managedProperty().addListener((o, a, b) -> reubicar(true));
         reubicar(true);
     }
 
@@ -46,12 +48,26 @@ final class RejillaDashboard extends GridPane {
             cc.setFillWidth(true);
             getColumnConstraints().add(cc);
         }
-        List<CalculosDashboard.Celda> celdas = CalculosDashboard.ubicar(anchos, cols);
+        List<Node> visibles = new ArrayList<>();
+        List<Integer> anchosVisibles = new ArrayList<>();
         for (int i = 0; i < nodos.size(); i++) {
+            if (nodos.get(i).isManaged()) {
+                visibles.add(nodos.get(i));
+                anchosVisibles.add(anchos.get(i));
+            }
+        }
+        List<CalculosDashboard.Celda> celdas = CalculosDashboard.ubicar(anchosVisibles, cols);
+        for (int i = 0; i < visibles.size(); i++) {
             CalculosDashboard.Celda c = celdas.get(i);
-            Node n = nodos.get(i);
+            Node n = visibles.get(i);
             add(n, c.columna(), c.fila(), c.ancho(), 1);
             GridPane.setFillHeight(n, true);
+        }
+        // Las ocultas quedan fuera de la rejilla pero siguen en la escena (para volver a mostrarse).
+        for (Node n : nodos) {
+            if (!n.isManaged()) {
+                add(n, 0, 0);
+            }
         }
     }
 }
