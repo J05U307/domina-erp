@@ -154,3 +154,17 @@
   -fx-padding: 6px 10px;
   -fx-font-size: 0.85em;
 }
+
+/* Barras atenuadas para resaltar las demás (p. ej. horas fuera de la punta en el Reporte de Ventas) */
+.dm-grafico .chart-bar.dm-grafico__barra--tenue { -fx-opacity: 0.38; }
+.dm-grafico .chart-bar.dm-grafico__barra--tenue:hover { -fx-opacity: 0.6; }
+
+/* ---------- Barra de proporción (reportes: compras por proveedor) ---------- */
+.dm-barra-proporcion__pista {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 999px;
+}
+.dm-barra-proporcion__relleno {
+  -fx-background-color: -dm-grafico-1;
+  -fx-background-radius: 999px;
+}
