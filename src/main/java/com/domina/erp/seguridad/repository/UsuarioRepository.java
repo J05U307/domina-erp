@@ -16,6 +16,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     boolean existsByUsername(String username);
 
+    long countByRolIdAndEstado(Long idRol, Estado estado);
+
     @Query("""
             select u from Usuario u
             where (:estado is null or u.estado = :estado)
