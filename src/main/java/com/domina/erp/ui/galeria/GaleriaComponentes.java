@@ -233,6 +233,7 @@ public class GaleriaComponentes {
         registrar("complejos", "Complejos", this::seccionComplejos);
         registrar("documentos", "Documentos y archivos", SeccionDocumentos::crear);
         registrar("plantillas", "Plantillas (tabla, tarjetas…)", this::seccionPlantillas);
+        registrar("pos", "Punto de venta", SeccionPos::crear);
     }
 
     private void mostrar(String id) {
@@ -994,6 +995,7 @@ public class GaleriaComponentes {
         m.put("overlay-peligro", this::confirmarPeligro);
         m.put("overlay-visor-imagen", SeccionDocumentos::abrirBoleta);
         m.put("overlay-visor-pdf", SeccionDocumentos::abrirFactura);
+        m.putAll(SeccionPos.escenas());
         m.put("overlay-toasts", () -> {
             lanzarToasts();
             Toasts.exito("Categoría desactivada").accion("Deshacer", () -> { });
