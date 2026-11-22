@@ -2,14 +2,14 @@ package com.domina.erp.ui.infra;
 
 import com.domina.erp.shared.exception.DetalleError;
 import com.domina.erp.shared.exception.NegocioException;
-import javafx.scene.control.Alert;
+import com.domina.erp.ui.componentes.overlays.Toasts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Traduce excepciones a mensajes para el usuario.
  * <ul>
- *   <li>{@link NegocioException}: mensaje del Service (con sus detalles).</li>
+ *   <li>{@link NegocioException}: toast de error con el mensaje del Service (y sus detalles).</li>
  *   <li>Error inesperado: mensaje genérico + log.</li>
  * </ul>
  */
@@ -24,16 +24,14 @@ public final class Errores {
         Throwable real = Tareas.desenvolver(error);
         String mensaje;
         if (real instanceof NegocioException negocio) {
-            mensaje = construirMensaje(negocio);
+            mensaje = negocio.getDetalles().isEmpty() && negocio.getMessage() != null
+                    ? negocio.getMessage()
+                    : construirMensaje(negocio);
         } else {
             log.error("Error inesperado", real);
-            mensaje = "Ocurrió un error inesperado. Inténtalo de nuevo.";
+            mensaje = "Ocurrió un error inesperado";
         }
-        Hilos.enUi(() -> {
-            Alert alerta = new Alert(Alert.AlertType.WARNING, mensaje);
-            alerta.setHeaderText("No se pudo completar");
-            alerta.show();
-        });
+        Toasts.error(mensaje);
     }
 
     /** Arma el texto de una {@link NegocioException}: mensaje + una línea por detalle. */

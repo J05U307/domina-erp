@@ -1,6 +1,5 @@
 package com.domina.erp.ui.app;
 
-import atlantafx.base.controls.ModalPane;
 import com.domina.erp.ui.infra.Preferencias;
 import com.domina.erp.ui.tema.Tema;
 import javafx.geometry.Pos;
@@ -20,7 +19,7 @@ import org.springframework.stereotype.Component;
  * con capas (doc 12, 01 §4):
  * <pre>
  *  capa 0: contenido  → Login o Shell
- *  capa 1: modales    → ModalPane (modales y drawers)
+ *  capa 1: modales    → modales, drawers y confirmaciones (se apilan)
  *  capa 2: toasts     → notificaciones arriba a la derecha
  *  capa 3: paleta     → paleta de comandos (Ctrl+K)
  * </pre>
@@ -34,10 +33,12 @@ public class RaizApp {
 
     private final StackPane raiz = new StackPane();
     private final StackPane capaContenido = new StackPane();
-    private final ModalPane capaModal = new ModalPane();
+    private final StackPane capaModal = new StackPane();
     private final VBox capaToasts = new VBox();
     private final StackPane capaPaleta = new StackPane();
     private final ArranqueUi arranque;
+
+    private static volatile RaizApp actual;
 
     private Stage ventana;
     private Scene escena;
@@ -46,6 +47,7 @@ public class RaizApp {
         this.arranque = arranque;
         capaContenido.getStyleClass().add("dm-capa-contenido");
         capaModal.getStyleClass().add("dm-capa-modal");
+        capaModal.setPickOnBounds(false);
         capaToasts.getStyleClass().add("dm-capa-toasts");
         capaToasts.setAlignment(Pos.TOP_RIGHT);
         capaToasts.setPickOnBounds(false);
@@ -59,6 +61,7 @@ public class RaizApp {
 
     /** Crea la escena, aplica el tema y muestra la primera pantalla. */
     public void iniciar(Stage stage, boolean galeria) {
+        actual = this;
         this.ventana = stage;
         Preferencias.EstadoVentana guardado = Preferencias.get().getVentana();
         escena = new Scene(raiz, Math.max(ANCHO_MINIMO, guardado.ancho()), Math.max(ALTO_MINIMO, guardado.alto()));
@@ -76,6 +79,11 @@ public class RaizApp {
         stage.show();
     }
 
+    /** La raíz activa (para overlays creados con {@code new}). {@code null} antes de iniciar. */
+    public static RaizApp actual() {
+        return actual;
+    }
+
     public void mostrarContenido(Node nodo) {
         capaContenido.getChildren().setAll(nodo);
     }
@@ -84,7 +92,7 @@ public class RaizApp {
         return capaContenido;
     }
 
-    public ModalPane capaModal() {
+    public StackPane capaModal() {
         return capaModal;
     }
 

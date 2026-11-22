@@ -1,0 +1,73 @@
+package com.domina.erp.ui.componentes.basicos;
+
+import com.domina.erp.catalogo.entity.TipoProducto;
+import com.domina.erp.configuracion.entity.TipoMedioPago;
+import com.domina.erp.inventario.entity.Magnitud;
+import com.domina.erp.inventario.entity.TipoMovimiento;
+import com.domina.erp.shared.enums.Estado;
+import com.domina.erp.ui.infra.Formato;
+import com.domina.erp.ui.tema.Iconos;
+import org.kordamp.ikonli.Ikon;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Registro central enum → presentación (texto, tono, ícono). Así cada estado
+ * se ve igual en toda la app (badges, combos, filtros).
+ *
+ * <pre>{@code
+ * Estados.registrar(EstadoCompra.BORRADOR, new Estados.Presentacion("Borrador", Tono.ADVERTENCIA, null));
+ * Estados.presentacion(Estado.ACTIVO).texto(); // "Activo"
+ * }</pre>
+ */
+public final class Estados {
+
+    public record Presentacion(String texto, Tono tono, Ikon icono) {
+    }
+
+    private static final Map<Enum<?>, Presentacion> REGISTRO = new ConcurrentHashMap<>();
+
+    static {
+        registrar(Estado.ACTIVO, new Presentacion("Activo", Tono.EXITO, null));
+        registrar(Estado.INACTIVO, new Presentacion("Inactivo", Tono.NEUTRO, null));
+
+        registrar(TipoProducto.PREPARADO, new Presentacion("Preparado", Tono.PRIMARIO, Iconos.PRODUCTO));
+        registrar(TipoProducto.REVENTA, new Presentacion("Reventa", Tono.INFO, Iconos.INSUMO));
+
+        registrar(TipoMovimiento.ENTRADA_COMPRA, new Presentacion("Compra", Tono.EXITO, Iconos.ENTRADA));
+        registrar(TipoMovimiento.AJUSTE_ENTRADA, new Presentacion("Ajuste entrada", Tono.EXITO, Iconos.ENTRADA));
+        registrar(TipoMovimiento.SALIDA_VENTA, new Presentacion("Venta", Tono.INFO, Iconos.SALIDA));
+        registrar(TipoMovimiento.MERMA, new Presentacion("Merma", Tono.PELIGRO, Iconos.MERMA));
+        registrar(TipoMovimiento.AJUSTE_SALIDA, new Presentacion("Ajuste salida", Tono.ADVERTENCIA, Iconos.SALIDA));
+
+        registrar(Magnitud.MASA, new Presentacion("Masa", Tono.NEUTRO, null));
+        registrar(Magnitud.VOLUMEN, new Presentacion("Volumen", Tono.NEUTRO, null));
+        registrar(Magnitud.UNIDAD, new Presentacion("Unidad", Tono.NEUTRO, null));
+
+        registrar(TipoMedioPago.EFECTIVO, new Presentacion("Efectivo", Tono.EXITO, Iconos.EFECTIVO));
+        registrar(TipoMedioPago.TARJETA, new Presentacion("Tarjeta", Tono.INFO, Iconos.TARJETA));
+        registrar(TipoMedioPago.DIGITAL, new Presentacion("Digital", Tono.PRIMARIO, Iconos.DIGITAL));
+        registrar(TipoMedioPago.OTRO, new Presentacion("Otro", Tono.NEUTRO, Iconos.OTRO_PAGO));
+    }
+
+    private Estados() {
+    }
+
+    public static void registrar(Enum<?> valor, Presentacion presentacion) {
+        REGISTRO.put(valor, presentacion);
+    }
+
+    /** Presentación registrada o, si no hay, texto legible con tono neutro. */
+    public static Presentacion presentacion(Enum<?> valor) {
+        if (valor == null) {
+            return new Presentacion("", Tono.NEUTRO, null);
+        }
+        Presentacion p = REGISTRO.get(valor);
+        return p != null ? p : new Presentacion(Formato.legible(valor), Tono.NEUTRO, null);
+    }
+
+    public static String texto(Enum<?> valor) {
+        return presentacion(valor).texto();
+    }
+}

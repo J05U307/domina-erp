@@ -1,0 +1,115 @@
+/* componentes/overlays.css — estilos del grupo 'overlays' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+
+/* ---------- Capas ---------- */
+.dm-capa-toasts {
+  -fx-padding: 72px 20px 0 0;
+  -fx-spacing: 10px;
+}
+
+/* ---------- Overlay (modal / drawer) ---------- */
+.dm-overlay__velo {
+  -fx-background-color: -dm-velo;
+}
+
+.dm-overlay__caja {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 40, 0, 0, 14);
+}
+
+.dm-overlay__caja.dm-drawer {
+  -fx-background-radius: 14px 0 0 14px;
+  -fx-border-radius: 14px 0 0 14px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 40, 0, -8, 0);
+}
+
+.dm-overlay__cabecera {
+  -fx-padding: 20px 20px 14px 24px;
+}
+
+.dm-overlay__titulo {
+  -fx-text-fill: -dm-texto;
+}
+
+.dm-overlay__subtitulo {
+  -fx-font-size: 0.93em;
+}
+
+.dm-overlay__scroll,
+.dm-overlay__scroll > .viewport {
+  -fx-background-color: transparent;
+  -fx-background: transparent;
+  -fx-padding: 0;
+}
+
+.dm-overlay__scroll {
+  -fx-border-width: 0;
+}
+
+.dm-overlay__contenido {
+  -fx-padding: 6px 24px 22px 24px;
+}
+
+.dm-overlay__pie {
+  -fx-padding: 14px 24px 16px 24px;
+  -fx-border-color: -dm-borde transparent transparent transparent;
+  -fx-border-width: 1px 0 0 0;
+}
+
+/* ---------- Confirmación ---------- */
+.dm-confirmacion__icono {
+  -fx-background-radius: 20px;
+}
+
+.dm-confirmacion__icono--normal {
+  -fx-background-color: -dm-info-suave;
+  -fx-icon-color: -dm-info;
+}
+
+.dm-confirmacion__icono--peligro {
+  -fx-background-color: -dm-peligro-suave;
+  -fx-icon-color: -dm-peligro;
+}
+
+/* ---------- Toast ---------- */
+.dm-toast {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+  -fx-border-width: 1px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 24, 0, 0, 8);
+}
+
+.dm-toast__fila {
+  -fx-padding: 12px 8px 11px 14px;
+}
+
+.dm-toast__mensaje {
+  -fx-text-fill: -dm-texto;
+}
+
+.dm-toast__accion {
+  -fx-text-fill: -dm-primario;
+  -fx-font-weight: 600;
+  -fx-border-width: 0;
+}
+
+.dm-toast__accion:hover {
+  -fx-text-fill: -dm-primario-hover;
+}
+
+.dm-toast--exito .dm-toast__icono { -fx-icon-color: -dm-exito; }
+.dm-toast--peligro .dm-toast__icono { -fx-icon-color: -dm-peligro; }
+.dm-toast--advertencia .dm-toast__icono { -fx-icon-color: -dm-advertencia; }
+.dm-toast--info .dm-toast__icono,
+.dm-toast--neutro .dm-toast__icono,
+.dm-toast--primario .dm-toast__icono { -fx-icon-color: -dm-info; }
+
+.dm-toast__barra { -fx-background-color: -dm-info; }
+.dm-toast--exito .dm-toast__barra { -fx-background-color: -dm-exito; }
+.dm-toast--peligro .dm-toast__barra { -fx-background-color: -dm-peligro; }
+.dm-toast--advertencia .dm-toast__barra { -fx-background-color: -dm-advertencia; }

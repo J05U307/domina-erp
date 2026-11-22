@@ -1,7 +1,91 @@
-/* tokens-claro.css — Domina ERP (contenido real en la tarea 1.1, doc 12 · 02) */
+/*
+ * tokens-claro.css — tokens de color del modo claro (doc 12 · 02 §3).
+ * ÚNICO lugar con colores literales. Mismas claves en claro y oscuro.
+ */
 .root {
   -dm-fondo: #F6EFE6;
-  -dm-sidebar: #2B1B12;
+  -dm-superficie: #FFFFFF;
+  -dm-superficie-alta: #FBF6EF;
+  -dm-superficie-hundida: #F1E8DC;
+  -dm-borde: #E4D6C3;
+  -dm-borde-fuerte: #CDB89F;
   -dm-texto: #2B1B12;
+  -dm-texto-secundario: #4A3428;
+  -dm-texto-muted: #7E6958;
   -dm-primario: #8B5E34;
+  -dm-primario-hover: #A9773F;
+  -dm-primario-presionado: #6E4726;
+  -dm-primario-suave: #F1E4D3;
+  -dm-primario-anillo: rgba(139,94,52,0.28);
+  -dm-texto-sobre-primario: #FFFFFF;
+  -dm-exito: #4F7F33;
+  -dm-exito-suave: #E5F0DC;
+  -dm-advertencia: #A86C12;
+  -dm-advertencia-suave: #FBEBD0;
+  -dm-peligro: #A83A2C;
+  -dm-peligro-suave: #F7DEDA;
+  -dm-peligro-hover: #C04A3B;
+  -dm-info: #2F6F8F;
+  -dm-info-suave: #DCEBF3;
+  -dm-sidebar: #2B1B12;
+  -dm-sidebar-hover: #573B29;
+  -dm-sidebar-activo: #6B4A33;
+  -dm-sidebar-texto: #E8D9C7;
+  -dm-sidebar-muted: #B8A28C;
+  -dm-sidebar-borde: #3D2A1E;
+  -dm-sombra: rgba(43,27,18,0.12);
+  -dm-sombra-fuerte: rgba(43,27,18,0.22);
+  -dm-velo: rgba(23,16,11,0.45);
+  -dm-esqueleto: #EDE2D3;
+  -dm-grafico-1: #8B5E34;
+  -dm-grafico-2: #C8935A;
+  -dm-grafico-3: #4F7F33;
+  -dm-grafico-4: #2F6F8F;
+  -dm-grafico-5: #B87A1E;
+  -dm-grafico-6: #A83A2C;
+
+  /* ===== Puente hacia AtlantaFX (sus controles toman la marca) ===== */
+  -color-fg-default:       -dm-texto;
+  -color-fg-muted:         -dm-texto-secundario;
+  -color-fg-subtle:        -dm-texto-muted;
+  -color-fg-emphasis:      -dm-texto-sobre-primario;
+  -color-bg-default:       -dm-superficie;
+  -color-bg-overlay:       -dm-superficie;
+  -color-bg-subtle:        -dm-superficie-alta;
+  -color-bg-inset:         -dm-superficie-hundida;
+  -color-border-default:   -dm-borde-fuerte;
+  -color-border-muted:     -dm-borde;
+  -color-border-subtle:    -dm-borde;
+  -color-shadow-default:   -dm-sombra;
+  -color-neutral-emphasis-plus: -dm-texto;
+  -color-neutral-emphasis: -dm-texto-muted;
+  -color-neutral-muted:    -dm-borde;
+  -color-neutral-subtle:   -dm-superficie-alta;
+  -color-accent-fg:        -dm-primario;
+  -color-accent-emphasis:  -dm-primario;
+  -color-accent-muted:     -dm-primario-anillo;
+  -color-accent-subtle:    -dm-primario-suave;
+  -color-success-fg:       -dm-exito;
+  -color-success-emphasis: -dm-exito;
+  -color-success-muted:    -dm-exito-suave;
+  -color-success-subtle:   -dm-exito-suave;
+  -color-warning-fg:       -dm-advertencia;
+  -color-warning-emphasis: -dm-advertencia;
+  -color-warning-muted:    -dm-advertencia-suave;
+  -color-warning-subtle:   -dm-advertencia-suave;
+  -color-danger-fg:        -dm-peligro;
+  -color-danger-emphasis:  -dm-peligro;
+  -color-danger-muted:     -dm-peligro-suave;
+  -color-danger-subtle:    -dm-peligro-suave;
+  -color-chart-1: -dm-grafico-1;
+  -color-chart-2: -dm-grafico-2;
+  -color-chart-3: -dm-grafico-3;
+  -color-chart-4: -dm-grafico-4;
+  -color-chart-5: -dm-grafico-5;
+  -color-chart-6: -dm-grafico-6;
+  -color-modal-pane-overlay: -dm-velo;
+  -color-cell-bg-selected: -dm-primario-suave;
+  -color-cell-fg-selected: -dm-texto;
+  -color-cell-bg-selected-focused: -dm-primario-suave;
+  -color-cell-fg-selected-focused: -dm-texto;
 }
