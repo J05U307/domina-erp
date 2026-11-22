@@ -312,7 +312,7 @@ Rama de trabajo: `refactor/frontend-javafx`.
 -   238 pruebas en verde. No verificado aún a la vista: login, shell,
     paleta e Inicio con cada rol.
 
-## Fase 3 — Pantallas existentes (en curso)
+## Fase 3 — Pantallas existentes (terminada, falta revisión visual)
 
 -   **3.1** `PantallaCategorias` (lista local, editar en modal, "Ver
     productos" con `FiltroInicial.categoria`, activar/desactivar con
@@ -337,8 +337,21 @@ Rama de trabajo: `refactor/frontend-javafx`.
     activos" y "Bajo stock", filtro "Solo bajo stock", acciones a
     Mermas y Movimientos). Sin KPI "Sin stock": `InsumoFiltro` no
     distingue stock = 0.
--   **3.7 Productos y 3.8 Recetas** — en curso (otro agente); no
-    documentadas aún.
+-   **3.7** `PantallaProductos` (`PantallaMaestroDetalle`, origen
+    servidor con "Cargar más"; filtros categoría/tipo/estado;
+    `ConParametro<FiltroInicial>` para filtrar por categoría) +
+    `FichaProducto` (pestañas Variantes y Receta). Producto en drawer
+    (el tipo no se edita, CAT-04); variante en modal (insumo obligatorio
+    en REVENTA). Solo se ofrecen categorías activas. La lista maestra
+    mide su contenido (cambio general en `VistaMaestroDetalle`).
+-   **3.8** `PantallaRecetas` (variantes preparadas; "Solo sin receta"
+    automático) + `EditorReceta` reutilizable sobre `EditorLineas`
+    (buscador de insumos activos, cantidad con su unidad "18 g",
+    descartar cambios, confirma antes de salir). Desvíos: una línea no
+    cambia de insumo (se quita y se agrega); Recetas sin filtro por
+    categoría (`VarianteResponse` no la trae). Pendiente: al elegir otro
+    producto con la receta sin guardar no se pregunta
+    (`VistaMaestroDetalle` no permite vetar la selección).
 -   **3.9** `PantallaMovimientos` (kardex de solo consulta; filtros de
     fechas por defecto "Últimos 7 días", tipo e insumo; detalle en
     `Drawer`). Solo ADMINISTRADOR y ALMACEN.
@@ -363,13 +376,13 @@ Rama de trabajo: `refactor/frontend-javafx`.
 | HU | Pantalla | Estado | Nota |
 |---|---|---|---|
 | CAT-01 | Categorías | Cumple | Nombre obligatorio, descripción opcional, editar en modal, solo lectura para roles de consulta, escritura solo ADMINISTRADOR. La unicidad la valida el backend (mensaje en el formulario). |
-| CAT-02 | Categorías | Parcial | Activar/desactivar con deshacer y estado en el listado: cumple. "No se ofrece al crear un producto": falta verificar en Productos (3.7, en curso). |
-| CAT-03 a CAT-10 | Productos / Recetas | En curso | Se revisan al terminar 3.7 y 3.8. |
+| CAT-02 | Categorías / Productos | Cumple | Activar/desactivar con deshacer; el formulario de producto solo ofrece categorías activas. |
+| CAT-03 a CAT-10 | Productos / Recetas | Implementadas | Cubiertas por 3.7 y 3.8 (revisión en código); falta el recorrido visual con cada rol. |
 | INV-01 | Unidades | Cumple | Nombre, símbolo, magnitud (segmentado) y factor base > 0 (validado en el formulario); escritura solo ADMINISTRADOR. |
 | INV-02 | Unidades | Cumple | Estado visible y con deshacer; Insumos solo ofrece unidades ACTIVAS (más la actual al editar). |
 | INV-03 | Insumos | Cumple | Nombre, descripción, unidad base activa y stock mínimo (validado >= 0). El stock inicial lo fija el backend en cero. |
 | INV-04 | Insumos | Cumple | El formulario no edita el stock (solo lo muestra como texto). |
-| INV-05 | Insumos | Parcial | Activar/desactivar con deshacer: cumple. "No se ofrece en nuevas recetas": falta verificar en Recetas (3.8, en curso). |
+| INV-05 | Insumos / Recetas | Cumple | Activar/desactivar con deshacer; el editor de recetas solo ofrece insumos activos. |
 | INV-06 | Insumos | Cumple | Columnas insumo, unidad, stock y mínimo; búsqueda por nombre, filtro de estado, paginación en servidor. Lectura: ADMINISTRADOR, COMPRAS y ALMACEN. |
 | INV-07 | Insumos | Cumple | "Solo bajo stock" se combina con la búsqueda; KPI "Bajo stock" y acceso desde Inicio. Consulta en segundo plano. |
 | INV-08 | Mermas y ajustes | Cumple | Insumo, cantidad > 0 y motivo obligatorios; `STOCK_INSUFICIENTE` se muestra en Cantidad; el movimiento MERMA aparece en Movimientos. Solo ADMINISTRADOR y ALMACEN. |
