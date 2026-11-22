@@ -223,10 +223,11 @@ public class CompraService {
             BigDecimal stockAnterior = insumo.getStockActual();
             BigDecimal promedioAnterior = insumo.getCostoPromedio() == null ? BigDecimal.ZERO : insumo.getCostoPromedio();
 
-            inventarioService.registrarMovimiento(insumo, TipoMovimiento.ENTRADA_COMPRA,
-                    acumulado.cantidadBase, motivo, compra.getId(), null);
-
             BigDecimal costoBase = acumulado.subtotal.divide(acumulado.cantidadBase, ESCALA_COSTO_BASE, REDONDEO);
+            // V4: el movimiento guarda el costo de esta compra por unidad base.
+            inventarioService.registrarMovimiento(insumo, TipoMovimiento.ENTRADA_COMPRA,
+                    acumulado.cantidadBase, motivo, compra.getId(), null, costoBase);
+
             insumo.setCostoPromedio(nuevoPromedio(stockAnterior, promedioAnterior, acumulado, costoBase));
             insumo.setUltimoCosto(costoBase);
         }
