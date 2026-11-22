@@ -548,7 +548,7 @@ Diferencia = contado − esperado; si ≠ 0 la observación es obligatoria.
 ## Datos de prueba con `--datos-demo`
 
 -   Paquete `com.domina.erp.demo` (solo con `--datos-demo`): cafetería de
-    ejemplo creada por los Services (usuarios `josue`, `luis`, `alison`;
+    ejemplo creada por los Services (usuarios `josue`, `luis`, `alison` (admin), `camila`;
     7 categorías, 31 insumos, 25 productos con recetas, 6 proveedores,
     16 clientes, ~45 compras, 30 días de ventas con caja, mermas y alertas).
     Arranca sin JavaFX y se cierra; no duplica (`--forzar` solo agrega).

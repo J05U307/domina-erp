@@ -32,11 +32,14 @@ final class DatosCafeteria {
     static final List<UsuarioDemo> USUARIOS = List.of(
             new UsuarioDemo("josue", "Josue", "Cusquisiban Alcantara", Roles.CAJERO),
             new UsuarioDemo("luis", "Luis", "Ibanez Araujo", Roles.COMPRAS),
-            new UsuarioDemo("alison", "Alison", "Cipriano Gomez", Roles.ALMACEN));
+            new UsuarioDemo("alison", "Alison", "Cipriano Gomez", Roles.ADMINISTRADOR),
+            new UsuarioDemo("camila", "Camila", "Rojas Paredes", Roles.ALMACEN));
 
     static final String CAJERO = "josue";
     static final String COMPRAS = "luis";
-    static final String ALMACEN = "alison";
+    /** Administradora de prueba: atiende la caja "Barra" (así los reportes muestran dos cajeros). */
+    static final String ADMIN_DEMO = "alison";
+    static final String ALMACEN = "camila";
 
     // ------------------------------------------------------------------ cajas y categorías
 

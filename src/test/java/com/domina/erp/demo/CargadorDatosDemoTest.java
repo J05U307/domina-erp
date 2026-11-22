@@ -60,7 +60,7 @@ class CargadorDatosDemoTest {
         cajaLocal.guardar(null);
         ResultadoDemo resultado = cargador.cargar(false);
         assertThat(resultado.codigo()).isEqualTo(ResultadoDemo.Codigo.CARGADO);
-        assertThat(resultado.resumen()).contains("josue123", "luis123", "alison123");
+        assertThat(resultado.resumen()).contains("josue123", "luis123", "alison123", "camila123");
         assertThat(sesionUsuario.haySesion()).isFalse();
         assertThat(cajaLocal.idCaja()).as("no cambia la caja elegida en la PC").isEmpty();
 
@@ -105,7 +105,7 @@ class CargadorDatosDemoTest {
         assertThat(contar("insumo where costo_promedio > 0")).isEqualTo(contar("insumo"));
 
         // Usuarios con su contraseña
-        for (String u : new String[]{"josue", "luis", "alison"}) {
+        for (String u : new String[]{"josue", "luis", "alison", "camila"}) {
             UsuarioSesionResponse sesion = authService.iniciarSesion(new LoginRequest(u, u + "123"));
             assertThat(sesion.username()).isEqualTo(u);
         }
@@ -137,7 +137,7 @@ class CargadorDatosDemoTest {
         assertThat(forzado.codigo()).isEqualTo(ResultadoDemo.Codigo.CARGADO);
         assertThat(contar("venta")).isEqualTo(ventas);
         assertThat(contar("producto")).isEqualTo(productos);
-        assertThat(contar("usuario")).isEqualTo(4);
+        assertThat(contar("usuario")).isEqualTo(5);
         assertThat(Optional.ofNullable(forzado.resumen())).get().asString().contains("AVISO");
     }
 

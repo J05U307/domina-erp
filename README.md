@@ -36,6 +36,7 @@ pantalla "Configuración inicial", y tener la app **cerrada**.
 | (el de la configuración inicial) | (la elegida) | ADMINISTRADOR |
 | `josue` | `josue123` | CAJERO |
 | `luis` | `luis123` | COMPRAS |
-| `alison` | `alison123` | ALMACEN |
+| `alison` | `alison123` | ADMINISTRADOR |
+| `camila` | `camila123` | ALMACEN |
 
 Detalle (qué carga, fechas, caja): `DOCUMENTACION/Scripts/README.md`.

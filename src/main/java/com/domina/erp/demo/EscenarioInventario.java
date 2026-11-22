@@ -21,7 +21,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.function.Supplier;
 
 /**
- * Mermas y ajustes de Alison (rol ALMACEN) con {@link InventarioService}, y al final las alertas:
+ * Mermas y ajustes de Camila (rol ALMACEN) con {@link InventarioService}, y al final las alertas:
  * un insumo sin stock y algunos por debajo del mínimo.
  */
 @Component

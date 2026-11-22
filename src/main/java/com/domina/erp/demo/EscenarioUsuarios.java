@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
-/** Un usuario por rol de negocio (cajero, compras, almacén), creados por el administrador. */
+/** Usuarios de prueba (cajero, compras, una administradora y almacén), creados por el administrador. */
 @Component
 @ConditionalOnProperty(name = ModoDemo.PROPIEDAD)
 class EscenarioUsuarios {

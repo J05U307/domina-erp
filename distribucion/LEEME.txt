@@ -43,7 +43,7 @@ DATOS DE PRUEBA (OPCIONAL)
   muestra un resumen y se cierra sin abrir ventanas. Si ya hay datos no hace
   nada; con --forzar agrega solo lo que falta (nunca borra).
 - Usuarios creados: josue/josue123 (cajero), luis/luis123 (compras),
-  alison/alison123 (almacén).
+  alison/alison123 (administradora), camila/camila123 (almacén).
 
 PROBLEMAS COMUNES
 - "Se necesita Java 21 o superior": instalar Java 21 (ver arriba).

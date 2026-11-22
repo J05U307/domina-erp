@@ -18,8 +18,8 @@ import java.util.Optional;
  *
  * <ul>
  *   <li>Requiere el administrador creado en la configuración inicial; las operaciones se hacen con
- *       sesiones internas de cada usuario (ventas: Josue y el administrador; compras: Luis;
- *       mermas: Alison).</li>
+ *       sesiones internas de cada usuario (ventas: Josue y Alison; compras: Luis;
+ *       mermas: Camila).</li>
  *   <li>Si ya hay datos de negocio (productos, insumos, compras o ventas) no hace nada, salvo con
  *       {@code forzar}: entonces agrega solo los maestros que falten y, si aún no hay compras ni
  *       ventas, genera las operaciones. Nunca borra ni modifica lo que ya existe.</li>

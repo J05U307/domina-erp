@@ -22,7 +22,7 @@ import java.util.Set;
  * Recorre los días en orden (para que stock y costo promedio evolucionen como en la realidad):
  * <ol>
  *   <li>06:40 compras del día (iniciales los primeros días; luego visitas de reposición).</li>
- *   <li>07:30 abre "Caja principal" (Josue) y 08:00 "Barra" (el administrador).</li>
+ *   <li>07:30 abre "Caja principal" (Josue) y 08:00 "Barra" (Alison, administradora).</li>
  *   <li>Ventas e ingresos/egresos de caja en orden de hora, más en 8–10 h y 13–15 h.</li>
  *   <li>20:30 mermas/ajustes; 21:00 cierre de cada caja.</li>
  * </ol>
@@ -57,7 +57,7 @@ class SimulacionOperaciones {
 
     void simular(ContextoDemo ctx) {
         UsuarioSesionResponse josue = ctx.usuario(DatosCafeteria.CAJERO);
-        UsuarioSesionResponse admin = ctx.admin;
+        UsuarioSesionResponse admin = ctx.usuario(DatosCafeteria.ADMIN_DEMO);
         OffsetDateTime limite = ctx.limiteHoy();
 
         for (LocalDate dia = ctx.primerDiaCompras(); !dia.isAfter(ctx.hoy); dia = dia.plusDays(1)) {

@@ -18,7 +18,7 @@ Rama: `refactor/frontend-javafx` (no cambiar de rama, no hacer push).
   `./mvnw spring-boot:run -Dspring-boot.run.arguments=--datos-demo` — carga una
   cafetería completa por los Services y se cierra sin abrir ventanas. Usuarios
   `josue`/`josue123` (CAJERO), `luis`/`luis123` (COMPRAS), `alison`/`alison123`
-  (ALMACEN). Para probar sin tocar `~/.domina-erp` agrega `--domina.datos=/ruta/temporal`.
+  (ADMINISTRADOR) y `camila`/`camila123` (ALMACEN). Para probar sin tocar `~/.domina-erp` agrega `--domina.datos=/ruta/temporal`.
   Comandos de Windows y `--forzar`: sección "Datos de prueba" del `README.md` de la raíz.
 - Toca solo los archivos de tu encargo. Si necesitas cambiar un componente de
   otro grupo, hazlo mínimo y dilo en tu reporte.

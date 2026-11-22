@@ -69,10 +69,11 @@ Regla: usuario = nombre en minúsculas; contraseña = usuario + `123`.
 
 | Usuario | Contraseña | Rol | Persona | En la demo |
 |---|---|---|---|---|
-| (el de la configuración inicial) | (la elegida) | ADMINISTRADOR | — | vende en "Barra", crea los maestros |
+| (el de la configuración inicial) | (la elegida) | ADMINISTRADOR | — | crea los maestros |
 | `josue` | `josue123` | CAJERO | Josue Cusquisiban Alcantara | vende y abre/cierra "Caja principal" |
 | `luis` | `luis123` | COMPRAS | Luis Ibanez Araujo | registra y confirma las compras |
-| `alison` | `alison123` | ALMACEN | Alison Cipriano Gomez | mermas y ajustes de inventario |
+| `alison` | `alison123` | ADMINISTRADOR | Alison Cipriano Gomez | vende y abre/cierra "Barra" |
+| `camila` | `camila123` | ALMACEN | Camila Rojas Paredes | mermas y ajustes de inventario |
 
 ## Qué carga (cafetería de especialidad en Perú, precios en S/)
 

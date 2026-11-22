@@ -120,7 +120,8 @@ ventas (si los hay, no carga nada y sale con código 3).
   (el de la configuración)      (la elegida)   ADMINISTRADOR
   `josue`                       `josue123`     CAJERO
   `luis`                        `luis123`      COMPRAS
-  `alison`                      `alison123`    ALMACEN
+  `alison`                      `alison123`    ADMINISTRADOR
+  `camila`                      `camila123`    ALMACEN
 
 Detalle de lo que carga, `--forzar` y cómo se manejan fechas y caja:
 `DOCUMENTACION/Scripts/README.md`.
