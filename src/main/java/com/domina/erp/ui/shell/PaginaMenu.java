@@ -73,7 +73,9 @@ public enum PaginaMenu {
 
     // Configuración
     MEDIOS_PAGO("Configuración", "Medios de Pago", Iconos.MEDIO_PAGO, List.of("yape", "plin", "tarjeta", "efectivo"),
-            Roles.ADMINISTRADOR, Roles.CAJERO);
+            Roles.ADMINISTRADOR, Roles.CAJERO),
+    CAJAS("Configuración", "Cajas", Iconos.CAJA, List.of("puntos de venta", "terminales"),
+            Roles.ADMINISTRADOR);
 
     /** Módulo que no se dibuja como grupo en el sidebar. */
     public static final String GENERAL = "General";
