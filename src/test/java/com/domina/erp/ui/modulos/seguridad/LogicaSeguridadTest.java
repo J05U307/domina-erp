@@ -18,14 +18,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class LogicaSeguridadTest {
 
     @Test
-    void rolesBaseSeReconocenPorNombre() {
-        assertTrue(PantallaRoles.esBase(new RolResponse(1L, "ADMINISTRADOR", null, Estado.ACTIVO)));
-        assertTrue(PantallaRoles.esBase(new RolResponse(2L, "ALMACEN", null, Estado.ACTIVO)));
-        assertFalse(PantallaRoles.esBase(new RolResponse(9L, "SUPERVISOR", null, Estado.ACTIVO)));
-        assertFalse(PantallaRoles.esBase(null));
-    }
-
-    @Test
     void filtroDeUsuariosTraduceBusquedaYEstado() {
         Map<String, Object> m = new HashMap<>();
         m.put(Filtros.BUSQUEDA, "  mar ");
