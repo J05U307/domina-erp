@@ -188,5 +188,80 @@
   -fx-border-width: 0 0 1px 0;
 }
 .dm-caja__opcion { -fx-padding: 12px 16px; }
-/* Tarjeta "Caja" de Inicio */
+/* ---------- Inicio (tablero por rol) ---------- */
 .dm-inicio__caja-monto { -fx-font-size: 1.9em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+.dm-inicio__actualizado { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.8em; }
+.dm-inicio__avisos { -fx-spacing: 8px; }
+.dm-inicio__aviso { -fx-cursor: hand; -fx-padding: 4px 6px 4px 14px; }
+.dm-inicio__aviso .dm-alerta__texto { -fx-font-weight: 500; }
+
+/* Tarjeta: cabecera, cuerpo y pie con línea arriba */
+.dm-inicio__tarjeta { -fx-padding: 18px 20px 14px 20px; -fx-spacing: 10px; }
+.dm-inicio__pie {
+  -fx-border-color: -dm-borde transparent transparent transparent;
+  -fx-border-width: 1px 0 0 0;
+  -fx-padding: 10px 0 0 0;
+}
+.dm-inicio__pie-texto { -fx-text-fill: -dm-texto-secundario; -fx-font-size: 0.85em; }
+.dm-inicio__vacio { -fx-padding: 16px 12px; }
+
+/* Filas de las listas */
+.dm-inicio__fila {
+  -fx-padding: 9px 8px;
+  -fx-background-radius: 10px;
+  -fx-border-color: transparent transparent -dm-borde transparent;
+  -fx-border-width: 0 0 1px 0;
+}
+.dm-inicio__fila--ultima { -fx-border-color: transparent; }
+.dm-inicio__fila--interactiva { -fx-cursor: hand; }
+.dm-inicio__fila--interactiva:hover { -fx-background-color: -dm-superficie-alta; }
+.dm-inicio__fila-titulo { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+.dm-inicio__fila-detalle { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.8em; }
+.dm-inicio__fila-monto { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+
+/* Ícono pequeño en círculo, con tono */
+.dm-inicio__icono { -fx-background-radius: 999px; -fx-background-color: -dm-superficie-hundida; }
+.dm-inicio__icono .dm-icono { -fx-icon-color: -dm-texto-secundario; }
+.dm-inicio__icono--primario { -fx-background-color: -dm-primario-suave; }
+.dm-inicio__icono--primario .dm-icono { -fx-icon-color: -dm-primario; }
+.dm-inicio__icono--exito { -fx-background-color: -dm-exito-suave; }
+.dm-inicio__icono--exito .dm-icono { -fx-icon-color: -dm-exito; }
+.dm-inicio__icono--advertencia { -fx-background-color: -dm-advertencia-suave; }
+.dm-inicio__icono--advertencia .dm-icono { -fx-icon-color: -dm-advertencia; }
+.dm-inicio__icono--peligro { -fx-background-color: -dm-peligro-suave; }
+.dm-inicio__icono--peligro .dm-icono { -fx-icon-color: -dm-peligro; }
+.dm-inicio__icono--info { -fx-background-color: -dm-info-suave; }
+.dm-inicio__icono--info .dm-icono { -fx-icon-color: -dm-info; }
+
+/* Puesto del ranking de más vendidos */
+.dm-inicio__puesto {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 999px;
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-font-weight: 600;
+  -fx-font-size: 0.85em;
+  -fx-alignment: center;
+}
+.dm-inicio__puesto--primero { -fx-background-color: -dm-primario-suave; -fx-text-fill: -dm-primario; }
+
+/* Mi caja (CAJERO) */
+.dm-inicio__caja-etiqueta { -fx-text-fill: -dm-texto-secundario; -fx-font-size: 0.85em; }
+.dm-inicio__caja-otros { -fx-background-color: -dm-superficie-alta; -fx-background-radius: 10px; -fx-padding: 8px 12px; }
+
+/* Accesos rápidos */
+.dm-inicio__acceso { -fx-padding: 14px 16px; -fx-spacing: 12px; -fx-effect: null; }
+.dm-inicio__acceso-titulo { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+.dm-inicio__acceso-texto { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.8em; }
+.dm-inicio__acceso .dm-inicio__flecha { -fx-icon-color: -dm-texto-muted; }
+.dm-inicio__acceso:hover .dm-inicio__flecha { -fx-icon-color: -dm-primario; }
+.dm-inicio__acceso:hover { -fx-background-color: -dm-superficie-alta; }
+
+/* KPIs de Inicio: un poco más compactos para que 4 quepan en una fila a 1366 px */
+.dm-inicio__kpis .dm-kpi { -fx-padding: 14px 16px; }
+.dm-inicio__kpis .dm-kpi__valor { -fx-font-size: 1.7em; }
+.dm-inicio__seccion {
+  -fx-text-fill: -dm-texto-muted;
+  -fx-font-size: 0.75em;
+  -fx-font-weight: 600;
+  -fx-padding: 0 8px 2px 8px;
+}
