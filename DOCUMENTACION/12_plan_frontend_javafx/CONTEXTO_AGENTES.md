@@ -27,6 +27,8 @@ Rama: `refactor/frontend-javafx` (no cambiar de rama, no hacer push).
   Sombras: `dropshadow(gaussian, -dm-sombra, r, 0, 0, y)`.
 - Toda llamada a Controller con `ui.infra.Tareas` (nunca en el hilo de UI).
 - Las pantallas solo combinan componentes; si falta algo, se mejora el componente.
+- Diálogos de archivos: usa siempre `ui.infra.DialogosArchivo.abrir/guardar` (nunca
+  `FileChooser.showOpenDialog` directo): evita que en Linux la ventana se des-maximice.
 
 ## Lo que ya existe (paquete `com.domina.erp.ui`)
 
