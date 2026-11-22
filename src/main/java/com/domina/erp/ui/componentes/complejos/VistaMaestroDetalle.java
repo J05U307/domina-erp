@@ -294,7 +294,7 @@ public final class VistaMaestroDetalle<M> {
         for (M m : items) {
             if (Objects.equals(id.apply(m), idElemento)) {
                 lista.getSelectionModel().select(m);
-                lista.scrollTo(m);
+                mostrarEnLista(m);
                 return;
             }
         }
@@ -421,7 +421,7 @@ public final class VistaMaestroDetalle<M> {
         }
         if (elegido != null) {
             lista.getSelectionModel().select(elegido);
-            lista.scrollTo(elegido);
+            mostrarEnLista(elegido);
         } else {
             lista.getSelectionModel().clearSelection();
         }
@@ -482,7 +482,7 @@ public final class VistaMaestroDetalle<M> {
                     return;
                 }
                 seleccionarSinDetalle(vigente);
-                lista.scrollTo(vigente);
+                mostrarEnLista(vigente);
                 mostrarDetalle(vigente);
             });
         });
@@ -589,4 +589,23 @@ public final class VistaMaestroDetalle<M> {
             return super.computePrefHeight(ancho);
         }
     }
+
+    /**
+     * Desplaza la lista lo mínimo para que el elemento se vea.
+     * {@code ListView.scrollTo} lo pone ARRIBA del todo: como la lista mide
+     * justo sus filas, los elementos anteriores quedaban fuera de la vista y
+     * parecía que se habían borrado.
+     */
+    private void mostrarEnLista(M elemento) {
+        int i = lista.getItems().indexOf(elemento);
+        if (i < 0) {
+            return;
+        }
+        if (lista.lookup(".virtual-flow") instanceof javafx.scene.control.skin.VirtualFlow<?> flujo) {
+            flujo.scrollTo(i);
+        } else {
+            lista.scrollTo(i);
+        }
+    }
+
 }
