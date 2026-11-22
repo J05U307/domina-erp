@@ -22,7 +22,7 @@ public enum PaginaMenu {
     // Ventas
     POS_VENTAS("Ventas", "Punto de Venta", Iconos.POS, List.of("vender", "pos", "pedido", "cobrar"),
             Roles.CAJERO, Roles.ADMINISTRADOR),
-    HISTORIAL_VENTAS("Ventas", "Historial de Ventas", Iconos.HISTORIAL, List.of("boletas", "anular", "ventas"),
+    HISTORIAL_VENTAS("Ventas", "Historial de Ventas", Iconos.HISTORIAL, List.of("ventas", "tickets", "boletas", "historial"),
             Roles.ADMINISTRADOR, Roles.CAJERO),
 
     // Caja
