@@ -35,6 +35,11 @@ Rama: `refactor/frontend-javafx` (no cambiar de rama, no hacer push).
 - Las pantallas solo combinan componentes; si falta algo, se mejora el componente.
 - Diálogos de archivos: usa siempre `ui.infra.DialogosArchivo.abrir/guardar` (nunca
   `FileChooser.showOpenDialog` directo): evita que en Linux la ventana se des-maximice.
+- Tooltips: usar siempre `ui.infra.Tooltips` (`instalar(nodo, texto)`, `grafico(nodo, texto)`,
+  `crear`/`asignar` si el texto va enlazado); nunca `new Tooltip`, `Tooltip.install` ni `setTooltip`
+  directo. Reutiliza el tooltip, fija los tiempos y lo aleja del puntero (en Linux/X11 una ventana de
+  tooltip bajo el puntero lo hace parpadear). No pongas `-fx-effect` ni tiempos al `.tooltip` en CSS, y
+  los nodos con tooltip no deben cambiar tamaño/escala/posición en `:hover`.
 
 ## Lo que ya existe (paquete `com.domina.erp.ui`)
 
