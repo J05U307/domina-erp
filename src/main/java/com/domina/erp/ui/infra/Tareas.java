@@ -70,7 +70,13 @@ public final class Tareas {
                 alFallar.accept(error);
             }
         });
-        tarea.alCancelar(() -> task.cancel(true));
+        // NUNCA interrumpir el hilo (cancel(false)): si el trabajo está leyendo o
+        // escribiendo en la BD, la interrupción cierra el FileChannel de H2
+        // (ClosedByInterruptException) y TODA consulta posterior falla con
+        // "MVStoreException: Reading from file … failed" hasta reiniciar la app.
+        // Al cancelar basta con descartar el resultado (no se llama alTerminar
+        // ni alFallar), y el trabajo en curso termina solo.
+        tarea.alCancelar(() -> task.cancel(false));
         ejecutor().execute(task);
         return tarea;
     }
@@ -104,9 +110,13 @@ public final class Tareas {
         return actual;
     }
 
-    /** Detiene los hilos de fondo. Se llama al cerrar la aplicación. */
+    /**
+     * Detiene los hilos de fondo. Se llama al cerrar la aplicación. Sin
+     * {@code shutdownNow()}: interrumpir un hilo que escribe en la BD cierra el
+     * archivo de H2 a medias. Los hilos son daemon, no impiden salir.
+     */
     public static synchronized void apagar() {
-        ejecutor.shutdownNow();
+        ejecutor.shutdown();
     }
 
     private static synchronized ExecutorService ejecutor() {
