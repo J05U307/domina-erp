@@ -21,6 +21,7 @@ import com.domina.erp.ui.infra.Formato;
 import com.domina.erp.ui.infra.Navegador;
 import com.domina.erp.ui.infra.Tareas;
 import com.domina.erp.ui.plantillas.PantallaDashboard;
+import com.domina.erp.ui.modulos.compras.AbrirCompra;
 import com.domina.erp.ui.shell.FiltroInicial;
 import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.shell.Pantalla;
@@ -226,9 +227,9 @@ public class PantallaInicio extends PantallaDashboard {
         boolean sin = i.stockActual() == null || i.stockActual().signum() <= 0;
         Badge badge = Badge.de(sin ? "Sin stock" : "Bajo", sin ? Tono.PELIGRO : Tono.ADVERTENCIA);
         if (LogicaInicio.puedeRegistrarCompra(rol())) {
-            // 4.2 parte 3: más adelante abrirá el documento de compra con este insumo.
+            // Abre una compra nueva con este insumo ya agregado como primera línea.
             Boton registrar = Boton.fantasma("Registrar compra", Iconos.COMPRA).tamano(Tamano.SM)
-                    .alPulsar(() -> navegador.ir(PaginaMenu.COMPRAS));
+                    .alPulsar(() -> navegador.ir(PaginaMenu.COMPRAS, AbrirCompra.conInsumo(i)));
             HBox derecha = new HBox(Tokens.ESPACIO_SM, badge, registrar);
             derecha.setAlignment(Pos.CENTER_RIGHT);
             return fila(new VBox(2, nombre, stock), derecha);
