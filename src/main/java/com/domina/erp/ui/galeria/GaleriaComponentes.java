@@ -1087,7 +1087,22 @@ public class GaleriaComponentes {
                         "EditorLineas (edición en celda, stepper, papelera con deshacer, totales) y Wizard por pasos. "
                         + "VistaMaestroDetalle se ve en la sección Plantillas.")
                 .bloque("EditorLineas", editor.nodo())
-                .bloque("Wizard", wizard.nodo());
+                .bloque("Wizard", wizard.nodo())
+                .bloque("ContadorDenominaciones", new com.domina.erp.ui.componentes.complejos.ContadorDenominaciones().nodo())
+                .bloque("AsistenteCierreCaja", botonCierreCaja());
+    }
+
+    /** Abre el asistente de cierre de caja con datos de ejemplo; el "backend" falla si no hay observación. */
+    private static Node botonCierreCaja() {
+        var datos = new com.domina.erp.ui.componentes.complejos.AsistenteCierreCaja.DatosCierre(
+                new BigDecimal("100"), new BigDecimal("450.50"), new BigDecimal("20"), new BigDecimal("15"),
+                List.of(new com.domina.erp.ui.componentes.complejos.AsistenteCierreCaja.MedioPago("Yape", new BigDecimal("230")),
+                        new com.domina.erp.ui.componentes.complejos.AsistenteCierreCaja.MedioPago("Tarjeta", new BigDecimal("150"))));
+        return Boton.primario("Abrir cierre de caja", Iconos.CAJA).alPulsar(() ->
+                new com.domina.erp.ui.componentes.complejos.AsistenteCierreCaja(datos)
+                        .alConfirmar((contado, obs, exito, error) -> exito.run())
+                        .alExito(() -> Toasts.exito("Caja cerrada (ejemplo)"))
+                        .abrir());
     }
 
     // ===== Plantillas (1.11): TablaDatos, ListaTarjetas, maestro-detalle, operación, dashboard =====
