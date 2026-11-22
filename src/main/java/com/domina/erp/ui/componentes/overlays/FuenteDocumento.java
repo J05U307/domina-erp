@@ -138,8 +138,13 @@ public abstract class FuenteDocumento implements AutoCloseable {
         private final PDFRenderer renderer;
 
         Pdf(Path archivo) throws IOException {
+            byte[] contenido = Files.readAllBytes(archivo);
             try {
-                this.documento = Loader.loadPDF(archivo.toFile());
+                // Desde memoria y no desde el archivo: si la tarea de render se cancela
+                // (interrupción del hilo), un FileChannel abierto se cerraría a medio
+                // leer y PDFBox llenaría el log de ClosedByInterruptException.
+                // Los archivos admitidos pesan como máximo unos MB.
+                this.documento = Loader.loadPDF(contenido);
             } catch (IOException e) {
                 throw new FormatoNoSoportadoException("El PDF está dañado o protegido y no se puede mostrar.");
             }
