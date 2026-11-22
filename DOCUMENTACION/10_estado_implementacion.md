@@ -452,7 +452,7 @@ Medios de pago (3.2) no tiene HU en la semana 10.
     Inicio con "Compras en borrador" y "Registrar compra" desde bajo stock.
 -   415 pruebas en verde.
 
-## Fase 4 — Etapa 9: Caja (tarea 4.3, en curso)
+## Fase 4 — Etapa 9: Caja (tarea 4.3, falta revisión visual)
 
 **Decisión — monto esperado (solo efectivo):**
 esperado = monto inicial + Σ pagos en EFECTIVO de ventas confirmadas de
@@ -469,3 +469,9 @@ Diferencia = contado − esperado; si ≠ 0 la observación es obligatoria.
 -   Concurrencia: bloqueo de la sesión en movimientos y cierre; un egreso no
     puede dejar el esperado en negativo (`EFECTIVO_INSUFICIENTE`).
 -   Componentes: `ContadorDenominaciones` y `AsistenteCierreCaja`.
+-   UI: `PantallaCaja` (elegir caja de la PC, abrir, ingresos/egresos,
+    cierre con `AsistenteCierreCaja`, aviso de caja abierta de otro día),
+    `PantallaMovimientosCaja` (movimientos e historial de sesiones),
+    `PantallaCajas` en Configuración, indicador en el sidebar y tarjeta de
+    caja en Inicio del cajero.
+-   457 pruebas en verde.
