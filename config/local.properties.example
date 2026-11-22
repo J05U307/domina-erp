@@ -8,3 +8,15 @@
 # Opcionales:
 # domina.consulta.factiliza.timeout=5s
 # domina.consulta.cache-minutos=60
+
+# ===== Archivos adjuntos (fotos y PDF de comprobantes) =====
+# Por defecto se guardan en la carpeta local ${domina.datos}/archivos (~/.domina-erp/archivos).
+# domina.archivos.carpeta=/ruta/a/mis/archivos
+# domina.archivos.tamano-maximo=10MB
+# Al pasar a Supabase con varias cajas, usar Cloudflare R2 (también vía variables de entorno
+# R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY y R2_BUCKET). Nunca subas estas llaves a Git.
+# domina.archivos.almacen=r2
+# domina.archivos.r2.account-id=TU_ACCOUNT_ID
+# domina.archivos.r2.access-key-id=TU_ACCESS_KEY_ID
+# domina.archivos.r2.secret-access-key=TU_SECRET_ACCESS_KEY
+# domina.archivos.r2.bucket=domina-erp-archivos

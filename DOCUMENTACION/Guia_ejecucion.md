@@ -69,6 +69,22 @@ app funciona igual (todo a mano) y el botón de búsqueda queda desactivado.
 -   Al arrancar, el log indica `Consulta RENIEC/SUNAT no configurada` o
     `activa`. El token nunca se escribe en el log ni se sube a Git.
 
+## Archivos adjuntos (comprobantes)
+
+Las fotos y PDF que se adjuntan (p. ej. la factura de una compra) se
+guardan en `~/.domina-erp/archivos/` (o `domina.archivos.carpeta`); la BD
+solo guarda su clave. Se aceptan PDF, PNG y JPG de hasta 10 MB
+(`domina.archivos.tamano-maximo=10MB`).
+
+-   No hay que configurar nada para trabajar en una sola PC.
+-   Cuando la BD pase a Supabase con varias cajas, los archivos irán a
+    **Cloudflare R2**: definir `DOMINA_ARCHIVOS_ALMACEN=r2`, `R2_ACCOUNT_ID`,
+    `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` y `R2_BUCKET` como variables
+    de entorno o en `config/local.properties` (ver el `.example`). Si
+    falta alguna, el log lo indica y se sigue usando la carpeta local.
+    Detalles en `Guia_postgresql.md` §5.
+-   Las llaves de R2 nunca se escriben en el log ni se suben a Git.
+
 ## 5. PC de la universidad
 
 Antes de cada demo, abrir una terminal y ejecutar `java -version`.

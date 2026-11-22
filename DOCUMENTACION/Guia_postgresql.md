@@ -77,3 +77,30 @@ Para que el cambio sea solo de configuración:
 
 Estas reglas aplican especialmente a las etapas de Caja (4.3) y
 Ventas/POS (4.4).
+
+### Archivos adjuntos (comprobantes): Cloudflare R2, no Supabase Storage
+
+Las fotos y PDF de comprobantes **no se guardan en la BD**: la BD solo
+guarda la *clave* (`compras/2026/11/<uuid>-factura-001.pdf`) y el
+contenido vive en un almacén (`com.domina.erp.shared.archivos`):
+
+-   **Hoy (una caja, H2):** `domina.archivos.almacen=local` (por defecto),
+    carpeta `${domina.datos}/archivos` (`~/.domina-erp/archivos`).
+-   **Con Supabase y varias cajas:** `domina.archivos.almacen=r2`, un
+    bucket de **Cloudflare R2** (API compatible con S3, sin costo de
+    salida). No se usa Supabase Storage por costo. Todas las cajas apuntan
+    al mismo bucket; cada una guarda una caché local de lo que ya vio
+    (`domina.archivos.cache`, por defecto la carpeta temporal del sistema).
+-   **Variables (solo entorno o `config/local.properties`, nunca en Git):**
+    `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+    `R2_BUCKET` (y `DOMINA_ARCHIVOS_ALMACEN=r2`). El endpoint es
+    `https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com`, región `auto`.
+    Crear en Cloudflare un *API token* de R2 con permiso "Object Read &
+    Write" limitado a ese bucket.
+-   **Si falta alguna variable** con `almacen=r2`, el log avisa cuáles
+    faltan y la app sigue con la carpeta local (no se cae). Los archivos
+    guardados en local antes del cambio se suben a mano al bucket con la
+    misma clave (p. ej. `rclone copy ~/.domina-erp/archivos r2:<bucket>`).
+-   Tipos aceptados: PDF, PNG, JPG/JPEG; máximo
+    `domina.archivos.tamano-maximo` (10 MB por defecto).
+
