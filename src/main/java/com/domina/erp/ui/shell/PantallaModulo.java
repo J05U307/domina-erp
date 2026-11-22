@@ -38,4 +38,20 @@ public interface PantallaModulo {
     default boolean tieneCambiosSinGuardar() {
         return false;
     }
+
+    /**
+     * ¿Puede guardar sus cambios desde el aviso de salida? Si es
+     * {@code true}, el {@code Navegador} ofrece "Guardar" además de
+     * "Descartar" y "Seguir editando", y llama a {@link #guardarCambios}.
+     */
+    default boolean puedeGuardarCambios() {
+        return false;
+    }
+
+    /**
+     * Guarda los cambios pendientes y, solo si sale bien, ejecuta
+     * {@code siGuarda} (la navegación). Si la validación falla, no la ejecuta.
+     */
+    default void guardarCambios(Runnable siGuarda) {
+    }
 }

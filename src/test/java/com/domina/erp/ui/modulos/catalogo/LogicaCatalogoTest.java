@@ -96,4 +96,30 @@ class LogicaCatalogoTest {
         assertTrue(LogicaCatalogo.usarSegmentado(4));
         assertFalse(LogicaCatalogo.usarSegmentado(5));
     }
+
+    @Test
+    void titulosDePestanasCuentanLasSinReceta() {
+        assertEquals("Variantes", LogicaCatalogo.tituloVariantes(List.of()));
+        assertEquals("Receta", LogicaCatalogo.tituloReceta(List.of()));
+        List<VarianteResponse> dos = List.of(v(1, "Cappuccino", "Grande", true), v(2, "Cappuccino", "Regular", false));
+        assertEquals("Variantes · 2", LogicaCatalogo.tituloVariantes(dos));
+        assertEquals("Receta · 1 sin receta", LogicaCatalogo.tituloReceta(dos));
+        // Tras guardar la receta que faltaba, la recarga trae ambas vendibles y el contador desaparece.
+        assertEquals("Receta", LogicaCatalogo.tituloReceta(
+                List.of(v(1, "Cappuccino", "Grande", true), v(2, "Cappuccino", "Regular", true))));
+    }
+
+    @Test
+    void agregarUnInsumoConservaLasLineasYCuentaComoCambio() {
+        List<LineaReceta> guardadas = List.of(new LineaReceta(CAFE, new BigDecimal("18")),
+                new LineaReceta(LECHE, new BigDecimal("180")));
+        List<LineaReceta> conNueva = new java.util.ArrayList<>(guardadas);
+        conNueva.add(new LineaReceta(new InsumoResumenResponse(3L, "Canela", "g"), null));
+        assertEquals(guardadas, conNueva.subList(0, 2));
+        assertTrue(LogicaCatalogo.hayCambios(guardadas, conNueva));
+        // Repetido: no se agrega otra línea con el mismo insumo.
+        assertTrue(LogicaCatalogo.insumoRepetido(conNueva, -1, CAFE.id()));
+        assertFalse(LogicaCatalogo.insumoRepetido(conNueva, 0, CAFE.id()));
+        assertEquals("La cantidad debe ser mayor que cero", LogicaCatalogo.validarLinea(conNueva.get(2), null));
+    }
 }

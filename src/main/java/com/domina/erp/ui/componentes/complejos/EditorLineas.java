@@ -296,7 +296,7 @@ public final class EditorLineas<T> {
 
     private void enfocarFila(int fila, boolean resaltar) {
         tabla.getSelectionModel().select(fila);
-        tabla.scrollTo(fila);
+        mostrarFila(fila);
         Platform.runLater(() -> {
             if (resaltar) {
                 for (Node n : tabla.lookupAll(".table-row-cell")) {
@@ -397,7 +397,7 @@ public final class EditorLineas<T> {
     private void irAlPrimerError() {
         errores.keySet().stream().min(Integer::compare).ifPresent(i -> {
             tabla.getSelectionModel().select(i);
-            tabla.scrollTo(i);
+            mostrarFila(i);
         });
     }
 
@@ -504,6 +504,19 @@ public final class EditorLineas<T> {
         totalesCaja.setManaged(!totales.isEmpty());
     }
 
+    /**
+     * Desplaza lo mínimo para que la fila se vea. {@code TableView.scrollTo}
+     * la pone ARRIBA del todo: con la tabla a la medida de sus líneas, las
+     * anteriores quedaban fuera de la vista y parecía que se habían borrado.
+     */
+    private void mostrarFila(int fila) {
+        if (tabla.lookup(".virtual-flow") instanceof javafx.scene.control.skin.VirtualFlow<?> flujo) {
+            flujo.scrollTo(fila);
+        } else {
+            tabla.scrollTo(fila);
+        }
+    }
+
     private boolean[] editables() {
         List<TableColumn<T, ?>> cols = tabla.getColumns();
         boolean[] r = new boolean[cols.size()];
@@ -521,7 +534,7 @@ public final class EditorLineas<T> {
         }
         Platform.runLater(() -> {
             tabla.getSelectionModel().select(sig[0]);
-            tabla.scrollTo(sig[0]);
+            mostrarFila(sig[0]);
             tabla.edit(sig[0], tabla.getColumns().get(sig[1]));
         });
     }

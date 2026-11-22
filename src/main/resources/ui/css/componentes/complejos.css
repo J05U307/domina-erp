@@ -36,10 +36,34 @@
 /* ================= VistaMaestroDetalle ================= */
 .dm-maestro-detalle { -fx-background-color: -dm-fondo; -fx-padding: 0; }
 .dm-maestro-detalle > .split-pane-divider { -fx-background-color: transparent; -fx-padding: 0 1 0 1; }
-.dm-maestro-detalle__izquierda { -fx-background-color: -dm-superficie; }
+/* El "grabber" del divisor solo se ve al pasar el mouse. */
+.dm-maestro-detalle > .split-pane-divider > .vertical-grabber,
+.dm-maestro-detalle > .split-pane-divider > .horizontal-grabber { -fx-background-color: transparent; }
+.dm-maestro-detalle > .split-pane-divider:hover > .vertical-grabber,
+.dm-maestro-detalle > .split-pane-divider:hover > .horizontal-grabber { -fx-background-color: -dm-borde-fuerte; }
+/* Columna maestra como tarjeta (radio lg) y lista como recuadro (radio md). */
+.dm-maestro-detalle__izquierda {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+}
 .dm-maestro-detalle__columna { -fx-background-color: transparent; }
 .dm-maestro-detalle__derecha { -fx-background-color: -dm-fondo; }
-.dm-maestro-detalle__lista { -fx-background-color: transparent; -fx-padding: 0; }
+.dm-maestro-detalle__lista {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 10px;
+  -fx-background-insets: 0;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+  -fx-border-width: 1px;
+  -fx-padding: 4px;
+}
+.dm-maestro-detalle__lista:focused {
+  -fx-border-color: -dm-borde-fuerte;
+}
+.dm-maestro-detalle__lista > .virtual-flow > .clipped-container > .sheet > .list-cell:empty { -fx-background-color: transparent; }
 .dm-maestro-detalle__lista .list-cell { -fx-padding: 8 10 8 10; -fx-background-radius: 8px; -fx-text-fill: -dm-texto; }
 .dm-maestro-detalle__celda { -fx-background-color: transparent; }
 .dm-maestro-detalle__celda:hover { -fx-background-color: -dm-superficie-hundida; }

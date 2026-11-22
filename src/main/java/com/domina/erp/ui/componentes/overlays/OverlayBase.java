@@ -287,7 +287,26 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
         if (contenido != null) {
             envoltura.getChildren().add(contenido);
         }
-        ScrollPane scroll = new ScrollPane(envoltura);
+        // Alto preferido = el del contenido medido con el ancho real del cuerpo: el ScrollPane
+        // lo calcula sin ancho (-1) y un texto que envuelve en varias líneas queda corto y
+        // aparece una barra de scroll aunque todo quepa.
+        ScrollPane scroll = new ScrollPane(envoltura) {
+            @Override
+            protected double computePrefHeight(double anchoDado) {
+                double w = anchoDado > 0 ? anchoDado : getWidth();
+                if (w <= 0) {
+                    return super.computePrefHeight(anchoDado);
+                }
+                Insets in = getInsets();
+                double util = Math.max(0, w - in.getLeft() - in.getRight());
+                return snapSizeY(envoltura.prefHeight(util)) + snapSpaceY(in.getTop()) + snapSpaceY(in.getBottom());
+            }
+        };
+        scroll.widthProperty().addListener((o, antes, ahora) -> {
+            if (Math.abs(antes.doubleValue() - ahora.doubleValue()) > 0.5) {
+                scroll.requestLayout();
+            }
+        });
         scroll.getStyleClass().add("dm-overlay__scroll");
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);

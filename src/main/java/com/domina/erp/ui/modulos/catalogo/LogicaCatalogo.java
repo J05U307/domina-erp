@@ -138,6 +138,17 @@ final class LogicaCatalogo {
         return base + " · " + sin + " " + textoNoVendible(tipo).toLowerCase();
     }
 
+    /** Título de la pestaña: "Variantes" o "Variantes · 3". */
+    static String tituloVariantes(List<VarianteResponse> variantes) {
+        return variantes.isEmpty() ? "Variantes" : "Variantes · " + variantes.size();
+    }
+
+    /** Título de la pestaña: "Receta" o "Receta · 2 sin receta" (se recalcula tras guardar). */
+    static String tituloReceta(List<VarianteResponse> variantes) {
+        long sin = variantes.stream().filter(v -> !v.vendible()).count();
+        return sin == 0 ? "Receta" : "Receta · " + sin + " sin receta";
+    }
+
     /** ¿Alguna variante sin receta? (para activar "Solo sin receta" por defecto). */
     static boolean haySinReceta(List<VarianteResponse> variantes) {
         return variantes.stream().anyMatch(v -> !v.vendible());

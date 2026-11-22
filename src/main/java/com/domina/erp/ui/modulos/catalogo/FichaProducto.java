@@ -32,6 +32,8 @@ import com.domina.erp.ui.infra.Permisos;
 import com.domina.erp.ui.infra.Tareas;
 import com.domina.erp.ui.tema.Iconos;
 import com.domina.erp.ui.tema.Tokens;
+import javafx.application.Platform;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
@@ -58,7 +60,10 @@ import java.util.Objects;
  * backend): selector de variante + {@link EditorReceta}, cargado al abrir la
  * pestaña por primera vez.
  *
- * <p>Se crea de nuevo cada vez que se selecciona un producto.</p>
+ * <p>Se crea de nuevo cada vez que se selecciona un producto. Con cambios
+ * sin guardar en la receta, cambiar de variante (selector o acción de fila
+ * "Receta") pregunta Guardar / Descartar / Seguir editando, y la pantalla
+ * usa {@link #confirmarSalida} antes de cambiar de producto.</p>
  */
 final class FichaProducto {
 
@@ -70,6 +75,7 @@ final class FichaProducto {
     private final boolean conReceta;
 
     private final ScrollPane raiz;
+    private final VBox contenido;
     private final Pestanas pestanas = new Pestanas();
     private final Tab tabVariantes;
     private Tab tabReceta;
@@ -105,7 +111,7 @@ final class FichaProducto {
             });
         }
 
-        VBox contenido = new VBox(Tokens.ESPACIO_LG, cabecera(editarProducto, menu, contexto), pestanas);
+        contenido = new VBox(Tokens.ESPACIO_LG, cabecera(editarProducto, menu, contexto), pestanas);
         contenido.setPadding(new Insets(Tokens.ESPACIO_XL));
         contenido.setFillWidth(true);
         raiz = new ScrollPane(contenido);
@@ -121,6 +127,31 @@ final class FichaProducto {
 
     boolean hayCambios() {
         return editor != null && editor.hayCambios();
+    }
+
+    /** Antes de dejar este producto: pregunta si la receta tiene cambios sin guardar. */
+    void confirmarSalida(Runnable accion) {
+        if (editor == null) {
+            accion.run();
+        } else {
+            editor.confirmarSalida(accion);
+        }
+    }
+
+    /** Guarda la receta (si tiene cambios) y, solo si sale bien, ejecuta {@code despues}. */
+    void guardarAntesDeSalir(Runnable despues) {
+        if (editor == null) {
+            despues.run();
+        } else {
+            editor.guardar(despues);
+        }
+    }
+
+    /** {@code Ctrl+S} de la página: guarda la receta si su pestaña está a la vista. */
+    void guardarReceta() {
+        if (editor != null && tabReceta != null && tabReceta.isSelected()) {
+            editor.guardar();
+        }
     }
 
     void cancelar() {
@@ -223,10 +254,9 @@ final class FichaProducto {
     private void alCargarVariantes(List<VarianteResponse> datos) {
         variantes = datos == null ? List.of() : datos;
         resumen.setText(LogicaCatalogo.resumenVariantes(variantes, producto.tipoProducto()));
-        tabVariantes.setText(variantes.isEmpty() ? "Variantes" : "Variantes · " + variantes.size());
+        tabVariantes.setText(LogicaCatalogo.tituloVariantes(variantes));
         if (conReceta) {
-            long sin = variantes.stream().filter(v -> !v.vendible()).count();
-            tabReceta.setText(sin == 0 ? "Receta" : "Receta · " + sin + " sin receta");
+            tabReceta.setText(LogicaCatalogo.tituloReceta(variantes));
             reconstruirSelector();
         }
     }
@@ -288,9 +318,14 @@ final class FichaProducto {
         return cuerpoReceta;
     }
 
+    /**
+     * Acción de fila "Receta": primero fija la variante (así, si el editor aún
+     * no existe, se crea y carga directamente con ella, sin una carga previa
+     * de otra variante) y luego cambia de pestaña.
+     */
     private void irAReceta(Long idVariante) {
-        pestanas.seleccionar(tabReceta);
         elegirVariante(idVariante);
+        pestanas.seleccionar(tabReceta);
     }
 
     private VarianteResponse buscar(Long id) {
@@ -368,11 +403,29 @@ final class FichaProducto {
         if (Objects.equals(id, idVarianteReceta) && editor.variante() != null) {
             return;
         }
-        editor.confirmarDescarte(() -> {
+        editor.confirmarSalida(() -> {
             idVarianteReceta = id;
             marcarSelector(v);
             editor.cargar(v);
         });
+    }
+
+    /** Desplaza la ficha lo justo para que el borde inferior de {@code nodo} se vea. */
+    private void mostrarAbajo(Node nodo) {
+        if (nodo.getScene() == null) {
+            return;
+        }
+        double total = contenido.getLayoutBounds().getHeight();
+        double visible = raiz.getViewportBounds().getHeight();
+        if (total <= visible || visible <= 0) {
+            return;
+        }
+        Bounds b = contenido.sceneToLocal(nodo.localToScene(nodo.getLayoutBounds()));
+        double arriba = raiz.getVvalue() * (total - visible);
+        double fondo = b.getMaxY() + Tokens.ESPACIO_MD;
+        if (fondo > arriba + visible) {
+            raiz.setVvalue(Math.min(1, (fondo - visible) / (total - visible)));
+        }
     }
 
     private void marcarSelector(VarianteResponse v) {
@@ -391,6 +444,12 @@ final class FichaProducto {
         editor = new EditorReceta(recetas, insumos)
                 .alGuardar(r -> tabla.recargarYResaltarId(r.idVariante()));
         cuerpoReceta.getChildren().add(editor.nodo());
+        // Al aparecer cambios, que la barra "Cambios sin guardar" quede a la vista.
+        editor.cambiosProperty().addListener((o, a, hay) -> {
+            if (hay) {
+                Platform.runLater(() -> mostrarAbajo(editor.nodo()));
+            }
+        });
         VarianteResponse v = buscar(idVarianteReceta);
         if (v != null) {
             editor.cargar(v);

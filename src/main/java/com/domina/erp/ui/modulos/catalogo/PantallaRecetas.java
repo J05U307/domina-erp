@@ -101,8 +101,9 @@ public class PantallaRecetas extends PantallaLista<VarianteResponse> {
                 .contenido(editor.nodo())
                 .pie(cerrar, editor.botonGuardar())
                 .focoInicial(editor::enfocar);
-        drawer.antesDeCerrar(editor::confirmarDescarte).alCerrar(editor::cancelar);
-        cerrar.alPulsar(() -> editor.confirmarDescarte(drawer::cerrar));
+        // Cerrar con cambios: Guardar (y cerrar) / Descartar / Seguir editando.
+        drawer.antesDeCerrar(editor::confirmarSalida).alCerrar(editor::cancelar);
+        cerrar.alPulsar(() -> editor.confirmarSalida(drawer::cerrar));
         editor.alGuardar(r -> {
             trasGuardar = true;
             recargarYResaltar(v.id());

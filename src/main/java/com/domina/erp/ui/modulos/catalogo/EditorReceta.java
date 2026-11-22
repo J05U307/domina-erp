@@ -30,6 +30,10 @@ import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -58,7 +62,12 @@ import java.util.function.Consumer;
  *
  * <p>"Guardar receta" se habilita solo con cambios; valida en local
  * (al menos un insumo, cantidades &gt; 0, insumos activos) y luego llama a
- * {@code recetaController.guardar}, que reemplaza todos los detalles.</p>
+ * {@code recetaController.guardar}, que reemplaza todos los detalles.
+ * Con cambios, la fila bajo la tabla se vuelve una barra de aviso
+ * ("Cambios sin guardar" · Descartar · Guardar receta) y {@code Ctrl+S}
+ * guarda desde cualquier parte del editor. Para salir (otra variante, otro
+ * producto, cerrar) se usa {@link #confirmarSalida}, que ofrece
+ * Guardar / Descartar / Seguir editando.</p>
  *
  * <pre>{@code
  * EditorReceta e = new EditorReceta(recetaController, insumoController)
@@ -73,6 +82,7 @@ public final class EditorReceta {
     private static final double ALTO_CABECERA = 40;
     private static final int FILAS_MAXIMAS = 8;
     private static final double ALTO_VACIO = 190;
+    private static final KeyCombination GUARDAR = new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN);
 
     private final RecetaController recetas;
     private final InsumoController insumos;
@@ -82,8 +92,9 @@ public final class EditorReceta {
             .placeholder("Agregar insumo… (escribe para buscar)");
     private final EditorLineas<LineaReceta> editor = new EditorLineas<>();
     private final Boton guardar = Boton.primario("Guardar receta", Iconos.GUARDAR);
-    private final Boton descartar = Boton.fantasma("Descartar cambios", Iconos.DESHACER);
+    private final Boton descartar = Boton.secundario("Descartar", Iconos.DESHACER);
     private final Label estado = new Label();
+    private final Node iconoAviso = Iconos.crear(Iconos.ALERTA, Tokens.ICONO_SM);
     private final HBox acciones;
     private final StackPane zona = new StackPane();
     private final VBox raiz;
@@ -113,12 +124,20 @@ public final class EditorReceta {
         descartar.alPulsar(this::descartar);
         Region espacio = new Region();
         HBox.setHgrow(espacio, Priority.ALWAYS);
-        acciones = new HBox(Tokens.ESPACIO_SM, estado, espacio, descartar, guardar);
+        iconoAviso.getStyleClass().add("dm-alerta__icono");
+        acciones = new HBox(Tokens.ESPACIO_SM, iconoAviso, estado, espacio, descartar, guardar);
         acciones.setAlignment(Pos.CENTER_LEFT);
 
         zona.getChildren().add(editor.nodo());
         raiz = new VBox(Tokens.ESPACIO_MD, zona, acciones);
         raiz.setFillWidth(true);
+        // Ctrl+S guarda con el foco en cualquier parte del editor (también en una cantidad a medio escribir).
+        raiz.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (GUARDAR.match(e)) {
+                e.consume();
+                guardar();
+            }
+        });
         actualizarEstado();
     }
 
@@ -166,8 +185,24 @@ public final class EditorReceta {
     }
 
     /**
+     * Para salir de la receta (otra variante, otro producto, cerrar): ejecuta
+     * {@code accion} directamente si no hay cambios; si los hay, pregunta
+     * Guardar (guarda y, si sale bien, sigue) / Descartar / Seguir editando.
+     */
+    public void confirmarSalida(Runnable accion) {
+        if (!hayCambios()) {
+            accion.run();
+            return;
+        }
+        String nombre = variante == null ? "la variante" : "«" + LogicaCatalogo.nombreCompleto(variante) + "»";
+        Confirmacion.cambiosSinGuardar("¿Guardar los cambios de la receta?",
+                "La receta de " + nombre + " tiene cambios sin guardar. Si no los guardas, se perderán.",
+                this::guardar, accion);
+    }
+
+    /**
      * Ejecuta {@code accion} directamente si no hay cambios; si los hay,
-     * pregunta antes "¿Descartar cambios de la receta?".
+     * pregunta antes "¿Descartar cambios de la receta?" (botón "Descartar").
      */
     public void confirmarDescarte(Runnable accion) {
         if (!hayCambios()) {
@@ -243,14 +278,30 @@ public final class EditorReceta {
         actualizarEstado();
     }
 
+    /** Si hay una cantidad a medio escribir, la confirma (quitándole el foco) antes de guardar. */
+    private void confirmarEdicionEnCurso() {
+        if (editor.tabla().getEditingCell() != null) {
+            editor.tabla().requestFocus();
+        }
+    }
+
     private void actualizarEstado() {
         boolean hay = cambios.get();
         boolean ocupado = guardado != null;
         guardar.setDisable(!hay || ocupado);
         descartar.setVisible(hay);
         descartar.setManaged(hay);
+        iconoAviso.setVisible(hay);
+        iconoAviso.setManaged(hay);
+        // Con cambios, la fila es una barra de aviso bien visible (estilo de Alerta advertencia).
+        acciones.getStyleClass().removeAll("dm-alerta", "dm-alerta--advertencia");
         if (hay) {
-            estado.setText("Cambios sin guardar");
+            acciones.getStyleClass().addAll("dm-alerta", "dm-alerta--advertencia");
+        }
+        estado.getStyleClass().removeAll("texto-muted", "texto-pequeno", "dm-alerta__texto");
+        estado.getStyleClass().addAll(hay ? List.of("dm-alerta__texto") : List.of("texto-muted", "texto-pequeno"));
+        if (hay) {
+            estado.setText("Cambios sin guardar · Ctrl+S para guardar");
         } else if (originales.isEmpty()) {
             estado.setText("Sin receta: la variante no se puede vender todavía.");
         } else {
@@ -262,8 +313,25 @@ public final class EditorReceta {
         confirmarDescarte(() -> mostrarLineas(originales));
     }
 
-    private void guardar() {
-        if (variante == null || guardado != null || !hayCambios()) {
+    /** Guarda si hay cambios (lo mismo que "Guardar receta" o {@code Ctrl+S}). */
+    public void guardar() {
+        guardar(null);
+    }
+
+    /**
+     * Guarda y, solo si sale bien, ejecuta {@code despues} (tras
+     * {@link #alGuardar}). Si la validación falla, muestra los errores y no
+     * ejecuta nada. Sin cambios, ejecuta {@code despues} directamente.
+     */
+    public void guardar(Runnable despues) {
+        confirmarEdicionEnCurso();
+        if (variante == null || guardado != null) {
+            return;
+        }
+        if (!hayCambios()) {
+            if (despues != null) {
+                despues.run();
+            }
             return;
         }
         List<LineaReceta> lineas = editor.lineas();
@@ -282,6 +350,9 @@ public final class EditorReceta {
                     mostrarLineas(LogicaCatalogo.lineasDe(r));
                     Toasts.exito("Receta guardada: " + LogicaCatalogo.nombreCompleto(v));
                     alGuardar.accept(r);
+                    if (despues != null) {
+                        despues.run();
+                    }
                 },
                 e -> {
                     guardado = null;

@@ -25,6 +25,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +34,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BiFunction;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -45,6 +48,12 @@ import java.util.function.Supplier;
  * {@link FiltroTexto}) o servidor ({@link #origenServidor}, se pide la página
  * 0 con el texto buscado y "Cargar más" agrega las siguientes). Toda carga
  * va por {@link Tareas} y cancela la anterior.
+ *
+ * <p>Cambios sin guardar en el detalle: {@link #confirmarCambio} veta el
+ * cambio de selección hecho por el usuario hasta que la pantalla confirme
+ * (p. ej. "Guardar / Descartar / Seguir editando"), y
+ * {@link #conservarDetalleSi} evita que una recarga (F5, filtros, guardar)
+ * rehaga el detalle mientras tenga cambios.</p>
  *
  * <pre>{@code
  * VistaMaestroDetalle<ProductoResponse> vista = new VistaMaestroDetalle<ProductoResponse>()
@@ -63,6 +72,7 @@ public final class VistaMaestroDetalle<M> {
     public static final double ANCHO_MINIMO_LISTA = 280;
     private static final int TAMANO_PAGINA = 30;
     private static final double ALTO_FILA_INICIAL = 48;
+    private static final double RADIO_LISTA = 10;
 
     private final SplitPane split = new SplitPane();
     private final CampoBusqueda busqueda = new CampoBusqueda("Buscar…");
@@ -91,6 +101,9 @@ public final class VistaMaestroDetalle<M> {
     private boolean ajustandoSeleccion;
     private boolean anchoAplicado;
     private double altoFila = ALTO_FILA_INICIAL;
+    private Consumer<Runnable> confirmarCambio;
+    private BooleanSupplier conservarDetalle = () -> false;
+    private M mostrado;
 
     public VistaMaestroDetalle() {
         split.getStyleClass().add("dm-maestro-detalle");
@@ -107,7 +120,15 @@ public final class VistaMaestroDetalle<M> {
         // la columna llega al alto disponible y la lista hace scroll.
         lista.setMinHeight(ALTO_FILA_INICIAL + 2);
         items.addListener((javafx.collections.ListChangeListener<M>) c -> ajustarAltoLista());
+        lista.insetsProperty().addListener((o, a, b) -> ajustarAltoLista());
         ajustarAltoLista();
+        // Esquinas redondeadas (radio md): el fondo de las celdas y la barra de scroll no se salen.
+        Rectangle recorte = new Rectangle();
+        recorte.setArcWidth(2 * RADIO_LISTA);
+        recorte.setArcHeight(2 * RADIO_LISTA);
+        recorte.widthProperty().bind(lista.widthProperty());
+        recorte.heightProperty().bind(lista.heightProperty());
+        lista.setClip(recorte);
         centroLista.getChildren().add(lista);
         VBox.setVgrow(centroLista, Priority.ALWAYS);
 
@@ -137,9 +158,14 @@ public final class VistaMaestroDetalle<M> {
 
         busqueda.textoBuscadoProperty().addListener((o, a, texto) -> alBuscar());
         lista.getSelectionModel().selectedItemProperty().addListener((o, a, elegido) -> {
-            if (!ajustandoSeleccion) {
-                mostrarDetalle(elegido);
+            if (ajustandoSeleccion) {
+                return;
             }
+            if (confirmarCambio != null && mostrado != null && !mismoId(mostrado, elegido)) {
+                vetarCambio(mostrado, elegido);
+                return;
+            }
+            mostrarDetalle(elegido);
         });
         mostrarDetalle(null);
     }
@@ -206,6 +232,27 @@ public final class VistaMaestroDetalle<M> {
         if (lista.getSelectionModel().getSelectedItem() == null) {
             mostrarDetalle(null);
         }
+        return this;
+    }
+
+    /**
+     * Pregunta antes de cambiar de elemento: al elegir otro, la selección
+     * vuelve al actual y se llama a {@code confirmar} con la acción que hace
+     * el cambio; la pantalla la ejecuta (tras guardar o descartar) o no
+     * (seguir editando). Si no hay nada que preguntar, debe ejecutarla ya.
+     */
+    public VistaMaestroDetalle<M> confirmarCambio(Consumer<Runnable> confirmar) {
+        this.confirmarCambio = confirmar;
+        return this;
+    }
+
+    /**
+     * Mientras {@code condicion} sea verdadera, una recarga no rehace el
+     * detalle mostrado (aunque cambien los datos de la lista), para no perder
+     * lo que se está editando.
+     */
+    public VistaMaestroDetalle<M> conservarDetalleSi(BooleanSupplier condicion) {
+        this.conservarDetalle = condicion == null ? () -> false : condicion;
         return this;
     }
 
@@ -380,9 +427,13 @@ public final class VistaMaestroDetalle<M> {
         }
         ajustandoSeleccion = false;
         idPorSeleccionar = null;
-        // Se rehace el detalle solo si cambió el elemento (o su contenido tras recargar).
+        // Se rehace el detalle solo si cambió el elemento (o su contenido tras recargar),
+        // salvo que tenga cambios sin guardar: entonces se conserva tal cual.
         boolean igual = mantenerDetalle && elegido != null && elegido == anterior;
-        if (!igual && (elegido != null || anterior != null)) {
+        boolean conservar = mostrado != null && conservarDetalle.getAsBoolean();
+        if (conservar) {
+            seleccionarSinDetalle(mostrado);
+        } else if (!igual && (elegido != null || anterior != null)) {
             mostrarDetalle(elegido);
         }
         if (datos.isEmpty()) {
@@ -406,7 +457,63 @@ public final class VistaMaestroDetalle<M> {
         }
     }
 
+    private boolean mismoId(M a, M b) {
+        if (a == null || b == null) {
+            return a == b;
+        }
+        return id == null ? a == b : Objects.equals(id.apply(a), id.apply(b));
+    }
+
+    /** Devuelve la selección al elemento mostrado y pide confirmación para pasar a {@code elegido}. */
+    private void vetarCambio(M actual, M elegido) {
+        // No se cambia la selección dentro de su propio aviso: se hace en el siguiente ciclo.
+        Platform.runLater(() -> {
+            seleccionarSinDetalle(actual);
+            confirmarCambio.accept(() -> {
+                if (elegido == null) {
+                    ajustandoSeleccion = true;
+                    lista.getSelectionModel().clearSelection();
+                    ajustandoSeleccion = false;
+                    mostrarDetalle(null);
+                    return;
+                }
+                M vigente = buscarPorId(elegido);
+                if (vigente == null) {
+                    return;
+                }
+                seleccionarSinDetalle(vigente);
+                lista.scrollTo(vigente);
+                mostrarDetalle(vigente);
+            });
+        });
+    }
+
+    /** El elemento de la lista con el mismo id ({@code null} si ya no está). */
+    private M buscarPorId(M m) {
+        for (M x : items) {
+            if (mismoId(x, m)) {
+                return x;
+            }
+        }
+        return null;
+    }
+
+    private void seleccionarSinDetalle(M m) {
+        ajustandoSeleccion = true;
+        try {
+            M vigente = m == null ? null : buscarPorId(m);
+            if (vigente == null) {
+                lista.getSelectionModel().clearSelection();
+            } else {
+                lista.getSelectionModel().select(vigente);
+            }
+        } finally {
+            ajustandoSeleccion = false;
+        }
+    }
+
     private void mostrarDetalle(M elegido) {
+        mostrado = elegido == null || detalle == null ? null : elegido;
         Node contenido;
         if (elegido == null || detalle == null) {
             contenido = EstadoVacio.sinDatos(Iconos.OJO, tituloSinSeleccion, textoSinSeleccion, null);
@@ -454,6 +561,9 @@ public final class VistaMaestroDetalle<M> {
                 double h = alto.doubleValue();
                 if (!isEmpty() && getItem() != null && h > altoFila + 0.5) {
                     altoFila = h;
+                    // Alto fijo = el medido: las celdas vacías no miden 0 y el VirtualFlow no avisa
+                    // "index exceeds maxCellCount" al rellenar el hueco tras una recarga.
+                    lista.setFixedCellSize(altoFila);
                     ajustarAltoLista();
                 }
             });
@@ -464,6 +574,19 @@ public final class VistaMaestroDetalle<M> {
             super.updateItem(item, vacia);
             setText(null);
             setGraphic(vacia || item == null ? null : celda.apply(item));
+        }
+
+        /**
+         * Las celdas vacías miden lo mismo que una fila: con alto 0 el
+         * {@code VirtualFlow} no avanza al rellenar el hueco y avisa
+         * "index exceeds maxCellCount".
+         */
+        @Override
+        protected double computePrefHeight(double ancho) {
+            if (isEmpty() || getItem() == null) {
+                return altoFila;
+            }
+            return super.computePrefHeight(ancho);
         }
     }
 }

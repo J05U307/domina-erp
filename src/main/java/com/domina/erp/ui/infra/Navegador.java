@@ -262,6 +262,13 @@ public class Navegador {
             accion.run();
             return;
         }
+        PantallaModulo actual = pantallaActual;
+        if (actual.puedeGuardarCambios()) {
+            Confirmacion.cambiosSinGuardar("¿Guardar los cambios?",
+                    "Hay cambios en esta página que no se han guardado. Si no los guardas, se perderán.",
+                    actual::guardarCambios, accion);
+            return;
+        }
         Confirmacion.preguntar("¿Salir sin guardar?",
                 "Hay cambios en esta página que no se han guardado y se perderán.",
                 "Salir sin guardar", TipoAccion.PELIGRO, "Seguir editando", accion, null);

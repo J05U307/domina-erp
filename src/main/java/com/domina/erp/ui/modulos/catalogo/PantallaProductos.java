@@ -21,6 +21,7 @@ import com.domina.erp.ui.componentes.overlays.MenuAcciones;
 import com.domina.erp.ui.componentes.overlays.ModalFormulario;
 import com.domina.erp.ui.componentes.tabla.AccionFila;
 import com.domina.erp.ui.componentes.tabla.ContextoAccion;
+import com.domina.erp.ui.infra.Atajos;
 import com.domina.erp.ui.infra.Hilos;
 import com.domina.erp.ui.infra.Permisos;
 import com.domina.erp.ui.infra.Tareas;
@@ -35,6 +36,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -60,9 +62,10 @@ import java.util.Objects;
  * Categorías). Lectura ADMINISTRADOR y CAJERO; escritura ADMINISTRADOR.
  * Clic derecho en un producto: Editar · Activar/Desactivar.</p>
  *
- * <p><b>Límite conocido:</b> si se elige otro producto con cambios sin
- * guardar en la receta, se pierden (la vista maestro-detalle no permite
- * vetar el cambio de selección); al salir de la página sí se pregunta.</p>
+ * <p>Cambios sin guardar en la receta: al elegir otro producto, al salir de
+ * la página o al cambiar de variante se pregunta Guardar / Descartar /
+ * Seguir editando; una recarga (F5, filtros) no rehace la ficha mientras
+ * tenga cambios. {@code Ctrl+S} guarda la receta con su pestaña a la vista.</p>
  */
 @Component
 @Lazy
@@ -123,6 +126,14 @@ public class PantallaProductos extends PantallaMaestroDetalle<ProductoResponse>
              return r;
          })
          .detalle(this::crearFicha)
+         .confirmarCambio(seguir -> {
+             if (ficha == null) {
+                 seguir.run();
+             } else {
+                 ficha.confirmarSalida(seguir);
+             }
+         })
+         .conservarDetalleSi(this::tieneCambiosSinGuardar)
          .setFiltros(filtros())
          .vacio("Aún no hay productos", "Crea el primero con «Nuevo producto».")
          .sinSeleccion("Elige un producto", "Verás sus variantes y, si es preparado, su receta.");
@@ -241,6 +252,30 @@ public class PantallaProductos extends PantallaMaestroDetalle<ProductoResponse>
     @Override
     public boolean tieneCambiosSinGuardar() {
         return ficha != null && ficha.hayCambios();
+    }
+
+    /** "Guardar" del aviso al salir de la página: guarda la receta y, si sale bien, sale. */
+    @Override
+    public boolean puedeGuardarCambios() {
+        return true;
+    }
+
+    @Override
+    public void guardarCambios(Runnable siGuarda) {
+        if (ficha == null) {
+            siGuarda.run();
+        } else {
+            ficha.guardarAntesDeSalir(siGuarda);
+        }
+    }
+
+    @Override
+    protected void atajosExtra(Atajos registro) {
+        registro.registrar(Atajos.ctrl(KeyCode.S), () -> {
+            if (ficha != null) {
+                ficha.guardarReceta();
+            }
+        });
     }
 
     @Override
