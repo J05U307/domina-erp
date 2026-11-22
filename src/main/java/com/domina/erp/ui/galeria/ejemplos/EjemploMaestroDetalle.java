@@ -8,7 +8,7 @@ import com.domina.erp.ui.componentes.complejos.VistaMaestroDetalle;
 import com.domina.erp.ui.componentes.overlays.Toasts;
 import com.domina.erp.ui.componentes.tabla.OrigenLocal;
 import com.domina.erp.ui.componentes.tabla.TablaDatos;
-import com.domina.erp.ui.comun.menu.PaginaMenu;
+import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.plantillas.PantallaMaestroDetalle;
 import com.domina.erp.ui.tema.Iconos;
 import com.domina.erp.ui.tema.Tokens;

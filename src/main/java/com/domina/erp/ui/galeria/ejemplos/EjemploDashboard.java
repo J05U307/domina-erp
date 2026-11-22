@@ -3,7 +3,7 @@ package com.domina.erp.ui.galeria.ejemplos;
 import com.domina.erp.ui.componentes.basicos.Tono;
 import com.domina.erp.ui.componentes.bloques.TarjetaKpi;
 import com.domina.erp.ui.componentes.entradas.RangoFechas;
-import com.domina.erp.ui.comun.menu.PaginaMenu;
+import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.infra.Formato;
 import com.domina.erp.ui.infra.Tareas;
 import com.domina.erp.ui.plantillas.Graficos;

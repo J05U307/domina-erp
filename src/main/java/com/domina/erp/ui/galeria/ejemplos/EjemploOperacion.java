@@ -8,7 +8,7 @@ import com.domina.erp.ui.componentes.bloques.Valores;
 import com.domina.erp.ui.componentes.entradas.ComboBuscable;
 import com.domina.erp.ui.componentes.tabla.OrigenLocal;
 import com.domina.erp.ui.componentes.tabla.TablaDatos;
-import com.domina.erp.ui.comun.menu.PaginaMenu;
+import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.infra.Formato;
 import com.domina.erp.ui.plantillas.PantallaOperacion;
 import javafx.scene.Node;

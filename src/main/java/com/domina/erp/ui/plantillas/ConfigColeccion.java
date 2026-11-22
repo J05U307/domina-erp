@@ -3,7 +3,7 @@ package com.domina.erp.ui.plantillas;
 import com.domina.erp.shared.enums.Estado;
 import com.domina.erp.ui.componentes.bloques.BarraFiltros;
 import com.domina.erp.ui.componentes.tabla.AccionFila;
-import com.domina.erp.ui.comun.menu.PaginaMenu;
+import com.domina.erp.ui.shell.PaginaMenu;
 import org.kordamp.ikonli.Ikon;
 
 import java.util.ArrayList;

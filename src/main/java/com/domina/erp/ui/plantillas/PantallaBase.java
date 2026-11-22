@@ -3,7 +3,7 @@ package com.domina.erp.ui.plantillas;
 import com.domina.erp.ui.app.RaizApp;
 import com.domina.erp.ui.componentes.basicos.Boton;
 import com.domina.erp.ui.componentes.bloques.EncabezadoPagina;
-import com.domina.erp.ui.comun.menu.PaginaMenu;
+import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.infra.Atajos;
 import com.domina.erp.ui.infra.Permisos;
 import com.domina.erp.ui.infra.Tarea;

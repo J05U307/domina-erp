@@ -4,7 +4,7 @@ import com.domina.erp.ui.componentes.bloques.BarraFiltros;
 import com.domina.erp.ui.componentes.bloques.EncabezadoPagina;
 import com.domina.erp.ui.componentes.complejos.ListaTarjetas;
 import com.domina.erp.ui.componentes.tabla.OrigenLocal;
-import com.domina.erp.ui.comun.menu.PaginaMenu;
+import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.tema.Iconos;
 import javafx.scene.Node;
 import javafx.scene.layout.Priority;

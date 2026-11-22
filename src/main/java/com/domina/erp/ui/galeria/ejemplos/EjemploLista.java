@@ -7,7 +7,7 @@ import com.domina.erp.ui.componentes.bloques.CampoFormulario;
 import com.domina.erp.ui.componentes.overlays.ModalFormulario;
 import com.domina.erp.ui.componentes.overlays.Toasts;
 import com.domina.erp.ui.componentes.tabla.AccionFila;
-import com.domina.erp.ui.comun.menu.PaginaMenu;
+import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.plantillas.ConfigLista;
 import com.domina.erp.ui.plantillas.PantallaLista;
 import com.domina.erp.ui.tema.Iconos;

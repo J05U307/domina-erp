@@ -1,6 +1,5 @@
 package com.domina.erp.ui.shell;
 
-import com.domina.erp.ui.comun.menu.PaginaMenu;
 import javafx.scene.Node;
 
 /**
@@ -23,7 +22,6 @@ import javafx.scene.Node;
  */
 public interface PantallaModulo {
 
-    // FASE 2: cambiar al PaginaMenu nuevo de ui.shell (tarea 2.1).
     PaginaMenu pagina();
 
     /** Nodo de la página. Se crea una sola vez y se reutiliza. */

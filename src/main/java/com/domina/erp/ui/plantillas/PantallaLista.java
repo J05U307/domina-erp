@@ -6,7 +6,7 @@ import com.domina.erp.ui.componentes.bloques.Paginador;
 import com.domina.erp.ui.componentes.tabla.OrigenLocal;
 import com.domina.erp.ui.componentes.tabla.OrigenServidor;
 import com.domina.erp.ui.componentes.tabla.TablaDatos;
-import com.domina.erp.ui.comun.menu.PaginaMenu;
+import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.tema.Iconos;
 import javafx.scene.Node;
 import javafx.scene.layout.Priority;
