@@ -4,6 +4,7 @@ import com.domina.erp.shared.archivos.ArchivoNoValidoException;
 import com.domina.erp.shared.archivos.ReglasArchivos;
 import com.domina.erp.shared.archivos.TipoArchivo;
 import com.domina.erp.ui.componentes.basicos.Boton;
+import com.domina.erp.ui.infra.Tooltips;
 import com.domina.erp.ui.componentes.basicos.Tamano;
 import com.domina.erp.ui.componentes.overlays.FuenteDocumento;
 import com.domina.erp.ui.componentes.overlays.VisorDocumento;
@@ -340,7 +341,7 @@ public final class CampoArchivo implements Entrada<CampoArchivo.Adjunto> {
             return;
         }
         lblNombre.setText(a.nombre());
-        lblNombre.setTooltip(new javafx.scene.control.Tooltip(a.nombre()));
+        Tooltips.instalar(lblNombre, a.nombre());
         TipoArchivo tipo = TipoArchivo.deNombre(a.nombre()).orElse(null);
         String detalle = tipo == null ? "Archivo" : tipo == TipoArchivo.PDF ? "PDF" : "Imagen " + tipo.extension().toUpperCase(Locale.ROOT);
         if (a.tamano() >= 0) {

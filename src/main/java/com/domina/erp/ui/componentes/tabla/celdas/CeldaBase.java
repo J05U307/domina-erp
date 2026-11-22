@@ -1,11 +1,11 @@
 package com.domina.erp.ui.componentes.tabla.celdas;
 
+import com.domina.erp.ui.infra.Tooltips;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.Tooltip;
-import javafx.util.Duration;
 
 /**
  * Base de las celdas de {@code TablaDatos}: el valor de la celda es la fila
@@ -26,7 +26,7 @@ public abstract class CeldaBase<T> extends TableCell<T, T> {
         if (vacio || item == null) {
             setText(null);
             setGraphic(null);
-            setTooltip(null);
+            Tooltips.asignar(this, null);
             return;
         }
         mostrar(item);
@@ -46,9 +46,8 @@ public abstract class CeldaBase<T> extends TableCell<T, T> {
      * trunca con "…" (usa {@code Labeled.textTruncatedProperty()}, JavaFX 23).
      */
     public static void tooltipSiTrunca(Labeled label) {
-        Tooltip tip = new Tooltip();
-        tip.setShowDelay(Duration.millis(500));
+        Tooltip tip = Tooltips.crear(null);
         tip.textProperty().bind(label.textProperty());
-        label.textTruncatedProperty().addListener((o, a, truncado) -> label.setTooltip(truncado ? tip : null));
+        label.textTruncatedProperty().addListener((o, a, truncado) -> Tooltips.asignar(label, truncado ? tip : null));
     }
 }

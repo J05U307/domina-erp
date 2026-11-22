@@ -1,6 +1,7 @@
 package com.domina.erp.ui.componentes.entradas;
 
 import atlantafx.base.controls.PasswordTextField;
+import com.domina.erp.ui.infra.Tooltips;
 import com.domina.erp.ui.tema.Iconos;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
@@ -9,7 +10,6 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
-import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -35,7 +35,7 @@ public class CampoPassword implements Entrada<String> {
         FontIcon ojo = Iconos.crear(Iconos.OJO);
         ojo.setCursor(Cursor.HAND);
         ojo.getStyleClass().add("dm-campo__accion");
-        Tooltip.install(ojo, new Tooltip("Mostrar u ocultar"));
+        Tooltips.instalar(ojo, "Mostrar u ocultar");
         ojo.setOnMouseClicked(e -> {
             boolean mostrar = !campo.getRevealPassword();
             campo.setRevealPassword(mostrar);

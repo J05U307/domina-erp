@@ -196,7 +196,7 @@ final class BuscadorDocumento implements Entrada<String> {
 
     private void refrescarBoton() {
         boton.setDisable(!disponible || bloqueado);
-        boton.getTooltip().setText(disponible ? LogicaTerceros.TOOLTIP_BUSCAR : LogicaTerceros.TOOLTIP_NO_CONFIGURADA);
+        boton.tooltip(disponible ? LogicaTerceros.TOOLTIP_BUSCAR : LogicaTerceros.TOOLTIP_NO_CONFIGURADA);
     }
 
     // ===== Entrada =====

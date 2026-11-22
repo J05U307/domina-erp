@@ -1,6 +1,7 @@
 package com.domina.erp.ui.plantillas;
 
 import com.domina.erp.ui.componentes.bloques.Tarjeta;
+import com.domina.erp.ui.infra.Tooltips;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.geometry.Side;
@@ -12,10 +13,8 @@ import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 import javafx.util.StringConverter;
 
 import java.util.ArrayList;
@@ -99,7 +98,7 @@ public final class Graficos {
             for (XYChart.Data<String, Number> d : s.getData()) {
                 String texto = CalculosDashboard.textoTooltip(series.length > 1 ? s.getName() : null,
                         d.getXValue(), formato.apply(d.getYValue()));
-                alTenerNodo(d::getNode, n -> instalarTooltip(n, texto));
+                alTenerNodo(d::getNode, n -> Tooltips.grafico(n, texto));
             }
         }
     }
@@ -120,7 +119,7 @@ public final class Graficos {
             PieChart.Data d = lista.stream().filter(x -> x.getName().equals(e.getKey())).findFirst().orElseThrow();
             String texto = CalculosDashboard.textoTooltip(null, e.getKey(),
                     formato.apply(e.getValue()) + " · " + CalculosDashboard.porcentaje(e.getValue(), total));
-            alTenerNodo(d::getNode, n -> instalarTooltip(n, texto));
+            alTenerNodo(d::getNode, n -> Tooltips.grafico(n, texto));
         }
     }
 
@@ -192,13 +191,5 @@ public final class Graficos {
                 }
             });
         }
-    }
-
-    private static void instalarTooltip(Node nodo, String texto) {
-        Tooltip t = new Tooltip(texto);
-        t.getStyleClass().add("dm-grafico__tooltip");
-        t.setShowDelay(Duration.millis(80));
-        t.setHideDelay(Duration.millis(60));
-        Tooltip.install(nodo, t);
     }
 }

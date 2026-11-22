@@ -3,6 +3,7 @@ package com.domina.erp.ui.componentes.complejos;
 import com.domina.erp.shared.exception.DetalleError;
 import com.domina.erp.shared.exception.NegocioException;
 import com.domina.erp.ui.componentes.basicos.Boton;
+import com.domina.erp.ui.infra.Tooltips;
 import com.domina.erp.ui.componentes.basicos.Tamano;
 import com.domina.erp.ui.componentes.basicos.Tono;
 import com.domina.erp.ui.componentes.bloques.Alerta;
@@ -30,7 +31,6 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
-import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
@@ -629,7 +629,7 @@ public final class EditorLineas<T> {
         private void aplicar() {
             String msg = isEmpty() ? null : errores.get(getIndex());
             pseudoClassStateChanged(ERROR, msg != null);
-            setTooltip(msg == null ? null : new Tooltip(msg));
+            Tooltips.instalar(this, msg);
         }
     }
 

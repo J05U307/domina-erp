@@ -1,6 +1,7 @@
 package com.domina.erp.ui.shell;
 
 import com.domina.erp.ui.infra.Preferencias;
+import com.domina.erp.ui.infra.Tooltips;
 import com.domina.erp.ui.tema.Iconos;
 import com.domina.erp.ui.tema.Movimiento;
 import com.domina.erp.ui.tema.Tokens;
@@ -23,7 +24,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
-import javafx.util.Duration;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -91,7 +91,7 @@ public final class Sidebar extends VBox {
     private final Label nombre = new Label("Domina");
     private final Button estadoCaja = new Button();
     private final Region puntoCaja = new Region();
-    private final Tooltip tooltipCaja = tooltip("");
+    private final Tooltip tooltipCaja = Tooltips.crear("");
     private IndicadorCaja indicadorCaja;
     private final ReadOnlyBooleanWrapper colapsada = new ReadOnlyBooleanWrapper();
     private ControlGlobos globos;
@@ -165,7 +165,7 @@ public final class Sidebar extends VBox {
         estadoCaja.setGraphicTextGap(Tokens.ESPACIO_MD);
         estadoCaja.setMnemonicParsing(false);
         estadoCaja.setOnAction(e -> alElegir.accept(PaginaMenu.CAJA_APERTURA));
-        estadoCaja.setTooltip(tooltipCaja);
+        Tooltips.asignar(estadoCaja, tooltipCaja);
         estadoCaja.setVisible(false);
         estadoCaja.setManaged(false);
         VBox pie = new VBox(Tokens.ESPACIO_XS, estadoCaja);
@@ -186,7 +186,7 @@ public final class Sidebar extends VBox {
     /** Usa la capa flotante del shell para los globos de la vista colapsada. */
     public void usarGlobos(ControlGlobos control) {
         this.globos = control;
-        modulos.values().forEach(b -> b.setTooltip(null));
+        modulos.values().forEach(b -> Tooltips.asignar(b, null));
     }
 
     /** Marca la página activa (ítem y módulo), desliza el indicador y cierra el globo. */
@@ -346,7 +346,7 @@ public final class Sidebar extends VBox {
         b.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         b.setMnemonicParsing(false);
         b.setAccessibleText(titulo);
-        b.setTooltip(tooltip(titulo));
+        Tooltips.instalar(b, titulo);
         PaginaMenu destino = inicio ? PaginaMenu.INICIO : paginas.get(0);
         b.setOnAction(e -> {
             cerrarGlobo();
@@ -401,12 +401,6 @@ public final class Sidebar extends VBox {
         }
         Bounds b = capa.sceneToLocal(item.localToScene(item.getBoundsInLocal()));
         return b == null ? null : b.getMinY();
-    }
-
-    private static Tooltip tooltip(String texto) {
-        Tooltip t = new Tooltip(texto);
-        t.setShowDelay(Duration.millis(300));
-        return t;
     }
 
     private static ImageView logo() {

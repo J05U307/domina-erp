@@ -28,6 +28,7 @@ import com.domina.erp.ui.infra.Errores;
 import com.domina.erp.ui.infra.Formato;
 import com.domina.erp.ui.infra.Tarea;
 import com.domina.erp.ui.infra.Tareas;
+import com.domina.erp.ui.infra.Tooltips;
 import com.domina.erp.ui.plantillas.Graficos;
 import com.domina.erp.ui.plantillas.PantallaDashboard;
 import com.domina.erp.ui.shell.PaginaMenu;
@@ -40,7 +41,6 @@ import javafx.scene.chart.BarChart;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -325,7 +325,7 @@ public class PantallaReporteVentas extends PantallaDashboard {
         Label l = new Label(LogicaReporteVentas.textoGanancia(valor, estimada));
         l.getStyleClass().add(LogicaReporteVentas.tonoGanancia(valor) == Tono.PELIGRO ? "texto-peligro" : "semi-negrita");
         if (estimada) {
-            Tooltip.install(l, new Tooltip("Estimada con el costo promedio actual"));
+            Tooltips.instalar(l, "Estimada con el costo promedio actual");
         }
         return l;
     }

@@ -1,5 +1,6 @@
 package com.domina.erp.ui.componentes.basicos;
 
+import com.domina.erp.ui.infra.Tooltips;
 import com.domina.erp.ui.tema.Iconos;
 import com.domina.erp.ui.tema.Tokens;
 import javafx.beans.property.ReadOnlyBooleanProperty;
@@ -8,8 +9,6 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.ProgressIndicator;
-import javafx.scene.control.Tooltip;
-import javafx.util.Duration;
 import org.kordamp.ikonli.Ikon;
 
 /**
@@ -152,12 +151,10 @@ public class Boton extends Button {
     private void actualizarTooltip() {
         String texto = tooltipBase == null ? getText() : tooltipBase;
         if (texto == null && atajo == null) {
-            setTooltip(null);
+            Tooltips.instalar(this, null);
             return;
         }
-        String completo = (texto == null ? "" : texto) + (atajo == null ? "" : " · " + atajo);
-        Tooltip t = new Tooltip(completo);
-        t.setShowDelay(Duration.millis(400));
-        setTooltip(t);
+        // Reutiliza el tooltip del botón: recrearlo lo oculta si está visible.
+        Tooltips.instalar(this, (texto == null ? "" : texto) + (atajo == null ? "" : " · " + atajo));
     }
 }
