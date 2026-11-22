@@ -137,7 +137,19 @@ public final class TablaDatos<T> implements ContextoAccion<T> {
     private static final double ALTO_FILA_DOBLE = 54;
     private static final double RADIO = 14;
 
-    private final VBox raiz = new VBox();
+    /** Alto mínimo para el estado vacío/esqueleto/error y para encoger una tabla larga. */
+    private static final double ALTO_MINIMO = 160;
+
+    /**
+     * Nunca pide más alto mínimo que su contenido: con 1–2 filas mide exactamente encabezado +
+     * filas (sin hueco debajo); con muchas, puede encogerse hasta {@link #ALTO_MINIMO} con scroll.
+     */
+    private final VBox raiz = new VBox() {
+        @Override
+        protected double computeMinHeight(double ancho) {
+            return Math.min(ALTO_MINIMO, computePrefHeight(ancho));
+        }
+    };
     private final StackPane cuerpo = new StackPane();
     private final TableView<T> tabla = new TablaAjustada<>();
     private final ProgressBar progreso = new ProgressBar(ProgressBar.INDETERMINATE_PROGRESS);
@@ -181,7 +193,6 @@ public final class TablaDatos<T> implements ContextoAccion<T> {
 
     private TablaDatos() {
         raiz.getStyleClass().add("dm-tabla");
-        raiz.setMinHeight(160);
         raiz.setMaxHeight(Region.USE_PREF_SIZE);
         cuerpo.getStyleClass().add("dm-tabla__cuerpo");
         cuerpo.setMinHeight(0);
