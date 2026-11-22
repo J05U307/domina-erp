@@ -1,5 +1,7 @@
 package com.domina.erp.ui.componentes.basicos;
 
+import com.domina.erp.compras.entity.EstadoCompra;
+import com.domina.erp.compras.entity.TipoComprobante;
 import com.domina.erp.catalogo.entity.TipoProducto;
 import com.domina.erp.configuracion.entity.TipoMedioPago;
 import com.domina.erp.inventario.entity.Magnitud;
@@ -58,6 +60,15 @@ public final class Estados {
         registrar(TipoDocumento.DNI, new Presentacion("DNI", Tono.NEUTRO, null));
         registrar(TipoDocumento.RUC, new Presentacion("RUC", Tono.NEUTRO, null));
         registrar(TipoDocumento.OTRO, new Presentacion("Otro", Tono.NEUTRO, null));
+
+        registrar(EstadoCompra.EN_PROCESO, new Presentacion("Borrador", Tono.ADVERTENCIA, Iconos.EDITAR));
+        registrar(EstadoCompra.CONFIRMADA, new Presentacion("Confirmada", Tono.EXITO, Iconos.CHECK));
+
+        registrar(TipoComprobante.FACTURA, new Presentacion("Factura", Tono.NEUTRO, null));
+        registrar(TipoComprobante.BOLETA, new Presentacion("Boleta", Tono.NEUTRO, null));
+        registrar(TipoComprobante.NOTA_VENTA, new Presentacion("Nota de venta", Tono.NEUTRO, null));
+        registrar(TipoComprobante.GUIA_REMISION, new Presentacion("Guía de remisión", Tono.NEUTRO, null));
+        registrar(TipoComprobante.OTRO, new Presentacion("Otro", Tono.NEUTRO, null));
     }
 
     private Estados() {

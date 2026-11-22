@@ -32,7 +32,8 @@ public class RangoFechas implements Entrada<RangoFechas.Rango> {
 
     /** Atajos de rango. */
     public enum Atajo {
-        HOY("Hoy"), AYER("Ayer"), ULTIMOS_7_DIAS("Últimos 7 días"), ESTE_MES("Este mes"),
+        HOY("Hoy"), AYER("Ayer"), ULTIMOS_7_DIAS("Últimos 7 días"), ULTIMOS_30_DIAS("Últimos 30 días"),
+        ESTE_MES("Este mes"),
         MES_ANTERIOR("Mes anterior");
 
         private final String texto;
@@ -55,6 +56,7 @@ public class RangoFechas implements Entrada<RangoFechas.Rango> {
                 case HOY -> new Rango(hoy, hoy, atajo.texto());
                 case AYER -> new Rango(hoy.minusDays(1), hoy.minusDays(1), atajo.texto());
                 case ULTIMOS_7_DIAS -> new Rango(hoy.minusDays(6), hoy, atajo.texto());
+                case ULTIMOS_30_DIAS -> new Rango(hoy.minusDays(29), hoy, atajo.texto());
                 case ESTE_MES -> new Rango(hoy.withDayOfMonth(1), hoy, atajo.texto());
                 case MES_ANTERIOR -> {
                     LocalDate inicio = hoy.minusMonths(1).withDayOfMonth(1);

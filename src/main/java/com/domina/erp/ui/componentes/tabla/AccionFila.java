@@ -133,6 +133,13 @@ public final class AccionFila<T> {
         return this;
     }
 
+    /** Texto e ícono que dependen de la fila (p. ej. "Editar" un borrador y "Ver" una confirmada). */
+    public AccionFila<T> segunFila(Function<T, String> textoFn, Function<T, Ikon> iconoFn) {
+        this.texto = textoFn;
+        this.icono = iconoFn;
+        return this;
+    }
+
     /** Pide confirmación antes de ejecutar (acciones críticas). */
     public AccionFila<T> confirmar(Function<T, Confirmacion.Pregunta> pregunta) {
         this.confirmacion = pregunta;
