@@ -1,6 +1,7 @@
 package com.domina.erp.ui.modulos.reportes;
 
 import com.domina.erp.ui.tema.Tokens;
+import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -11,23 +12,25 @@ import java.util.List;
 
 /**
  * Fila de KPIs que reparte las tarjetas en filas parejas y las estira para ocupar todo el ancho
- * (7 KPIs → 4 + 3 o 7 en una fila, nunca 6 + 1 ni 3 + 3 + 1, ni un hueco a la derecha). La cuenta vive en
- * {@link #filas(int, double, double, double)} (pura, con test).
+ * (7 KPIs → 4 + 3 o 7 en una fila, nunca 6 + 1 ni 3 + 3 + 1, ni un hueco a la derecha). El ancho mínimo
+ * por tarjeta es el mayor entre el pedido y el preferido de la tarjeta más ancha (nada se sale ni se corta). La cuenta vive en
+ * {@link #filas(int, double, double, double)} (pura, con test). También la usa Inicio (KPIs y accesos
+ * rápidos).
  */
-final class FilaKpisVentas extends VBox {
+public final class FilaKpisVentas extends VBox {
 
     private final List<Node> tarjetas = new ArrayList<>();
     private final double anchoMinimo;
     private List<Integer> filasActuales = List.of();
+    private boolean reacomodoPendiente;
 
-    FilaKpisVentas(double anchoMinimo) {
+    public FilaKpisVentas(double anchoMinimo) {
         super(Tokens.ESPACIO_LG);
         this.anchoMinimo = anchoMinimo;
         getStyleClass().add("dm-fila-kpis");
-        widthProperty().addListener((o, a, b) -> reubicar(false));
     }
 
-    <N extends Node> N agregar(N tarjeta) {
+    public <N extends Node> N agregar(N tarjeta) {
         tarjetas.add(tarjeta);
         HBox.setHgrow(tarjeta, Priority.ALWAYS);
         if (tarjeta instanceof javafx.scene.layout.Region r) {
@@ -58,9 +61,58 @@ final class FilaKpisVentas extends VBox {
         return r;
     }
 
-    private void reubicar(boolean forzar) {
+    /**
+     * Mínimo = el de la tarjeta más ancha (una por fila), no la suma de una fila: así el contenedor
+     * puede darle su ancho real y el reparto en filas se calcula con él (si no, la fila de 4
+     * empujaría la página hacia la derecha).
+     */
+    @Override
+    protected double computeMinWidth(double alto) {
+        double m = 0;
+        for (Node t : tarjetas) {
+            if (t.isManaged()) {
+                m = Math.max(m, t.minWidth(-1));
+            }
+        }
+        return snappedLeftInset() + m + snappedRightInset();
+    }
+
+    /** Preferido = mínimo: la fila nunca pide más ancho que el disponible. */
+    @Override
+    protected double computePrefWidth(double alto) {
+        return computeMinWidth(alto);
+    }
+
+    /**
+     * Revisa el reparto en cada pasada de layout (una cifra más larga puede no caber ya en la fila).
+     * Si cambia, se reacomoda fuera del layout en curso para que el contenedor vuelva a medirla.
+     */
+    @Override
+    protected void layoutChildren() {
+        if (!reacomodoPendiente && !calcular().equals(filasActuales)) {
+            reacomodoPendiente = true;
+            Platform.runLater(() -> {
+                reacomodoPendiente = false;
+                reubicar(false);
+            });
+        }
+        super.layoutChildren();
+    }
+
+    private List<Integer> calcular() {
         double ancho = getWidth() <= 0 ? 1200 : getWidth();
-        List<Integer> tamanos = filas(tarjetas.size(), ancho, anchoMinimo, Tokens.ESPACIO_LG);
+        // El mínimo real es el de la tarjeta más ancha (su contenido nunca se corta con "…").
+        double minimo = anchoMinimo;
+        for (Node t : tarjetas) {
+            if (t.isManaged()) {
+                minimo = Math.max(minimo, t.prefWidth(-1));
+            }
+        }
+        return filas(tarjetas.size(), ancho, minimo, Tokens.ESPACIO_LG);
+    }
+
+    private void reubicar(boolean forzar) {
+        List<Integer> tamanos = calcular();
         if (!forzar && tamanos.equals(filasActuales)) {
             return;
         }
