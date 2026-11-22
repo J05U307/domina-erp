@@ -82,10 +82,22 @@ public final class TarjetaKpi extends HBox {
     }
 
     public void setAyuda(String texto) {
+        setAyuda(texto, Tono.NEUTRO);
+    }
+
+    /**
+     * Ayuda con color: {@code EXITO} verde, {@code PELIGRO} rojo, {@code ADVERTENCIA} ámbar; el resto,
+     * gris. P. ej. la variación "↑ 12 % vs. ayer" en verde.
+     */
+    public void setAyuda(String texto, Tono tono) {
         boolean hay = texto != null && !texto.isBlank();
         ayuda.setText(texto);
         ayuda.setManaged(hay);
         ayuda.setVisible(hay);
+        ayuda.getStyleClass().removeIf(c -> c.startsWith("dm-kpi__ayuda--"));
+        if (tono == Tono.EXITO || tono == Tono.PELIGRO || tono == Tono.ADVERTENCIA) {
+            ayuda.getStyleClass().add("dm-kpi__ayuda--" + tono.css());
+        }
     }
 
     /** Marca la tarjeta cuando su filtro está aplicado. */

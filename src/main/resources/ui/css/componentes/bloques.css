@@ -245,3 +245,8 @@
   -fx-focus-color: transparent;
   -fx-faint-focus-color: transparent;
 }
+
+/* Ayuda del KPI con color (variación vs. ayer, avisos) */
+.dm-kpi__ayuda.dm-kpi__ayuda--exito { -fx-text-fill: -dm-exito; -fx-font-weight: 600; }
+.dm-kpi__ayuda.dm-kpi__ayuda--peligro { -fx-text-fill: -dm-peligro; -fx-font-weight: 600; }
+.dm-kpi__ayuda.dm-kpi__ayuda--advertencia { -fx-text-fill: -dm-advertencia; -fx-font-weight: 600; }
