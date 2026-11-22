@@ -52,6 +52,23 @@ Opcional: `./mvnw -Pmultiplataforma clean package` genera un solo
     `data/domina_erp.mv.db` a `~/.domina-erp/`.
 -   Usuario inicial: `admin` / `admin123`.
 
+## Consulta RENIEC/SUNAT (Factiliza)
+
+Opcional: autocompleta clientes y proveedores por DNI o RUC. Sin token la
+app funciona igual (todo a mano) y el botón de búsqueda queda desactivado.
+
+-   Variable de entorno: `export FACTILIZA_TOKEN=...` (Linux) o
+    `setx FACTILIZA_TOKEN "..."` (Windows, abrir una terminal nueva) y
+    ejecutar normalmente.
+-   Archivo local: copiar `config/local.properties.example` a
+    `config/local.properties` (en la carpeta desde la que se ejecuta la app;
+    en la entrega, junto al jar) y descomentar
+    `domina.consulta.factiliza.token=...`. Ese archivo está en `.gitignore`.
+-   Opcionales: `domina.consulta.factiliza.timeout=5s`,
+    `domina.consulta.cache-minutos=60` (0 desactiva la caché).
+-   Al arrancar, el log indica `Consulta RENIEC/SUNAT no configurada` o
+    `activa`. El token nunca se escribe en el log ni se sube a Git.
+
 ## 5. PC de la universidad
 
 Antes de cada demo, abrir una terminal y ejecutar `java -version`.

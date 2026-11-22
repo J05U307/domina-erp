@@ -34,5 +34,8 @@ if not exist "%JAR%" (
     pause
     exit /b 1
 )
+rem Consulta RENIEC/SUNAT: token en la variable de entorno FACTILIZA_TOKEN
+rem o en config\local.properties dentro de esta carpeta.
+cd /d "%~dp0"
 start "" "%JAVAW%" -jar "%JAR%" %*
 endlocal

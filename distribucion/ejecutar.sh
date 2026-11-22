@@ -31,5 +31,9 @@ if [ ! -f "$JAR" ]; then
     exit 1
 fi
 
+# Consulta RENIEC/SUNAT: la app lee el token de la variable de entorno FACTILIZA_TOKEN
+# o de config/local.properties en esta carpeta (por eso se ejecuta desde aquí).
+cd "$DIR" || exit 1
+
 # Si la letra se ve pequeña en pantallas HiDPI, agregar: -Dglass.gtk.uiScale=1.5
 exec "$JAVA" -jar "$JAR" "$@"

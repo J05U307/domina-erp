@@ -1,0 +1,10 @@
+# Configuración local de Domina ERP (NO se sube a Git).
+# 1. Copia este archivo como config/local.properties (en la carpeta desde la que se ejecuta la app).
+# 2. Descomenta la línea de abajo y pega tu token de Factiliza (https://factiliza.com).
+#    (Si la dejas comentada se usa la variable de entorno FACTILIZA_TOKEN.)
+# También puedes definir la variable de entorno FACTILIZA_TOKEN en lugar de usar este archivo.
+# Sin token la consulta RENIEC/SUNAT queda desactivada y los datos se llenan a mano.
+# domina.consulta.factiliza.token=PEGA_AQUI_TU_TOKEN
+# Opcionales:
+# domina.consulta.factiliza.timeout=5s
+# domina.consulta.cache-minutos=60

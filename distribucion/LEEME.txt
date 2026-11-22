@@ -23,6 +23,14 @@ DÓNDE SE GUARDAN LOS DATOS
 - También se puede poner un archivo application.properties junto al jar
   (Spring Boot lo lee solo), por ejemplo para apuntar a PostgreSQL.
 
+CONSULTA RENIEC/SUNAT (opcional, Factiliza)
+- Sin token todo funciona igual: los datos de clientes y proveedores se llenan a mano.
+- Para autocompletar por DNI/RUC, poner el token de Factiliza de una de estas formas:
+  * Variable de entorno FACTILIZA_TOKEN antes de ejecutar el script.
+  * Archivo config/local.properties en esta carpeta con la línea
+      domina.consulta.factiliza.token=TU_TOKEN
+- No compartas ese archivo ni el token.
+
 USUARIO INICIAL
 - admin / admin123  (rol ADMINISTRADOR). Cámbialo después de entrar.
 
