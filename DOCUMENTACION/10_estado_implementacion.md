@@ -431,3 +431,23 @@ Medios de pago (3.2) no tiene HU en la semana 10.
     pisa lo escrito a mano; muestra "SUNAT: ACTIVO · HABIDO".
 -   Portabilidad: `Guia_postgresql.md` (destino Supabase con varias cajas).
 -   345 pruebas en verde.
+
+## Fase 4 — Etapa 8: Compras (tarea 4.2, falta revisión visual)
+
+-   Backend `com.domina.erp.compras`: borrador (`EN_PROCESO`) editable y
+    eliminable; confirmar en una transacción sube stock con
+    `ENTRADA_COMPRA` y actualiza el **costo promedio ponderado** del insumo
+    (más último costo informativo). Confirmada: no se edita, elimina ni
+    anula. Conversión de unidades en el Service (`UNIDAD_INCOMPATIBLE`).
+    Comprobante (tipo, número y archivo) opcional.
+-   Migración V2 (H2 y PostgreSQL): `insumo.costo_promedio`,
+    `insumo.ultimo_costo`, `compra.comprobante_ref/nombre`.
+-   Concurrencia: bloqueo de fila del insumo (`PESSIMISTIC_WRITE`) al mover
+    stock (compras, mermas y ajustes).
+-   Archivos: `shared.archivos.AlmacenArchivos` (local hoy, Cloudflare R2 al
+    pasar a la nube; credenciales fuera de Git).
+-   Componentes nuevos: `VisorDocumento` (imagen y PDF con PDFBox),
+    `CampoArchivo`, plantilla `PantallaDocumento` (en la galería).
+-   UI: `PantallaCompras` (lista con filtros) y `DocumentoCompra`;
+    Inicio con "Compras en borrador" y "Registrar compra" desde bajo stock.
+-   415 pruebas en verde.
