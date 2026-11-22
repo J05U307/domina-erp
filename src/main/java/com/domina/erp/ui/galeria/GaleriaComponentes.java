@@ -231,6 +231,7 @@ public class GaleriaComponentes {
         registrar("estados", "Estados de pantalla", this::seccionEstados);
         registrar("overlays", "Overlays", this::seccionOverlays);
         registrar("complejos", "Complejos", this::seccionComplejos);
+        registrar("documentos", "Documentos y archivos", SeccionDocumentos::crear);
         registrar("plantillas", "Plantillas (tabla, tarjetas…)", this::seccionPlantillas);
     }
 
@@ -991,6 +992,8 @@ public class GaleriaComponentes {
         m.put("overlay-formulario", this::abrirModalFormulario);
         m.put("overlay-confirmacion", this::confirmarNormal);
         m.put("overlay-peligro", this::confirmarPeligro);
+        m.put("overlay-visor-imagen", SeccionDocumentos::abrirBoleta);
+        m.put("overlay-visor-pdf", SeccionDocumentos::abrirFactura);
         m.put("overlay-toasts", () -> {
             lanzarToasts();
             Toasts.exito("Categoría desactivada").accion("Deshacer", () -> { });
@@ -1096,6 +1099,7 @@ public class GaleriaComponentes {
         p.agregar("Maestro-detalle", marco(new com.domina.erp.ui.galeria.ejemplos.EjemploMaestroDetalle()));
         p.agregar("Operación", marco(new com.domina.erp.ui.galeria.ejemplos.EjemploOperacion()));
         p.agregar("Dashboard", marco(new com.domina.erp.ui.galeria.ejemplos.EjemploDashboard()));
+        p.agregar("Documento", marco(new com.domina.erp.ui.galeria.ejemplos.EjemploDocumento()));
         return SeccionGaleria.nueva("plantillas", "Plantillas de pantalla",
                         "Una pantalla de ejemplo por plantilla, con datos ficticios en memoria.")
                 .agregar(p);
