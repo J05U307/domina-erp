@@ -1,5 +1,6 @@
 package com.domina.erp.ventas.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.caja.dto.AperturaCajaRequest;
 import com.domina.erp.caja.dto.CierreCajaRequest;
 import com.domina.erp.caja.dto.SesionCajaResponse;
@@ -73,6 +74,7 @@ class VentaServiceTest {
     @Autowired private UsuarioService usuarioService;
     @Autowired private RolRepository rolRepository;
     @Autowired private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
     @Autowired private SesionUsuario sesionUsuario;
     @Autowired private JdbcTemplate jdbc;
 
@@ -81,7 +83,7 @@ class VentaServiceTest {
     @BeforeEach
     void preparar() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         e.crear("1000", "2000", "10");
         Long principal = jdbc.queryForObject("select id_caja from caja where nombre = 'Caja principal'", Long.class);
         cajaService.usarCaja(principal);
@@ -392,7 +394,7 @@ class VentaServiceTest {
         igual("6.00", cajero.total());
 
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         ResumenVentasResponse admin = ventaService.resumenHoy();
         assertEquals(adminAntes.cantidad() + 2, admin.cantidad());
         igual(adminAntes.total().add(m("9")).toPlainString(), admin.total());

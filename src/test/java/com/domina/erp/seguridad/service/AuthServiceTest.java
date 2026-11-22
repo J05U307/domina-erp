@@ -5,6 +5,7 @@ import com.domina.erp.seguridad.dto.UsuarioSesionResponse;
 import com.domina.erp.shared.exception.NoAutorizadoException;
 import com.domina.erp.shared.exception.ReglaNegocioException;
 import com.domina.erp.shared.session.SesionUsuario;
+import com.domina.erp.soporte.UsuariosDePrueba;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,16 +26,21 @@ class AuthServiceTest {
     @Autowired
     private SesionUsuario sesionUsuario;
 
+    @Autowired
+    private UsuariosDePrueba usuariosPrueba;
+
     @BeforeEach
     void limpiarSesion() {
         sesionUsuario.cerrar();
+        usuariosPrueba.administrador();
     }
 
     @Test
-    void iniciaSesionConAdministradorInicial() {
-        UsuarioSesionResponse sesion = authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+    void iniciaSesionConAdministradorDePrueba() {
+        UsuarioSesionResponse sesion = authService.iniciarSesion(
+                new LoginRequest(UsuariosDePrueba.ADMIN, UsuariosDePrueba.CLAVE));
 
-        assertEquals("admin", sesion.username());
+        assertEquals(UsuariosDePrueba.ADMIN, sesion.username());
         assertEquals("ADMINISTRADOR", sesion.rol());
         assertTrue(sesionUsuario.haySesion());
     }
@@ -42,7 +48,7 @@ class AuthServiceTest {
     @Test
     void rechazaCredencialesInvalidas() {
         ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
-                () -> authService.iniciarSesion(new LoginRequest("admin", "incorrecta")));
+                () -> authService.iniciarSesion(new LoginRequest(UsuariosDePrueba.ADMIN, "incorrecta")));
 
         assertEquals("CREDENCIALES_INVALIDAS", ex.getCodigo());
     }

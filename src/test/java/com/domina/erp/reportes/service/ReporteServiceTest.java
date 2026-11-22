@@ -1,5 +1,6 @@
 package com.domina.erp.reportes.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.caja.dto.AperturaCajaRequest;
 import com.domina.erp.caja.dto.CajaRequest;
 import com.domina.erp.caja.dto.CierreCajaRequest;
@@ -111,6 +112,7 @@ class ReporteServiceTest {
     @Autowired private UsuarioService usuarioService;
     @Autowired private RolRepository rolRepository;
     @Autowired private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
     @Autowired private SesionUsuario sesionUsuario;
     @Autowired private JdbcTemplate jdbc;
     @PersistenceContext private EntityManager em;
@@ -135,7 +137,7 @@ class ReporteServiceTest {
     @BeforeEach
     void preparar() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         sufijo = Long.toString(System.nanoTime() % 1000000);
         Long gramo = unidad("gramo");
         Long mililitro = unidad("mililitro");
@@ -188,7 +190,7 @@ class ReporteServiceTest {
 
         // V3: admin en caja A; luego se vuelve "antigua" (sin costo guardado).
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         cajaService.usarCaja(cajaA);
         v3 = vender(List.of(new LineaVentaRequest(agua600, 1)), List.of(pago("Efectivo", "3")));
 
@@ -246,7 +248,7 @@ class ReporteServiceTest {
     /** Crea el usuario (como ADMINISTRADOR) e inicia sesión con él. */
     private void iniciarCon(String rol, String username) {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         Long idRol = rolRepository.findByNombre(rol).orElseThrow().getId();
         usuarioService.crear(new UsuarioCreateRequest(idRol, "Test", rol, username, "clave123"));
         sesionUsuario.cerrar();

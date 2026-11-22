@@ -1,5 +1,6 @@
 package com.domina.erp.terceros.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.seguridad.dto.LoginRequest;
 import com.domina.erp.seguridad.dto.UsuarioCreateRequest;
 import com.domina.erp.seguridad.repository.RolRepository;
@@ -39,6 +40,7 @@ class ProveedorServiceTest {
 
     @Autowired
     private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
 
     @Autowired
     private SesionUsuario sesionUsuario;
@@ -49,7 +51,7 @@ class ProveedorServiceTest {
     @BeforeEach
     void iniciarSesionAdministrador() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
     }
 
     private ProveedorRequest proveedor(String ruc, String nombre) {

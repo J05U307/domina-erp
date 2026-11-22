@@ -1,5 +1,6 @@
 package com.domina.erp.ventas.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.caja.dto.AperturaCajaRequest;
 import com.domina.erp.caja.dto.CajaRequest;
 import com.domina.erp.caja.service.CajaLocal;
@@ -46,6 +47,7 @@ class VentaRollbackTest {
     @Autowired private CajaService cajaService;
     @Autowired private CajaLocal cajaLocal;
     @Autowired private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
     @Autowired private SesionUsuario sesionUsuario;
     @Autowired private JdbcTemplate jdbc;
 
@@ -54,7 +56,7 @@ class VentaRollbackTest {
     @BeforeEach
     void preparar() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         e.crear("1000", "2000", "10");
         idCaja = cajaService.crearCaja(new CajaRequest("VR Caja " + System.nanoTime())).id();
         cajaService.usarCaja(idCaja);

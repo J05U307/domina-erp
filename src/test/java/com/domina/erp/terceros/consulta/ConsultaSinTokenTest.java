@@ -1,5 +1,6 @@
 package com.domina.erp.terceros.consulta;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.seguridad.dto.LoginRequest;
 import com.domina.erp.seguridad.service.AuthService;
 import com.domina.erp.shared.session.SesionUsuario;
@@ -34,13 +35,14 @@ class ConsultaSinTokenTest {
     private ProveedorService proveedorService;
     @Autowired
     private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
     @Autowired
     private SesionUsuario sesionUsuario;
 
     @Test
     void sinTokenNoHayConsultaYSeGuardaAMano() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
 
         assertFalse(consultaDocumentoController.disponible());
         assertInstanceOf(ConsultaIdentidadNoConfigurada.class, consultaIdentidad);

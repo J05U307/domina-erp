@@ -1,5 +1,6 @@
 package com.domina.erp.ventas.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.caja.dto.AperturaCajaRequest;
 import com.domina.erp.caja.service.CajaLocal;
 import com.domina.erp.caja.service.CajaService;
@@ -52,6 +53,7 @@ class VentaDetalleTest {
     @Autowired private UsuarioService usuarioService;
     @Autowired private RolRepository rolRepository;
     @Autowired private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
     @Autowired private SesionUsuario sesionUsuario;
     @Autowired private JdbcTemplate jdbc;
 
@@ -60,7 +62,7 @@ class VentaDetalleTest {
     @BeforeEach
     void preparar() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         e.crear("1000", "2000", "10");
         Long principal = jdbc.queryForObject("select id_caja from caja where nombre = 'Caja principal'", Long.class);
         cajaService.usarCaja(principal);
@@ -141,7 +143,7 @@ class VentaDetalleTest {
         assertEquals(1, ventaService.insumosDescontados(propia.id()).size());
 
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         assertEquals(1, ventaService.insumosDescontados(propia.id()).size());
         assertEquals(3, ventaService.insumosDescontados(delAdmin.id()).size());
     }

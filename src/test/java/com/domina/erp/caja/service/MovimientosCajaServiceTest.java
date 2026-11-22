@@ -1,5 +1,6 @@
 package com.domina.erp.caja.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.caja.dto.AperturaCajaRequest;
 import com.domina.erp.caja.dto.MovimientoCajaRequest;
 import com.domina.erp.caja.dto.MovimientoUnificadoFiltro;
@@ -55,6 +56,7 @@ class MovimientosCajaServiceTest {
     @Autowired private MovimientosCajaService movimientos;
     @Autowired private CajaLocal cajaLocal;
     @Autowired private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
     @Autowired private SesionUsuario sesionUsuario;
     @Autowired private UsuarioService usuarioService;
     @Autowired private RolRepository rolRepository;
@@ -71,7 +73,7 @@ class MovimientosCajaServiceTest {
     @BeforeEach
     void preparar() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         cajaLocal.guardar(null);
         Long principal = jdbc.queryForObject("select id_caja from caja where nombre = 'Caja principal'", Long.class);
         cajaService.usarCaja(principal);

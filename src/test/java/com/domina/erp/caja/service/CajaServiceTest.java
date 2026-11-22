@@ -1,5 +1,6 @@
 package com.domina.erp.caja.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.caja.dto.AperturaCajaRequest;
 import com.domina.erp.caja.dto.CajaRequest;
 import com.domina.erp.caja.dto.CajaResponse;
@@ -60,6 +61,7 @@ class CajaServiceTest {
     @Autowired private UsuarioService usuarioService;
     @Autowired private RolRepository rolRepository;
     @Autowired private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
     @Autowired private SesionUsuario sesionUsuario;
     @Autowired private JdbcTemplate jdbc;
 
@@ -68,7 +70,7 @@ class CajaServiceTest {
     @BeforeEach
     void preparar() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         cajaLocal.guardar(null);
         principal = jdbc.queryForObject("select id_caja from caja where nombre = 'Caja principal'", Long.class);
         cajaService.usarCaja(principal);
@@ -388,7 +390,7 @@ class CajaServiceTest {
         codigo(NoAutorizadoException.SIN_PERMISO, cajaService::estado);
         codigo(NoAutorizadoException.SIN_PERMISO, () -> abrir("10"));
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         iniciarCon("COMPRAS", "test.compras.caja");
         codigo(NoAutorizadoException.SIN_PERMISO, cajaService::sesionActual);
         codigo(NoAutorizadoException.SIN_PERMISO, cajaService::cajas);

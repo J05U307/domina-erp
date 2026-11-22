@@ -1,5 +1,6 @@
 package com.domina.erp.inventario.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.inventario.dto.AjusteInventarioRequest;
 import com.domina.erp.inventario.dto.InsumoCreateRequest;
 import com.domina.erp.inventario.dto.InsumoResponse;
@@ -53,6 +54,7 @@ class InventarioServiceTest {
 
     @Autowired
     private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
 
     @Autowired
     private SesionUsuario sesionUsuario;
@@ -65,7 +67,7 @@ class InventarioServiceTest {
     @BeforeEach
     void prepararDatos() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
 
         Long unidadId = unidadMedidaRepository.findByNombre("gramo").orElseThrow().getId();
         insumoId = insumoService.crear(

@@ -1,5 +1,6 @@
 package com.domina.erp.compras.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.compras.dto.CompraFiltro;
 import com.domina.erp.compras.dto.CompraRequest;
 import com.domina.erp.compras.dto.CompraResponse;
@@ -63,6 +64,7 @@ class CompraServiceTest {
     @Autowired private UsuarioService usuarioService;
     @Autowired private RolRepository rolRepository;
     @Autowired private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
     @Autowired private SesionUsuario sesionUsuario;
 
     private Long proveedorId;
@@ -76,7 +78,7 @@ class CompraServiceTest {
     @BeforeEach
     void prepararDatos() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
 
         gramo = unidad("gramo");
         kilogramo = unidad("kilogramo");
@@ -371,7 +373,7 @@ class CompraServiceTest {
         assertThrows(NoAutorizadoException.class, () -> compraService.listar(null, PageRequest.of(0, 10)));
 
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         iniciarCon("CAJERO", "tcajero");
         assertThrows(NoAutorizadoException.class, () -> compraService.crear(compra(linea(cafeId, kilogramo, "1", "40"))));
         assertThrows(NoAutorizadoException.class, () -> compraService.contarBorradores());

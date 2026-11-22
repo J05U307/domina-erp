@@ -1,5 +1,6 @@
 package com.domina.erp.compras.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.compras.dto.CompraRequest;
 import com.domina.erp.compras.dto.LineaCompraRequest;
 import com.domina.erp.compras.entity.EstadoCompra;
@@ -45,6 +46,7 @@ class CompraConfirmacionRollbackTest {
     @Autowired private MovimientoInventarioRepository movimientoRepository;
     @Autowired private UnidadMedidaRepository unidadMedidaRepository;
     @Autowired private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
     @Autowired private SesionUsuario sesionUsuario;
 
     private Long proveedorId;
@@ -55,7 +57,7 @@ class CompraConfirmacionRollbackTest {
     @BeforeEach
     void prepararDatos() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
         String sufijo = Long.toString(System.nanoTime());
         Long gramo = unidadMedidaRepository.findByNombre("gramo").orElseThrow().getId();
         proveedorId = proveedorService.crear(new ProveedorRequest(null, null, "RB Proveedor " + sufijo, null, null)).id();

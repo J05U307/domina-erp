@@ -1,5 +1,6 @@
 package com.domina.erp.seguridad.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.seguridad.dto.LoginRequest;
 import com.domina.erp.seguridad.dto.UsuarioCreateRequest;
 import com.domina.erp.seguridad.dto.UsuarioResponse;
@@ -32,6 +33,7 @@ class UsuarioServiceTest {
 
     @Autowired
     private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
 
     @Autowired
     private SesionUsuario sesionUsuario;
@@ -45,7 +47,7 @@ class UsuarioServiceTest {
     @BeforeEach
     void iniciarSesionAdministrador() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
     }
 
     private Long rolId(String nombre) {

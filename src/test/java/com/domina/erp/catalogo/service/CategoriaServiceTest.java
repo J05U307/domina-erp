@@ -1,5 +1,6 @@
 package com.domina.erp.catalogo.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.catalogo.dto.CategoriaRequest;
 import com.domina.erp.catalogo.dto.CategoriaResponse;
 import com.domina.erp.seguridad.dto.LoginRequest;
@@ -34,6 +35,7 @@ class CategoriaServiceTest {
 
     @Autowired
     private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
 
     @Autowired
     private SesionUsuario sesionUsuario;
@@ -44,7 +46,7 @@ class CategoriaServiceTest {
     @BeforeEach
     void iniciarSesionAdministrador() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
     }
 
     @Test
