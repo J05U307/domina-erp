@@ -522,3 +522,24 @@ Diferencia = contado − esperado; si ≠ 0 la observación es obligatoria.
     CAJERO y del ADMINISTRADOR con accesos a Punto de Venta e Historial.
 -   Pendiente: total del periodo filtrado en el historial (necesita una
     consulta agregada nueva en el backend).
+
+## Fase 4 — Etapa 11: Reportes (tarea 4.6, falta revisión visual) · cierre de la Fase 4
+
+-   Migración V4 (H2 y PostgreSQL): `movimiento_inventario.costo_unitario`.
+    Cada salida por venta, entrada por compra, merma y ajuste guarda el
+    costo del insumo en ese momento → ganancia exacta desde ahora; ventas
+    anteriores se marcan como ganancia **estimada** (costo promedio actual).
+-   `com.domina.erp.reportes`: reporte de ventas (KPIs con costo, ganancia y
+    margen; por día, medio de pago, producto, categoría, cajero, caja, hora
+    y sesiones), inventario (valor = Σ stock × costo promedio, mermas y
+    ajustes) y compras (por día, proveedor e insumo). Agrupación por día y
+    hora en el servicio (portable H2/PostgreSQL). Tests comparan con la
+    operación.
+-   Permisos: ADMINISTRADOR todo; COMPRAS solo compras; ALMACEN solo
+    inventario; CAJERO ninguno. Nueva página `REPORTE_COMPRAS`.
+-   Exportación CSV (`;`, UTF-8 con BOM) y PDF (PDFBox) con `BotonExportar`.
+-   UI: `PantallaReporteVentas`, `PantallaReporteInventario`,
+    `PantallaReporteCompras` (periodo por defecto "Este mes"), total del
+    periodo en el Historial e Inicio rehecho por rol (alertas, KPIs de hoy
+    vs. ayer, 7 días, más vendidos, cajas abiertas, por reponer).
+-   622 pruebas en verde.
