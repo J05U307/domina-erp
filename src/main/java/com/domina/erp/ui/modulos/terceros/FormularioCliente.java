@@ -25,7 +25,7 @@ import java.util.function.Consumer;
  * misma fila (con sugerencia según el tipo de cliente y validación local de longitud DNI/RUC).
  * Claves de campo = componentes de {@code ClienteCreateRequest}/{@code ClienteUpdateRequest}.
  */
-final class FormularioCliente {
+public final class FormularioCliente {
 
     private FormularioCliente() {
     }
@@ -33,6 +33,20 @@ final class FormularioCliente {
     /** Crear ({@code x == null}), editar o ver (rol de solo lectura). */
     static void abrir(ClienteController clientes, ConsultaDocumentoController consulta, ClienteResponse x, boolean escribe,
                       Consumer<ClienteResponse> alGuardar) {
+        abrir(clientes, consulta, x, escribe, true, alGuardar);
+    }
+
+    /**
+     * Alta rápida desde otra pantalla (POS): modal "Nuevo cliente" sin "Guardar y crear otro";
+     * {@code alGuardar} recibe el cliente creado (p. ej. para dejarlo elegido en el combo).
+     */
+    public static void nuevo(ClienteController clientes, ConsultaDocumentoController consulta,
+                             Consumer<ClienteResponse> alGuardar) {
+        abrir(clientes, consulta, null, true, false, alGuardar);
+    }
+
+    private static void abrir(ClienteController clientes, ConsultaDocumentoController consulta, ClienteResponse x,
+                              boolean escribe, boolean crearOtro, Consumer<ClienteResponse> alGuardar) {
         CampoFormulario<TipoCliente> tipo = CampoFormulario.segmentado("tipoCliente", "Tipo de cliente", TipoCliente.class)
                 .valor(x == null ? TipoCliente.PERSONA : x.tipoCliente()).anchoCompleto();
         // Propiedades (no Bindings): un binding sin dueño lo recoge el GC y el campo dejaría de reaccionar.
@@ -114,7 +128,7 @@ final class FormularioCliente {
                  throw LogicaTerceros.enCampoDocumento(ex);
              }
          })
-         .guardarYCrearOtro(x == null, "Guardar y crear otro")
+         .guardarYCrearOtro(x == null && crearOtro, "Guardar y crear otro")
          .soloLectura(!escribe)
          .exito(r -> "Cliente guardado: " + r.nombreMostrado())
          .alGuardar(alGuardar)
