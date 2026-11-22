@@ -6,6 +6,7 @@ import org.kordamp.ikonli.Ikon;
 import java.util.Comparator;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Configuración de una {@link PantallaTarjetas}: lo común de
@@ -30,6 +31,7 @@ public final class ConfigTarjetas<T> extends ConfigColeccion<T, ConfigTarjetas<T
     private Comparator<String> ordenGrupos;
     private Comparator<T> orden;
     private Consumer<T> alSeleccionar;
+    private Predicate<T> inactivaSi;
 
     ConfigTarjetas() {
     }
@@ -70,6 +72,16 @@ public final class ConfigTarjetas<T> extends ConfigColeccion<T, ConfigTarjetas<T
     public ConfigTarjetas<T> alSeleccionar(Consumer<T> accion) {
         this.alSeleccionar = accion;
         return this;
+    }
+
+    /** Tarjetas con texto apagado (útil con {@link #tarjeta}; {@code porDefecto} ya lo deduce del estado). */
+    public ConfigTarjetas<T> inactivaSi(Predicate<T> condicion) {
+        this.inactivaSi = condicion;
+        return this;
+    }
+
+    Predicate<T> inactivaSi() {
+        return inactivaSi;
     }
 
     Function<T, Node> tarjeta() {

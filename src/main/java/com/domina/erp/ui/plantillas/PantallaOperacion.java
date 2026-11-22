@@ -126,6 +126,7 @@ public abstract class PantallaOperacion<R> extends PantallaBase {
         HBox columnas = new HBox(Tokens.ESPACIO_XL, izquierda);
         columnas.getStyleClass().add("dm-operacion__columnas");
         columnas.setAlignment(Pos.TOP_LEFT);
+        columnas.setFillHeight(false);   // cada tarjeta mide su contenido
         String tituloPrevia = tituloVistaPrevia();
         if (tituloPrevia != null) {
             Label lbl = new Label(tituloPrevia);

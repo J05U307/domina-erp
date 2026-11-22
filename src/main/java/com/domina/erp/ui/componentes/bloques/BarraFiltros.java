@@ -77,6 +77,8 @@ public final class BarraFiltros {
         chips.setAlignment(Pos.CENTER_LEFT);
         limpiar.getStyleClass().add("dm-enlace");
         limpiar.setOnAction(e -> limpiar());
+        limpiar.setVisible(false);
+        limpiar.setManaged(false);
         contador.getStyleClass().addAll("texto-muted", "texto-pequeno", "dm-barra-filtros__contador");
         Region espacio = new Region();
         HBox.setHgrow(espacio, Priority.ALWAYS);

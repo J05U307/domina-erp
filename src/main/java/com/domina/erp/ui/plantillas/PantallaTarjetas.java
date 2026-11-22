@@ -96,6 +96,9 @@ public abstract class PantallaTarjetas<T> extends PantallaBase {
         } else {
             lista.porDefecto(c.iconoTarjeta(), c.tituloTarjeta(), c.subtituloTarjeta(), c.estadoTarjeta());
         }
+        if (c.inactivaSi() != null) {
+            lista.inactivaSi(c.inactivaSi());
+        }
         if (c.grupo() != null) {
             lista.agruparPor(c.grupo());
         }

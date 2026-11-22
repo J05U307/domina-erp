@@ -11,8 +11,19 @@ package com.domina.erp.ui.shell;
  *
  * @param soloBajoStock abrir solo los elementos con stock bajo
  * @param idCategoria   abrir solo los productos de esa categoría ({@code null} = sin filtro)
+ * @param idInsumo      abrir Movimientos solo de ese insumo ({@code null} = todos)
  */
-public record FiltroInicial(boolean soloBajoStock, Long idCategoria) {
+public record FiltroInicial(boolean soloBajoStock, Long idCategoria, Long idInsumo) {
+
+    /** Constructor de las versiones anteriores (sin insumo). */
+    public FiltroInicial(boolean soloBajoStock, Long idCategoria) {
+        this(soloBajoStock, idCategoria, null);
+    }
+
+    /** Abrir Movimientos (kardex) filtrado por el insumo {@code id}. */
+    public static FiltroInicial insumo(Long id) {
+        return new FiltroInicial(false, null, id);
+    }
 
     /** Abrir la lista filtrada por bajo stock. */
     public static FiltroInicial bajoStock() {

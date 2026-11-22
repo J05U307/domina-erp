@@ -211,3 +211,7 @@
 .dm-lista-tarjetas__tarjeta:inactiva .dm-tarjeta-por-defecto__subtitulo { -fx-text-fill: -dm-texto-muted; }
 .dm-lista-tarjetas__tarjeta:inactiva .dm-tarjeta-por-defecto__icono { -fx-background-color: -dm-superficie-hundida; }
 .dm-lista-tarjetas__tarjeta:inactiva .dm-tarjeta-por-defecto__icono .ikonli-font-icon { -fx-icon-color: -dm-texto-muted; }
+
+/* Tarjeta de unidad de medida (PantallaUnidadesMedida) */
+.dm-tarjeta-unidad__simbolo { -fx-font-size: 1.75em; -fx-font-weight: bold; -fx-text-fill: -dm-primario; }
+.dm-lista-tarjetas__tarjeta:inactiva .dm-tarjeta-unidad__simbolo { -fx-text-fill: -dm-texto-muted; }
