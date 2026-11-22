@@ -379,3 +379,77 @@
   -fx-border-width: 0;
   -fx-effect: none;
 }
+
+/* ---------- CampoArchivo (adjuntar comprobante) ---------- */
+.dm-campo-archivo__zona {
+  -fx-padding: 12px 14px;
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-style: segments(6px, 4px);
+  -fx-border-width: 1.5px;
+  -fx-border-radius: 10px;
+  -fx-cursor: hand;
+}
+.dm-campo-archivo__zona:hover {
+  -fx-border-color: -dm-primario;
+  -fx-background-color: -dm-primario-suave;
+}
+.dm-campo-archivo:arrastrando .dm-campo-archivo__zona,
+.dm-campo-archivo:arrastrando .dm-campo-archivo__tarjeta {
+  -fx-border-color: -dm-primario;
+  -fx-border-style: solid;
+  -fx-background-color: -dm-primario-suave;
+}
+.dm-campo-archivo:error .dm-campo-archivo__zona,
+.dm-campo-archivo:error .dm-campo-archivo__tarjeta {
+  -fx-border-color: -dm-peligro;
+}
+.dm-campo-archivo:deshabilitado {
+  -fx-opacity: 0.6;
+}
+.dm-campo-archivo__icono {
+  -fx-background-color: -dm-primario-suave;
+  -fx-background-radius: 20px;
+}
+.dm-campo-archivo__icono .ikonli-font-icon {
+  -fx-icon-color: -dm-primario;
+}
+.dm-campo-archivo__titulo {
+  -fx-text-fill: -dm-texto;
+  -fx-font-weight: 600;
+}
+.dm-campo-archivo__tarjeta {
+  -fx-padding: 8px 10px 8px 8px;
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-width: 1px;
+  -fx-border-radius: 10px;
+}
+.dm-campo-archivo__miniatura {
+  -fx-background-color: -dm-peligro-suave;
+  -fx-background-radius: 6px;
+}
+.dm-campo-archivo__miniatura .ikonli-font-icon {
+  -fx-icon-color: -dm-peligro;
+}
+.dm-campo-archivo__miniatura--imagen {
+  -fx-background-color: -dm-superficie-hundida;
+}
+.dm-campo-archivo__borde-miniatura {
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-width: 1px;
+  -fx-border-radius: 6px;
+}
+.dm-campo-archivo__nombre {
+  -fx-text-fill: -dm-texto;
+  -fx-font-weight: 600;
+  -fx-text-overrun: center-ellipsis;
+}
+.dm-campo-archivo__error {
+  -fx-text-fill: -dm-peligro;
+}
+.dm-campo-archivo__quitar .ikonli-font-icon {
+  -fx-icon-color: -dm-peligro;
+}
