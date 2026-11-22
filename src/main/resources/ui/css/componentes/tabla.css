@@ -1,1 +1,213 @@
-/* componentes/tabla.css — estilos del grupo 'tabla' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+/* componentes/tabla.css — estilos del grupo 'tabla' (doc 12 · 05 y 06 §1). Solo tokens -dm-*, sin colores literales. */
+/* Nota: JavaFX 23 no interpola -fx-background-color con `transition`, por eso el hover no se anima. */
+
+/* ---------- Contenedor (tarjeta) ---------- */
+.dm-tabla {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+  -fx-padding: 1px;
+}
+
+.dm-tabla__cuerpo { -fx-background-color: -dm-superficie; }
+
+/* ---------- TableView ---------- */
+.dm-tabla .table-view,
+.dm-tabla__vista {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-border-color: transparent;
+  -fx-border-width: 0;
+  -fx-padding: 0;
+  -fx-table-cell-border-color: transparent;
+}
+
+.dm-tabla__vista:focused { -fx-background-color: transparent; -fx-border-color: transparent; }
+
+.dm-tabla__vista > .virtual-flow > .clipped-container > .sheet { -fx-background-color: -dm-superficie; }
+
+/* Encabezado */
+.dm-tabla__vista .column-header-background {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-border-color: transparent transparent -dm-borde transparent;
+  -fx-border-width: 0 0 1px 0;
+}
+
+.dm-tabla__vista .column-header-background .filler { -fx-background-color: transparent; -fx-border-color: transparent; }
+
+.dm-tabla__vista .column-header {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+  -fx-border-width: 0;
+  -fx-padding: 0 12px;
+  -fx-pref-height: 40px;
+}
+
+.dm-tabla__vista .column-header .label {
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-font-size: 0.875em;
+  -fx-font-weight: 500;
+  -fx-alignment: center-left;
+}
+
+.dm-tabla__vista .column-header.dm-col--derecha .label { -fx-alignment: center-right; }
+.dm-tabla__vista .column-header.dm-col--centro .label { -fx-alignment: center; }
+
+/* Flecha de orden: discreta; más visible con el mouse encima */
+.dm-tabla__vista .column-header .arrow { -fx-background-color: -dm-texto-muted; -fx-opacity: 0.7; }
+.dm-tabla__vista .column-header:hover .arrow { -fx-background-color: -dm-texto-secundario; -fx-opacity: 1; }
+.dm-tabla__vista .column-header:hover { -fx-background-color: -dm-superficie-hundida; }
+
+.dm-tabla__vista .column-resize-line { -fx-background-color: -dm-primario; }
+
+/* Filas */
+.dm-tabla__vista .table-row-cell {
+  -fx-background-color: -dm-superficie;
+  -fx-background-insets: 0;
+  -fx-border-color: transparent transparent -dm-superficie-hundida transparent;
+  -fx-border-width: 0 0 1px 0;
+  -fx-text-fill: -dm-texto;
+  -fx-cell-size: 44px;
+}
+
+.dm-tabla__vista .table-row-cell:empty {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+}
+
+.dm-tabla__vista .table-row-cell:filled:hover { -fx-background-color: -dm-superficie-alta; }
+
+.dm-tabla__vista .table-row-cell:filled:selected,
+.dm-tabla__vista:focused .table-row-cell:filled:selected {
+  -fx-background-color: -dm-primario, -dm-primario-suave;
+  -fx-background-insets: 0, 0 0 0 3px;
+}
+
+.dm-tabla__vista:focused .table-row-cell:filled:focused:selected {
+  -fx-background-color: -dm-primario, -dm-primario-suave;
+  -fx-background-insets: 0, 0 0 0 3px;
+}
+
+/* Destello (Movimiento.resaltar): suave + anillo para que se note aunque esté seleccionada */
+.dm-tabla__vista .table-row-cell:resaltada,
+.dm-tabla__vista .table-row-cell:resaltada:hover,
+.dm-tabla__vista .table-row-cell:resaltada:selected {
+  -fx-background-color: -dm-primario-anillo, -dm-primario-suave;
+  -fx-background-insets: 0, 1px;
+}
+
+/* Celdas */
+.dm-tabla__vista .table-cell {
+  -fx-border-color: transparent;
+  -fx-border-width: 0;
+  -fx-background-color: transparent;
+  -fx-padding: 0 12px;
+  -fx-alignment: center-left;
+  -fx-text-fill: -dm-texto;
+}
+
+.dm-tabla__vista .table-row-cell:selected .table-cell,
+.dm-tabla__vista .table-row-cell:hover .table-cell { -fx-text-fill: -dm-texto; }
+
+.dm-tabla__vista .table-cell.dm-col--derecha { -fx-alignment: center-right; }
+.dm-tabla__vista .table-cell.dm-col--centro { -fx-alignment: center; }
+.dm-tabla__vista .table-cell.dm-col--principal,
+.dm-tabla__vista .table-cell.dm-col--principal .dm-celda__principal { -fx-font-weight: bold; }
+.dm-tabla__vista .table-cell.dm-col--secundaria,
+.dm-tabla__vista .table-row-cell:selected .table-cell.dm-col--secundaria { -fx-text-fill: -dm-texto-muted; }
+
+.dm-celda__principal { -fx-text-fill: -dm-texto; }
+.dm-celda__secundaria { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.8em; -fx-font-weight: normal; }
+.dm-tabla__vista .table-cell.dm-col--principal .dm-celda__secundaria { -fx-font-weight: normal; }
+
+/* Números alineados (cifras tabulares si la fuente las tiene) */
+.dm-celda--numero { -fx-font-family: "Inter"; }
+
+.dm-tabla__vista .table-cell.dm-celda--positivo,
+.dm-tabla__vista .table-row-cell:selected .table-cell.dm-celda--positivo { -fx-text-fill: -dm-exito; -fx-font-weight: 600; }
+.dm-tabla__vista .table-cell.dm-celda--negativo,
+.dm-tabla__vista .table-row-cell:selected .table-cell.dm-celda--negativo { -fx-text-fill: -dm-peligro; -fx-font-weight: 600; }
+
+/* Filas inactivas: texto apagado (el badge conserva sus colores) */
+.dm-tabla__vista .table-row-cell:inactiva .table-cell,
+.dm-tabla__vista .table-row-cell:inactiva .dm-celda__principal,
+.dm-tabla__vista .table-row-cell:inactiva .dm-celda__secundaria,
+.dm-tabla__vista .table-row-cell:inactiva .dm-barra-stock__texto { -fx-text-fill: -dm-texto-muted; }
+
+/* Columna de acciones */
+.dm-tabla__vista .table-cell.dm-col--acciones { -fx-padding: 0 8px; -fx-alignment: center-right; }
+.dm-celda__acciones { -fx-alignment: center-right; }
+.dm-tabla__vista .dm-celda__boton {
+  -fx-min-width: 30px; -fx-pref-width: 30px; -fx-max-width: 30px;
+  -fx-min-height: 30px; -fx-pref-height: 30px; -fx-max-height: 30px;
+  -fx-padding: 0;
+  -fx-opacity: 0.85;
+}
+.dm-tabla__vista .table-row-cell:hover .dm-celda__boton,
+.dm-tabla__vista .table-row-cell:selected .dm-celda__boton { -fx-opacity: 1; }
+.dm-celda__boton--peligro .ikonli-font-icon { -fx-icon-color: -dm-peligro; }
+
+/* Placeholder (esqueleto / vacío / error) */
+.dm-tabla__vista .placeholder { -fx-background-color: -dm-superficie; -fx-padding: 24px; }
+
+/* Línea de progreso fina para recargas */
+.dm-tabla__progreso {
+  -fx-pref-height: 3px;
+  -fx-max-height: 3px;
+  -fx-min-height: 3px;
+  -fx-padding: 0;
+  -fx-indeterminate-bar-length: 120;
+}
+.dm-tabla__progreso > .track { -fx-background-color: transparent; -fx-background-insets: 0; -fx-background-radius: 0; }
+.dm-tabla__progreso > .bar {
+  -fx-background-color: -dm-primario;
+  -fx-background-insets: 0;
+  -fx-background-radius: 0;
+  -fx-padding: 1.5px;
+}
+
+/* ---------- ListaTarjetas ---------- */
+.dm-lista-tarjetas__seccion { -fx-spacing: 10px; }
+
+.dm-lista-tarjetas__tarjeta {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+  -fx-padding: 16px;
+}
+
+.dm-lista-tarjetas__tarjeta.dm-tarjeta--interactiva:hover {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-border-color: -dm-borde-fuerte;
+}
+
+.dm-lista-tarjetas__tarjeta:focused {
+  -fx-border-color: -dm-primario;
+  -fx-effect: dropshadow(gaussian, -dm-primario-anillo, 6, 0.4, 0, 0);
+}
+
+.dm-lista-tarjetas__tarjeta:resaltada,
+.dm-lista-tarjetas__tarjeta:resaltada:hover {
+  -fx-background-color: -dm-primario-suave;
+  -fx-border-color: -dm-primario;
+}
+
+.dm-lista-tarjetas__mas { -fx-translate-x: 6px; -fx-translate-y: -6px; }
+
+.dm-tarjeta-por-defecto__icono {
+  -fx-background-color: -dm-primario-suave;
+  -fx-background-radius: 10px;
+}
+.dm-tarjeta-por-defecto__icono .ikonli-font-icon { -fx-icon-color: -dm-primario; }
+
+.dm-tarjeta-por-defecto__titulo { -fx-font-size: 1.05em; -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-tarjeta-por-defecto__subtitulo { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.875em; }
+
+.dm-lista-tarjetas__tarjeta:inactiva .dm-tarjeta-por-defecto__titulo,
+.dm-lista-tarjetas__tarjeta:inactiva .dm-tarjeta-por-defecto__subtitulo { -fx-text-fill: -dm-texto-muted; }
+.dm-lista-tarjetas__tarjeta:inactiva .dm-tarjeta-por-defecto__icono { -fx-background-color: -dm-superficie-hundida; }
+.dm-lista-tarjetas__tarjeta:inactiva .dm-tarjeta-por-defecto__icono .ikonli-font-icon { -fx-icon-color: -dm-texto-muted; }
