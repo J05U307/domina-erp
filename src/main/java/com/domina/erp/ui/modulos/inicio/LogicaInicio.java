@@ -14,16 +14,19 @@ final class LogicaInicio {
     /** Máximo de accesos rápidos mostrados. */
     static final int MAX_ACCESOS = 4;
 
-    // ETAPA 10/11: agregar POS_VENTAS e HISTORIAL_VENTAS a los accesos de CAJERO
-    // (y de ADMINISTRADOR) cuando existan esas pantallas. Caja ya tiene su tarjeta propia.
+    /**
+     * Accesos por rol, en orden. Quien vende (CAJERO y ADMINISTRADOR) tiene primero el
+     * Punto de Venta y el Historial de Ventas; Caja no va aquí porque tiene su tarjeta propia.
+     */
     private static final Map<String, List<PaginaMenu>> PREFERIDAS = Map.of(
-            Roles.ADMINISTRADOR, List.of(PaginaMenu.INSUMOS, PaginaMenu.PRODUCTOS,
-                    PaginaMenu.MOVIMIENTOS, PaginaMenu.CATEGORIAS),
+            Roles.ADMINISTRADOR, List.of(PaginaMenu.POS_VENTAS, PaginaMenu.HISTORIAL_VENTAS,
+                    PaginaMenu.INSUMOS, PaginaMenu.PRODUCTOS),
             Roles.ALMACEN, List.of(PaginaMenu.INSUMOS, PaginaMenu.MOVIMIENTOS,
                     PaginaMenu.MERMAS_AJUSTES, PaginaMenu.UNIDADES),
             Roles.COMPRAS, List.of(PaginaMenu.INSUMOS, PaginaMenu.PROVEEDORES,
                     PaginaMenu.COMPRAS, PaginaMenu.UNIDADES),
-            Roles.CAJERO, List.of(PaginaMenu.PRODUCTOS, PaginaMenu.CATEGORIAS));
+            Roles.CAJERO, List.of(PaginaMenu.POS_VENTAS, PaginaMenu.HISTORIAL_VENTAS,
+                    PaginaMenu.PRODUCTOS, PaginaMenu.CATEGORIAS));
 
     private LogicaInicio() {
     }

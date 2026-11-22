@@ -38,8 +38,10 @@ class LogicaInicioTest {
             assertTrue(accesos.size() <= LogicaInicio.MAX_ACCESOS, rol);
             accesos.forEach(p -> assertTrue(p.visiblePara(rol), rol + " " + p));
         }
-        assertEquals(List.of(PaginaMenu.PRODUCTOS, PaginaMenu.CATEGORIAS),
-                LogicaInicio.accesosRapidos(Roles.CAJERO));
+        assertEquals(List.of(PaginaMenu.POS_VENTAS, PaginaMenu.HISTORIAL_VENTAS, PaginaMenu.PRODUCTOS,
+                PaginaMenu.CATEGORIAS), LogicaInicio.accesosRapidos(Roles.CAJERO));
+        assertEquals(List.of(PaginaMenu.POS_VENTAS, PaginaMenu.HISTORIAL_VENTAS),
+                LogicaInicio.accesosRapidos(Roles.ADMINISTRADOR).subList(0, 2));
         assertTrue(LogicaInicio.accesosRapidos("DESCONOCIDO").isEmpty());
     }
 
