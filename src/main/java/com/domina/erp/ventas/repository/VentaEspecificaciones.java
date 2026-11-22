@@ -76,7 +76,8 @@ public final class VentaEspecificaciones {
         };
     }
 
+    /** Conteo o agregación (p. ej. la suma del total del historial): sin fetch. */
     private static boolean esConteo(CriteriaQuery<?> query) {
-        return query != null && (Long.class == query.getResultType() || long.class == query.getResultType());
+        return query != null && Venta.class != query.getResultType();
     }
 }

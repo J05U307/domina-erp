@@ -7,6 +7,7 @@ import com.domina.erp.ventas.dto.TicketResponse;
 import com.domina.erp.ventas.dto.LineaVentaRequest;
 import com.domina.erp.ventas.dto.ProductoVentaResponse;
 import com.domina.erp.ventas.dto.RegistrarVentaRequest;
+import com.domina.erp.ventas.dto.ResumenHistorialResponse;
 import com.domina.erp.ventas.dto.ResumenVentasResponse;
 import com.domina.erp.ventas.dto.VentaFiltro;
 import com.domina.erp.ventas.dto.VentaResponse;
@@ -47,6 +48,11 @@ public class VentaController {
 
     public Page<VentaResumenResponse> listar(VentaFiltro filtro, Pageable pageable) {
         return ventaService.listar(filtro, pageable);
+    }
+
+    /** Cantidad y total del filtro actual del historial (CAJERO: solo las suyas). */
+    public ResumenHistorialResponse totalesHistorial(VentaFiltro filtro) {
+        return ventaService.totalesHistorial(filtro);
     }
 
     public VentaResponse obtener(Long id) {

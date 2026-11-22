@@ -48,6 +48,7 @@ import com.domina.erp.ventas.dto.ProductoVentaResponse;
 import com.domina.erp.ventas.dto.RegistrarVentaRequest;
 import com.domina.erp.ventas.dto.ResumenVentasResponse;
 import com.domina.erp.ventas.dto.VarianteVentaResponse;
+import com.domina.erp.ventas.dto.ResumenHistorialResponse;
 import com.domina.erp.ventas.dto.VentaFiltro;
 import com.domina.erp.ventas.dto.VentaResponse;
 import com.domina.erp.ventas.dto.VentaResumenResponse;
@@ -62,7 +63,13 @@ import com.domina.erp.ventas.repository.VentaEspecificaciones;
 import com.domina.erp.ventas.repository.VentaRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -149,6 +156,9 @@ public class VentaService {
     private final SesionUsuario sesionUsuario;
     private final NegocioProperties negocio;
     private final TicketProperties ticket;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public VentaService(VentaRepository ventaRepository,
                         PagoRepository pagoRepository,
@@ -354,19 +364,7 @@ public class VentaService {
     @Transactional(readOnly = true)
     public Page<VentaResumenResponse> listar(VentaFiltro filtro, Pageable pageable) {
         requerirAcceso();
-        OffsetDateTime desde = filtro == null ? null : inicioDelDia(filtro.desde());
-        OffsetDateTime hasta = filtro == null ? null : inicioDelDiaSiguiente(filtro.hasta());
-        // El CAJERO solo ve sus ventas: se ignora el idUsuario que mande la UI.
-        Long idUsuario = esAdministrador() ? (filtro == null ? null : filtro.idUsuario())
-                : sesionUsuario.getUsuario().id();
-        Page<Venta> pagina = ventaRepository.findAll(VentaEspecificaciones.filtrar(desde, hasta,
-                filtro == null ? null : filtro.idCliente(),
-                idUsuario,
-                filtro == null ? null : filtro.estado(),
-                filtro == null ? null : filtro.idSesionCaja(),
-                filtro == null ? null : filtro.idCaja(),
-                filtro == null ? null : filtro.idMedioPago(),
-                filtro == null ? null : filtro.numero()), ordenado(pageable));
+        Page<Venta> pagina = ventaRepository.findAll(especificacion(filtro), ordenado(pageable));
 
         Map<Long, List<String>> medios = new HashMap<>();
         List<Long> ids = pagina.getContent().stream().map(Venta::getId).toList();
@@ -388,6 +386,40 @@ public class VentaService {
                 v.getSesionCaja().getId(),
                 v.getTotal(),
                 String.join(" + ", medios.getOrDefault(v.getId(), List.of()))));
+    }
+
+    /**
+     * Cantidad y suma del total de las ventas que muestra el historial con este filtro (mismo
+     * criterio que {@link #listar}: el CAJERO solo las suyas; si el filtro no trae estado se
+     * cuentan todas las que lista). Total escala 2, 0.00 si no hay.
+     */
+    @Transactional(readOnly = true)
+    public ResumenHistorialResponse totalesHistorial(VentaFiltro filtro) {
+        requerirAcceso();
+        Specification<Venta> spec = especificacion(filtro);
+        long cantidad = ventaRepository.count(spec);
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<BigDecimal> consulta = cb.createQuery(BigDecimal.class);
+        Root<Venta> raiz = consulta.from(Venta.class);
+        consulta.select(cb.sum(raiz.<BigDecimal>get("total"))).where(spec.toPredicate(raiz, consulta, cb));
+        BigDecimal total = entityManager.createQuery(consulta).getSingleResult();
+        return new ResumenHistorialResponse(cantidad, monto(total));
+    }
+
+    /** Filtro del historial. El CAJERO solo ve sus ventas: se ignora el idUsuario que mande la UI. */
+    private Specification<Venta> especificacion(VentaFiltro filtro) {
+        OffsetDateTime desde = filtro == null ? null : inicioDelDia(filtro.desde());
+        OffsetDateTime hasta = filtro == null ? null : inicioDelDiaSiguiente(filtro.hasta());
+        Long idUsuario = esAdministrador() ? (filtro == null ? null : filtro.idUsuario())
+                : sesionUsuario.getUsuario().id();
+        return VentaEspecificaciones.filtrar(desde, hasta,
+                filtro == null ? null : filtro.idCliente(),
+                idUsuario,
+                filtro == null ? null : filtro.estado(),
+                filtro == null ? null : filtro.idSesionCaja(),
+                filtro == null ? null : filtro.idCaja(),
+                filtro == null ? null : filtro.idMedioPago(),
+                filtro == null ? null : filtro.numero());
     }
 
     @Transactional(readOnly = true)
