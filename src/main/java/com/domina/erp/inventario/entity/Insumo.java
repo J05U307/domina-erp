@@ -46,6 +46,14 @@ public class Insumo {
     @Column(name = "stock_minimo", nullable = false, precision = 14, scale = 4)
     private BigDecimal stockMinimo = BigDecimal.ZERO;
 
+    /** Costo promedio ponderado por unidad base; solo lo cambia la confirmación de compras. */
+    @Column(name = "costo_promedio", nullable = false, precision = 14, scale = 6)
+    private BigDecimal costoPromedio = BigDecimal.ZERO;
+
+    /** Costo por unidad base de la última compra confirmada (null si nunca se compró). */
+    @Column(name = "ultimo_costo", precision = 14, scale = 6)
+    private BigDecimal ultimoCosto;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false, length = 20)
     private Estado estado = Estado.ACTIVO;
