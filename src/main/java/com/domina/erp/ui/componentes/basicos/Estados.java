@@ -5,6 +5,8 @@ import com.domina.erp.configuracion.entity.TipoMedioPago;
 import com.domina.erp.inventario.entity.Magnitud;
 import com.domina.erp.inventario.entity.TipoMovimiento;
 import com.domina.erp.shared.enums.Estado;
+import com.domina.erp.terceros.entity.TipoCliente;
+import com.domina.erp.terceros.entity.TipoDocumento;
 import com.domina.erp.ui.infra.Formato;
 import com.domina.erp.ui.tema.Iconos;
 import org.kordamp.ikonli.Ikon;
@@ -49,6 +51,13 @@ public final class Estados {
         registrar(TipoMedioPago.TARJETA, new Presentacion("Tarjeta", Tono.INFO, Iconos.TARJETA));
         registrar(TipoMedioPago.DIGITAL, new Presentacion("Digital", Tono.PRIMARIO, Iconos.DIGITAL));
         registrar(TipoMedioPago.OTRO, new Presentacion("Otro", Tono.NEUTRO, Iconos.OTRO_PAGO));
+
+        registrar(TipoCliente.PERSONA, new Presentacion("Persona", Tono.INFO, Iconos.USUARIO));
+        registrar(TipoCliente.EMPRESA, new Presentacion("Empresa", Tono.PRIMARIO, Iconos.EMPRESA));
+
+        registrar(TipoDocumento.DNI, new Presentacion("DNI", Tono.NEUTRO, null));
+        registrar(TipoDocumento.RUC, new Presentacion("RUC", Tono.NEUTRO, null));
+        registrar(TipoDocumento.OTRO, new Presentacion("Otro", Tono.NEUTRO, null));
     }
 
     private Estados() {
