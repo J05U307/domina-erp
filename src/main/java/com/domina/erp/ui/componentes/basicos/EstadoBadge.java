@@ -24,5 +24,6 @@ public final class EstadoBadge extends Badge {
         Estados.Presentacion p = Estados.presentacion(valor);
         setText(p.texto());
         setTono(p.tono());
+        setGraphic(p.icono() == null ? null : com.domina.erp.ui.tema.Iconos.crear(p.icono(), 12));
     }
 }
