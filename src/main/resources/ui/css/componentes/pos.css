@@ -1,0 +1,223 @@
+/* componentes/pos.css — Punto de venta (ui/modulos/ventas/pos). Solo tokens -dm-*, sin colores literales. */
+
+/* ================= RejillaProductos ================= */
+.dm-pos-rejilla { -fx-padding: 0; }
+.dm-pos-rejilla__busqueda { -fx-font-size: 1.05em; -fx-pref-height: 42px; }
+.dm-pos-rejilla__scroll,
+.dm-pos-rejilla__scroll > .viewport { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.dm-pos-rejilla__malla { -fx-padding: 4px 6px 8px 2px; }
+
+.toggle-button.dm-pos-pestana {
+  -fx-background-color: -dm-superficie;
+  -fx-background-insets: 0;
+  -fx-background-radius: 999px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 999px;
+  -fx-padding: 6px 14px;
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-font-weight: 500;
+  -fx-cursor: hand;
+  -fx-graphic-text-gap: 6px;
+}
+.toggle-button.dm-pos-pestana .ikonli-font-icon { -fx-icon-color: -dm-texto-muted; }
+.toggle-button.dm-pos-pestana:hover { -fx-background-color: -dm-superficie-hundida; -fx-text-fill: -dm-texto; }
+.toggle-button.dm-pos-pestana:selected {
+  -fx-background-color: -dm-primario;
+  -fx-border-color: -dm-primario;
+  -fx-text-fill: -dm-texto-sobre-primario;
+  -fx-font-weight: 600;
+}
+.toggle-button.dm-pos-pestana:selected .ikonli-font-icon { -fx-icon-color: -dm-texto-sobre-primario; }
+
+.dm-pos-producto { -fx-padding: 14px; }
+.dm-pos-producto__icono { -fx-background-color: -dm-primario-suave; -fx-background-radius: 10px; }
+.dm-pos-producto__icono .ikonli-font-icon { -fx-icon-color: -dm-primario; }
+.dm-pos-producto__nombre { -fx-font-size: 1.05em; -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-pos-producto__precio { -fx-font-size: 1.05em; -fx-font-weight: bold; -fx-text-fill: -dm-primario; }
+.dm-pos-producto__opciones {
+  -fx-font-size: 0.75em;
+  -fx-font-weight: 600;
+  -fx-text-fill: -dm-texto-muted;
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 999px;
+  -fx-padding: 2px 8px;
+}
+
+.dm-pos-variantes__velo { -fx-background-color: transparent; }
+.dm-pos-variantes {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-radius: 14px;
+  -fx-padding: 12px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 28, 0, 0, 10);
+}
+.dm-pos-variantes__titulo { -fx-font-size: 1.05em; -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-pos-variantes__ayuda { -fx-font-size: 0.8em; -fx-text-fill: -dm-texto-muted; }
+.button.dm-pos-variante {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-insets: 0;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+  -fx-padding: 12px 14px;
+  -fx-min-height: 50px;
+  -fx-alignment: center-left;
+  -fx-cursor: hand;
+}
+.button.dm-pos-variante:hover { -fx-background-color: -dm-primario-suave; -fx-border-color: -dm-primario; }
+.button.dm-pos-variante:focused {
+  -fx-background-color: -dm-primario-suave;
+  -fx-border-color: -dm-primario;
+  -fx-effect: dropshadow(gaussian, -dm-primario-anillo, 6, 0.5, 0, 0);
+}
+.dm-pos-variante__numero {
+  -fx-min-width: 22px; -fx-min-height: 22px; -fx-alignment: center;
+  -fx-background-color: -dm-superficie; -fx-background-radius: 6px;
+  -fx-border-color: -dm-borde; -fx-border-radius: 6px;
+  -fx-font-size: 0.75em; -fx-font-weight: 600; -fx-text-fill: -dm-texto-muted;
+}
+.dm-pos-variante__nombre { -fx-font-size: 1.05em; -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-pos-variante__precio { -fx-font-size: 1.05em; -fx-font-weight: bold; -fx-text-fill: -dm-primario; }
+
+/* ================= CarritoVenta ================= */
+.dm-pos-carrito {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-spacing: 12px;
+  -fx-padding: 16px;
+}
+.dm-pos-carrito:focused { -fx-border-color: -dm-borde-fuerte; }
+.dm-pos-carrito__titulo { -fx-font-size: 1.15em; -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-pos-carrito__scroll,
+.dm-pos-carrito__scroll > .viewport { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.dm-pos-carrito__filas { -fx-spacing: 4px; }
+.dm-pos-carrito__vacio { -fx-padding: 24px 8px; }
+.dm-pos-carrito__pie {
+  -fx-padding: 12px 0 0 0;
+  -fx-border-color: -dm-borde transparent transparent transparent;
+}
+.dm-pos-carrito__total-etiqueta { -fx-font-size: 1.1em; -fx-font-weight: 600; -fx-text-fill: -dm-texto-secundario; }
+.dm-pos-carrito__total { -fx-font-size: 2em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+.button.dm-pos-carrito__cobrar { -fx-font-size: 1.15em; -fx-pref-height: 52px; }
+.dm-pos-carrito__motivo { -fx-text-fill: -dm-advertencia; -fx-font-size: 0.875em; -fx-graphic-text-gap: 6px; }
+.dm-pos-carrito__motivo .ikonli-font-icon { -fx-icon-color: -dm-advertencia; }
+
+.dm-pos-linea {
+  -fx-padding: 8px 6px 8px 10px;
+  -fx-background-radius: 10px;
+  -fx-border-color: transparent;
+  -fx-border-radius: 10px;
+  -fx-cursor: hand;
+}
+.dm-pos-linea:hover { -fx-background-color: -dm-superficie-alta; }
+.dm-pos-linea:seleccionada { -fx-background-color: -dm-primario-suave; -fx-border-color: -dm-primario-anillo; }
+.dm-pos-linea:resaltada { -fx-background-color: -dm-advertencia-suave; }
+.dm-pos-linea__nombre { -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-pos-linea__unitario { -fx-font-size: 0.8em; -fx-text-fill: -dm-texto-muted; }
+.dm-pos-linea__cantidad {
+  -fx-pref-width: 46px; -fx-min-width: 46px; -fx-max-width: 46px;
+  -fx-font-weight: 600; -fx-padding: 4px 2px;
+}
+.dm-pos-linea__subtotal { -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+.dm-pos-linea__papelera .ikonli-font-icon { -fx-icon-color: -dm-texto-muted; }
+.dm-pos-linea__papelera:hover { -fx-background-color: -dm-peligro-suave; }
+.dm-pos-linea__papelera:hover .ikonli-font-icon { -fx-icon-color: -dm-peligro; }
+
+/* ================= ModalCobro ================= */
+.dm-pos-cobro__banda {
+  -fx-background-color: -dm-primario-suave;
+  -fx-background-radius: 14px;
+  -fx-padding: 10px;
+}
+.dm-pos-cobro__total-etiqueta { -fx-font-size: 0.9em; -fx-font-weight: 600; -fx-text-fill: -dm-texto-secundario; }
+.dm-pos-cobro__total { -fx-font-size: 2.6em; -fx-font-weight: bold; -fx-text-fill: -dm-primario; }
+.dm-pos-cobro__subtitulo { -fx-font-size: 1em; -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-pos-cobro__nota { -fx-font-size: 0.875em; -fx-text-fill: -dm-texto-muted; }
+
+.button.dm-pos-medio {
+  -fx-min-width: 120px;
+  -fx-background-color: -dm-superficie;
+  -fx-background-insets: 0;
+  -fx-background-radius: 12px;
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-radius: 12px;
+  -fx-min-height: 72px;
+  -fx-padding: 10px;
+  -fx-graphic-text-gap: 6px;
+  -fx-font-weight: 600;
+  -fx-text-fill: -dm-texto;
+  -fx-cursor: hand;
+}
+.button.dm-pos-medio .ikonli-font-icon { -fx-icon-color: -dm-primario; }
+.button.dm-pos-medio--efectivo .ikonli-font-icon { -fx-icon-color: -dm-exito; }
+.button.dm-pos-medio--tarjeta .ikonli-font-icon { -fx-icon-color: -dm-info; }
+.button.dm-pos-medio:hover { -fx-background-color: -dm-primario-suave; -fx-border-color: -dm-primario; }
+.button.dm-pos-medio:focused {
+  -fx-border-color: -dm-primario;
+  -fx-effect: dropshadow(gaussian, -dm-primario-anillo, 6, 0.5, 0, 0);
+}
+
+.dm-pos-pago {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+  -fx-padding: 10px 10px 10px 14px;
+}
+.dm-pos-pago:seleccionada { -fx-border-color: -dm-primario; -fx-background-color: -dm-primario-suave; }
+.dm-pos-pago__medio { -fx-font-weight: 600; -fx-text-fill: -dm-texto; -fx-graphic-text-gap: 8px; -fx-padding: 0 0 8px 0; }
+.dm-pos-pago__medio .ikonli-font-icon { -fx-icon-color: -dm-primario; }
+.dm-pos-pago__etiqueta { -fx-font-size: 0.8em; -fx-font-weight: 500; -fx-text-fill: -dm-texto-secundario; }
+.dm-pos-pago__problema { -fx-font-size: 0.8em; -fx-text-fill: -dm-peligro; }
+.dm-pos-pago__papelera .ikonli-font-icon { -fx-icon-color: -dm-texto-muted; }
+.dm-pos-pago__papelera:hover { -fx-background-color: -dm-peligro-suave; }
+.dm-pos-pago__papelera:hover .ikonli-font-icon { -fx-icon-color: -dm-peligro; }
+
+.dm-pos-cobro__resumen-caja {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 12px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 12px;
+  -fx-padding: 10px 14px;
+}
+.dm-pos-cobro__resumen-etiqueta { -fx-font-size: 0.85em; -fx-font-weight: 600; -fx-text-fill: -dm-texto-secundario; }
+.dm-pos-cobro__resumen-valor { -fx-font-size: 1.6em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+.dm-pos-cobro__resumen--falta:activo { -fx-background-color: -dm-advertencia-suave; -fx-border-color: -dm-advertencia; }
+.dm-pos-cobro__resumen--falta:activo .dm-pos-cobro__resumen-valor { -fx-text-fill: -dm-advertencia; }
+.dm-pos-cobro__resumen--excede:activo { -fx-background-color: -dm-peligro-suave; -fx-border-color: -dm-peligro; }
+.dm-pos-cobro__resumen--excede:activo .dm-pos-cobro__resumen-valor { -fx-text-fill: -dm-peligro; }
+.dm-pos-cobro__resumen--vuelto:activo { -fx-background-color: -dm-exito-suave; -fx-border-color: -dm-exito; }
+.dm-pos-cobro__resumen--vuelto:activo .dm-pos-cobro__resumen-valor { -fx-text-fill: -dm-exito; -fx-font-size: 1.9em; }
+
+.dm-pos-faltantes {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+  -fx-padding: 10px 14px;
+}
+.dm-pos-faltantes .label { -fx-text-fill: -dm-texto; }
+.dm-pos-faltantes .dm-pos-faltantes__cabecera { -fx-font-size: 0.8em; -fx-font-weight: 600; -fx-text-fill: -dm-texto-muted; }
+.dm-pos-faltantes .dm-pos-faltantes__insumo { -fx-font-weight: 600; }
+.dm-pos-faltantes .dm-pos-faltantes__falta { -fx-font-weight: bold; -fx-text-fill: -dm-peligro; }
+
+/* ================= ExitoVenta ================= */
+.dm-pos-exito { -fx-padding: 8px 0 4px 0; }
+.dm-pos-exito__circulo { -fx-fill: -dm-exito; }
+.dm-pos-exito__check { -fx-stroke: -dm-texto-sobre-primario; }
+.dm-pos-exito__titulo { -fx-font-size: 1.5em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+.dm-pos-exito__cobrado { -fx-font-size: 1.05em; -fx-text-fill: -dm-texto-secundario; }
+.dm-pos-exito__caja-vuelto {
+  -fx-background-color: -dm-exito-suave;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-exito;
+  -fx-border-radius: 14px;
+  -fx-padding: 12px 20px;
+}
+.dm-pos-exito__caja-vuelto--cero { -fx-background-color: -dm-superficie-alta; -fx-border-color: -dm-borde; }
+.dm-pos-exito__vuelto-etiqueta { -fx-font-size: 1em; -fx-font-weight: 600; -fx-text-fill: -dm-exito; }
+.dm-pos-exito__vuelto { -fx-font-size: 3em; -fx-font-weight: bold; -fx-text-fill: -dm-exito; }
+.dm-pos-exito__sin-vuelto { -fx-font-size: 1.1em; -fx-font-weight: 600; -fx-text-fill: -dm-texto-muted; }
