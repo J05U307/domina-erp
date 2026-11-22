@@ -1,6 +1,8 @@
 package com.domina.erp.ventas.controller;
 
+import com.domina.erp.ventas.dto.CajeroResumen;
 import com.domina.erp.ventas.dto.CotizacionResponse;
+import com.domina.erp.ventas.dto.TicketResponse;
 import com.domina.erp.ventas.dto.LineaVentaRequest;
 import com.domina.erp.ventas.dto.ProductoVentaResponse;
 import com.domina.erp.ventas.dto.RegistrarVentaRequest;
@@ -48,6 +50,14 @@ public class VentaController {
 
     public VentaResponse obtener(Long id) {
         return ventaService.obtener(id);
+    }
+
+    public TicketResponse obtenerTicket(Long idVenta) {
+        return ventaService.obtenerTicket(idVenta);
+    }
+
+    public List<CajeroResumen> cajerosConVentas() {
+        return ventaService.cajerosConVentas();
     }
 
     public ResumenVentasResponse resumenHoy() {

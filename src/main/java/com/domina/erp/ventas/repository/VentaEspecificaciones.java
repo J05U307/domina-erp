@@ -1,10 +1,13 @@
 package com.domina.erp.ventas.repository;
 
 import com.domina.erp.ventas.entity.EstadoVenta;
+import com.domina.erp.ventas.entity.Pago;
 import com.domina.erp.ventas.entity.Venta;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.OffsetDateTime;
@@ -26,7 +29,10 @@ public final class VentaEspecificaciones {
                                                Long idCliente,
                                                Long idUsuario,
                                                EstadoVenta estado,
-                                               Long idSesionCaja) {
+                                               Long idSesionCaja,
+                                               Long idCaja,
+                                               Long idMedioPago,
+                                               Long numero) {
         return (root, query, cb) -> {
             if (!esConteo(query)) {
                 root.fetch("usuario", JoinType.INNER);
@@ -51,6 +57,20 @@ public final class VentaEspecificaciones {
             }
             if (idSesionCaja != null) {
                 condiciones.add(cb.equal(root.get("sesionCaja").get("id"), idSesionCaja));
+            }
+            if (idCaja != null) {
+                condiciones.add(cb.equal(root.get("sesionCaja").get("caja").get("id"), idCaja));
+            }
+            if (numero != null) {
+                condiciones.add(cb.equal(root.get("id"), numero));
+            }
+            if (idMedioPago != null) {
+                Subquery<Long> pagos = query.subquery(Long.class);
+                Root<Pago> pago = pagos.from(Pago.class);
+                pagos.select(pago.get("id")).where(
+                        cb.equal(pago.get("venta"), root),
+                        cb.equal(pago.get("medioPago").get("id"), idMedioPago));
+                condiciones.add(cb.exists(pagos));
             }
             return cb.and(condiciones.toArray(Predicate[]::new));
         };

@@ -29,7 +29,12 @@ import com.domina.erp.shared.exception.ValidacionException;
 import com.domina.erp.shared.session.SesionUsuario;
 import com.domina.erp.terceros.entity.Cliente;
 import com.domina.erp.terceros.repository.ClienteRepository;
+import com.domina.erp.ventas.config.NegocioProperties;
+import com.domina.erp.ventas.config.TicketProperties;
+import com.domina.erp.ventas.dto.CajeroResumen;
 import com.domina.erp.ventas.dto.ClienteVentaResponse;
+import com.domina.erp.ventas.dto.TicketResponse;
+import com.domina.erp.shared.exception.NoAutorizadoException;
 import com.domina.erp.ventas.dto.CotizacionResponse;
 import com.domina.erp.ventas.dto.DetalleVentaResponse;
 import com.domina.erp.ventas.dto.FaltanteStock;
@@ -141,6 +146,8 @@ public class VentaService {
     private final CajaService cajaService;
     private final CajaLocal cajaLocal;
     private final SesionUsuario sesionUsuario;
+    private final NegocioProperties negocio;
+    private final TicketProperties ticket;
 
     public VentaService(VentaRepository ventaRepository,
                         PagoRepository pagoRepository,
@@ -153,7 +160,9 @@ public class VentaService {
                         InventarioService inventarioService,
                         CajaService cajaService,
                         CajaLocal cajaLocal,
-                        SesionUsuario sesionUsuario) {
+                        SesionUsuario sesionUsuario,
+                        NegocioProperties negocio,
+                        TicketProperties ticket) {
         this.ventaRepository = ventaRepository;
         this.pagoRepository = pagoRepository;
         this.catalogoRepository = catalogoRepository;
@@ -166,6 +175,8 @@ public class VentaService {
         this.cajaService = cajaService;
         this.cajaLocal = cajaLocal;
         this.sesionUsuario = sesionUsuario;
+        this.negocio = negocio;
+        this.ticket = ticket;
     }
 
     // ------------------------------------------------------------------ catálogo del POS
@@ -344,11 +355,17 @@ public class VentaService {
         requerirAcceso();
         OffsetDateTime desde = filtro == null ? null : inicioDelDia(filtro.desde());
         OffsetDateTime hasta = filtro == null ? null : inicioDelDiaSiguiente(filtro.hasta());
+        // El CAJERO solo ve sus ventas: se ignora el idUsuario que mande la UI.
+        Long idUsuario = esAdministrador() ? (filtro == null ? null : filtro.idUsuario())
+                : sesionUsuario.getUsuario().id();
         Page<Venta> pagina = ventaRepository.findAll(VentaEspecificaciones.filtrar(desde, hasta,
                 filtro == null ? null : filtro.idCliente(),
-                filtro == null ? null : filtro.idUsuario(),
+                idUsuario,
                 filtro == null ? null : filtro.estado(),
-                filtro == null ? null : filtro.idSesionCaja()), ordenado(pageable));
+                filtro == null ? null : filtro.idSesionCaja(),
+                filtro == null ? null : filtro.idCaja(),
+                filtro == null ? null : filtro.idMedioPago(),
+                filtro == null ? null : filtro.numero()), ordenado(pageable));
 
         Map<Long, List<String>> medios = new HashMap<>();
         List<Long> ids = pagina.getContent().stream().map(Venta::getId).toList();
@@ -375,8 +392,67 @@ public class VentaService {
     @Transactional(readOnly = true)
     public VentaResponse obtener(Long id) {
         requerirAcceso();
-        return toResponse(ventaRepository.buscarConRelaciones(id)
-                .orElseThrow(() -> new NoEncontradoException("Venta", id)));
+        return toResponse(buscarPropia(id));
+    }
+
+    /** Ticket de una venta CONFIRMADA. CAJERO: solo de sus ventas ({@code SIN_PERMISO} si es ajena). */
+    @Transactional(readOnly = true)
+    public TicketResponse obtenerTicket(Long idVenta) {
+        requerirAcceso();
+        Venta v = buscarPropia(idVenta);
+        if (v.getEstado() != EstadoVenta.CONFIRMADA) {
+            throw new ReglaNegocioException("VENTA_NO_CONFIRMADA", "Solo las ventas confirmadas tienen ticket");
+        }
+        Cliente c = v.getCliente();
+        BigDecimal vueltoTotal = CERO;
+        List<TicketResponse.Pago> pagos = new ArrayList<>();
+        for (Pago p : v.getPagos()) {
+            MedioPago m = p.getMedioPago();
+            pagos.add(new TicketResponse.Pago(m.getNombre(), m.getTipo(), p.getMonto(), p.getMontoRecibido(),
+                    p.getVuelto(), p.getReferencia()));
+            if (p.getVuelto() != null) {
+                vueltoTotal = vueltoTotal.add(p.getVuelto());
+            }
+        }
+        List<TicketResponse.Linea> lineas = v.getDetalles().stream()
+                .map(d -> new TicketResponse.Linea(descripcion(d.getVariante()), d.getCantidad().intValue(),
+                        d.getPrecioUnitario(), d.getSubtotal()))
+                .toList();
+        log.debug("Ticket de la venta {} generado para {}", v.getId(), sesionUsuario.getUsuario().username());
+        return new TicketResponse(
+                new TicketResponse.Negocio(negocio.nombre(), negocio.ruc(), negocio.direccion(),
+                        negocio.telefono(), negocio.mensajePie()),
+                ticket.anchoMm(),
+                String.format("%06d", v.getId()),
+                v.getId(),
+                local(v.getFecha()),
+                v.getSesionCaja().getCaja().getNombre(),
+                nombreUsuario(v.getUsuario()),
+                c == null ? null : new TicketResponse.Cliente(c.nombreMostrado(), c.getTipoDocumento(),
+                        c.getNumeroDocumento()),
+                lineas,
+                v.getTotal(),
+                List.copyOf(pagos),
+                vueltoTotal.setScale(ESCALA_MONTO, REDONDEO),
+                List.of("Precios incluyen IGV", "No válido como comprobante de pago"));
+    }
+
+    /** Usuarios que han registrado ventas (combo de cajeros del historial). Solo ADMINISTRADOR. */
+    @Transactional(readOnly = true)
+    public List<CajeroResumen> cajerosConVentas() {
+        sesionUsuario.requerirRol(Roles.ADMINISTRADOR);
+        return ventaRepository.usuariosConVentas().stream()
+                .map(u -> new CajeroResumen(u.getId(), nombreUsuario(u)))
+                .toList();
+    }
+
+    private Venta buscarPropia(Long id) {
+        Venta v = ventaRepository.buscarConRelaciones(id)
+                .orElseThrow(() -> new NoEncontradoException("Venta", id));
+        if (!esAdministrador() && !v.getUsuario().getId().equals(sesionUsuario.getUsuario().id())) {
+            throw NoAutorizadoException.sinPermiso(Roles.ADMINISTRADOR);
+        }
+        return v;
     }
 
     /** Para Inicio: ventas CONFIRMADAS de hoy. CAJERO: solo las suyas; ADMINISTRADOR: todas. */

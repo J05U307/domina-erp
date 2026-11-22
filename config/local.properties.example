@@ -25,3 +25,14 @@
 # Id de la caja que usa esta computadora (tabla caja). Si se deja comentada, la app pregunta
 # la primera vez y la recuerda en las preferencias del usuario (no va a Git ni a la BD).
 # domina.caja.id=1
+
+# ===== Ticket de venta =====
+# Datos del negocio que salen en la cabecera y el pie del ticket.
+# (Los .properties se leen en ISO-8859-1: escribe las tildes como \u00e9, \u00f3, \u00a1...)
+# domina.negocio.nombre=Domina Caf\u00e9 de Especialidad
+# domina.negocio.ruc=20123456789
+# domina.negocio.direccion=Av. Ejemplo 123, Lima
+# domina.negocio.telefono=999 999 999
+# domina.negocio.mensaje-pie=\u00a1Gracias por tu visita!
+# Ancho del ticket: 80 (por defecto) o 58 milímetros.
+# domina.ticket.ancho-mm=58

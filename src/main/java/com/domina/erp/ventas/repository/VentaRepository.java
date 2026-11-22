@@ -24,6 +24,14 @@ public interface VentaRepository extends JpaRepository<Venta, Long>, JpaSpecific
             """)
     Optional<Venta> buscarConRelaciones(@Param("id") Long id);
 
+    /** Usuarios con al menos una venta, por nombre. */
+    @Query("""
+            select u from Usuario u
+            where exists (select 1 from Venta v where v.usuario = u)
+            order by u.nombres, u.apellidos, u.id
+            """)
+    java.util.List<com.domina.erp.seguridad.entity.Usuario> usuariosConVentas();
+
     /** Cantidad y suma del total de ventas en un estado y rango [desde, hasta). total null si no hay. */
     @Query("""
             select new com.domina.erp.ventas.repository.TotalesVentas(count(v), sum(v.total))
