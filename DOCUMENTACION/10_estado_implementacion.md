@@ -493,3 +493,32 @@ Diferencia = contado − esperado; si ≠ 0 la observación es obligatoria.
     aviso de caja cerrada, aviso de precio cambiado, cobro mixto, éxito,
     atajos F2/F3/+/−/Supr) y "Ventas de hoy" en Inicio.
 -   511 pruebas en verde. Ticket e historial: tarea 4.5.
+
+## Fase 4 — Etapa 10C: Ticket e historial (tarea 4.5, falta revisión visual)
+
+-   **Formato:** ticket térmico de **80 mm** por defecto, configurable a
+    **58 mm** con `domina.ticket.ancho-mm=80|58`.
+-   **Sin impresora:** no hay `PrinterJob`, drivers ni ESC/POS. El ticket se
+    ve en pantalla (`VistaTicket`) y se guarda en **PDF** (PDFBox,
+    `GeneradorTicketPdf`) con `DialogosArchivo.guardar`; el toast ofrece
+    "Abrir". No hay botón "Imprimir" ni "REIMPRESIÓN".
+-   **Datos del negocio** sin migración: `domina.negocio.nombre`, `.ruc`,
+    `.direccion`, `.telefono`, `.mensaje-pie` en `application.properties`,
+    reemplazables en `config/local.properties`. En los `.properties` las
+    tildes van escapadas (`é` → `é`). Logo: `ui/img/logo.png`.
+-   **Leyendas** al pie: "Precios incluyen IGV" y "No válido como
+    comprobante de pago" (ticket interno, sin SUNAT).
+-   **Número:** "Ticket N.º 000128" = id de la venta con 6 dígitos.
+-   **Permisos:** el CAJERO solo ve sus ventas (historial y ticket ajeno →
+    `SIN_PERMISO`); el ADMINISTRADOR ve todas y filtra por cajero
+    (`cajerosConVentas()`). No hay anulación ni "Continuar" (las ventas
+    siempre están CONFIRMADAS); se quitó "anular" de las palabras clave del
+    menú.
+-   **UI:** `MapeoTicket` (`TicketResponse` → `TicketUi`);
+    `PantallaHistorialVentas` (servidor, por defecto "Hoy"; búsqueda por N.º,
+    cliente, medio de pago, caja y cajero solo admin; "Ver ticket" abre un
+    drawer con Guardar PDF, `ModalTicket.abrirEnDrawer`); en el POS el éxito
+    tiene **Ver ticket (T)** (Enter sigue siendo "Nueva venta"); Inicio del
+    CAJERO y del ADMINISTRADOR con accesos a Punto de Venta e Historial.
+-   Pendiente: total del periodo filtrado en el historial (necesita una
+    consulta agregada nueva en el backend).
