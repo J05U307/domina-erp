@@ -10,6 +10,7 @@ import javafx.scene.control.ListCell;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Combo de un enum con textos legibles ({@link Estados}). Con
@@ -25,6 +26,7 @@ public class ComboEnum<E extends Enum<E>> implements Entrada<E> {
     private final ComboBox<E> combo = new ComboBox<>();
     private final List<E> opciones;
     private String textoTodos;
+    private Function<E, String> textos;
 
     private ComboEnum(List<E> opciones) {
         this.opciones = opciones;
@@ -54,6 +56,12 @@ public class ComboEnum<E extends Enum<E>> implements Entrada<E> {
         return this;
     }
 
+    /** Textos propios de las opciones (p. ej. en plural en un filtro); por defecto, los de {@link Estados}. */
+    public ComboEnum<E> textos(Function<E, String> textos) {
+        this.textos = textos;
+        return this;
+    }
+
     public ComboEnum<E> valor(E valor) {
         setValor(valor);
         return this;
@@ -64,7 +72,10 @@ public class ComboEnum<E extends Enum<E>> implements Entrada<E> {
     }
 
     public String textoDe(E valor) {
-        return valor == null ? (textoTodos == null ? "" : textoTodos) : Estados.texto(valor);
+        if (valor == null) {
+            return textoTodos == null ? "" : textoTodos;
+        }
+        return textos != null ? textos.apply(valor) : Estados.texto(valor);
     }
 
     @Override

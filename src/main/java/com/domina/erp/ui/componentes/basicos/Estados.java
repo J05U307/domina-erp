@@ -1,5 +1,6 @@
 package com.domina.erp.ui.componentes.basicos;
 
+import com.domina.erp.caja.dto.TipoMovimientoVista;
 import com.domina.erp.caja.entity.EstadoSesionCaja;
 import com.domina.erp.caja.entity.TipoMovimientoCaja;
 import com.domina.erp.compras.entity.EstadoCompra;
@@ -70,6 +71,10 @@ public final class Estados {
         registrar(EstadoSesionCaja.CERRADA, new Presentacion("Cerrada", Tono.NEUTRO, null));
         registrar(TipoMovimientoCaja.INGRESO, new Presentacion("Ingreso", Tono.EXITO, Iconos.ENTRADA));
         registrar(TipoMovimientoCaja.EGRESO, new Presentacion("Egreso", Tono.PELIGRO, Iconos.SALIDA));
+        // Lista unificada de caja: los pagos de ventas se muestran junto a ingresos y egresos.
+        registrar(TipoMovimientoVista.VENTA, new Presentacion("Venta", Tono.PRIMARIO, Iconos.POS));
+        registrar(TipoMovimientoVista.INGRESO, new Presentacion("Ingreso", Tono.EXITO, Iconos.ENTRADA));
+        registrar(TipoMovimientoVista.EGRESO, new Presentacion("Egreso", Tono.PELIGRO, Iconos.SALIDA));
 
         registrar(TipoComprobante.FACTURA, new Presentacion("Factura", Tono.NEUTRO, null));
         registrar(TipoComprobante.BOLETA, new Presentacion("Boleta", Tono.NEUTRO, null));
