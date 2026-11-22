@@ -99,6 +99,7 @@ public class InventarioService {
      * {@link InsumoRepository#buscarParaActualizar(Long)}; en ese caso relee su estado desde la BD.
      * Lo ideal es que quien llama obtenga el insumo ya bloqueado antes de leer su stock.
      * No cambia el costo promedio (eso es solo de la confirmación de compras).
+     * Guarda como costo unitario el costo promedio vigente del insumo (ver la sobrecarga).
      */
     @Transactional
     public MovimientoInventario registrarMovimiento(Insumo insumo,
@@ -107,6 +108,23 @@ public class InventarioService {
                                                     String motivo,
                                                     Long idCompra,
                                                     Long idVenta) {
+        return registrarMovimiento(insumo, tipo, cantidad, motivo, idCompra, idVenta, null);
+    }
+
+    /**
+     * Igual que {@link #registrarMovimiento(Insumo, TipoMovimiento, BigDecimal, String, Long, Long)}
+     * pero con el costo por unidad base que se guarda en el movimiento (V4, para valorizar en
+     * reportes). {@code costoUnitario} null → costo promedio vigente del insumo (leído tras el
+     * bloqueo). Compras pasa el costo de esa compra por unidad base.
+     */
+    @Transactional
+    public MovimientoInventario registrarMovimiento(Insumo insumo,
+                                                    TipoMovimiento tipo,
+                                                    BigDecimal cantidad,
+                                                    String motivo,
+                                                    Long idCompra,
+                                                    Long idVenta,
+                                                    BigDecimal costoUnitario) {
         if (tipo == null) {
             throw new ValidacionException("El tipo de movimiento es obligatorio");
         }
@@ -133,6 +151,8 @@ public class InventarioService {
         movimiento.setCantidad(cantidad);
         movimiento.setFecha(OffsetDateTime.now());
         movimiento.setMotivo(motivo);
+        movimiento.setCostoUnitario(costoUnitario != null ? costoUnitario
+                : insumo.getCostoPromedio() == null ? BigDecimal.ZERO : insumo.getCostoPromedio());
         return movimientoRepository.save(movimiento);
     }
 
@@ -181,6 +201,7 @@ public class InventarioService {
                 movimiento.getCantidad(),
                 movimiento.getFecha().toLocalDateTime(),
                 movimiento.getMotivo(),
-                usuario == null ? null : usuario.getNombres() + " " + usuario.getApellidos());
+                usuario == null ? null : usuario.getNombres() + " " + usuario.getApellidos(),
+                movimiento.getCostoUnitario());
     }
 }
