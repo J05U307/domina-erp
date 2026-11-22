@@ -63,7 +63,9 @@ Rama: `refactor/frontend-javafx` (no cambiar de rama, no hacer push).
 ## Datos del backend
 
 Ver `09_fases_y_tareas.md` §6 (Controllers, enums, sesión, errores).
-Usuario inicial: `admin` / `admin123`. BD H2 en `~/.domina-erp/`.
+Sin usuario por defecto: el primer arranque muestra "Configuración inicial" para crear el
+administrador (`instalacion.InstalacionController`). En tests usar `soporte.UsuariosDePrueba`
+(`iniciarSesionAdministrador()`). BD H2 en `~/.domina-erp/`.
 
 ## Base de datos portable (H2 hoy, PostgreSQL mañana)
 

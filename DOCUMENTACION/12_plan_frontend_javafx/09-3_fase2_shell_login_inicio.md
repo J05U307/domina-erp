@@ -68,7 +68,7 @@ foto de café con licencia libre) y logo.
 7.  Animación de entrada de la tarjeta (doc 03 §4).
 8.  `DominaFxApp.start` muestra `PantallaLogin` (salvo `--galeria`).
 
-**Verificación:** login correcto con `admin`/`admin123`; incorrecto
+**Verificación:** login correcto con el administrador de la configuración inicial; incorrecto
 muestra error y sacude; usuario inactivo muestra el mensaje del backend;
 Bloq Mayús muestra aviso (donde el sistema lo soporte).
 

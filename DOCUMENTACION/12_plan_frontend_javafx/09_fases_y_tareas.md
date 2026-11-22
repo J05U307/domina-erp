@@ -153,4 +153,4 @@ nombres de los componentes de los Request DTO (ej. `nombre`,
 `idUnidadBase`, `stockMinimo`). Confirmar al implementar el
 `Formulario` (tarea 1.6) revisando `shared/validation/Validador.java`.
 
-**Usuario inicial:** `admin` / `admin123` (rol ADMINISTRADOR).
+**Usuario inicial:** ninguno; el primer administrador se crea en la pantalla "Configuración inicial" (migración V5).

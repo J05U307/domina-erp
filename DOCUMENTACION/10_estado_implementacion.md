@@ -92,7 +92,8 @@ implementación.
     `CryptoConfig` (bean `BCryptPasswordEncoder`).
 -   **2.4 Terminada.** `AuthService/Controller` (`iniciarSesion`,
     `cerrarSesion`, `usuarioActual`) y seed del administrador inicial.
-    Credenciales por defecto: **`admin` / `admin123`**. Las pruebas usan
+    Ya no hay credenciales por defecto: desde la V5 el primer administrador
+    se crea en la pantalla "Configuración inicial" (`InstalacionService`). Las pruebas usan
     H2 en memoria (`src/test/resources/application-h2.properties`).
 -   **2.5 Terminada.** UI de login, usuarios y roles.
     -   **2.5a Terminada.** `VentanaPrincipal` con sidebar de módulos y

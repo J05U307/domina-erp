@@ -50,7 +50,38 @@ Opcional: `./mvnw -Pmultiplataforma clean package` genera un solo
 -   Otra carpeta: `--domina.datos=/ruta/carpeta`.
 -   Antes la BD estaba en `./data/`. Para conservar esos datos, copiar
     `data/domina_erp.mv.db` a `~/.domina-erp/`.
--   Usuario inicial: `admin` / `admin123`.
+-   **No hay usuario por defecto.** Ver "Primer arranque" abajo.
+
+## Primer arranque: configuración inicial
+
+El ERP no trae ningún usuario ni contraseña de fábrica. La primera vez que
+se abre (o siempre que no exista ningún usuario **activo** con rol
+ADMINISTRADOR), en lugar del login aparece la pantalla **"Configuración
+inicial"**:
+
+1.  Escribir nombres, apellidos, usuario, contraseña (mínimo 6
+    caracteres) y su confirmación. Enter guarda.
+2.  Al guardar se muestra "Administrador creado" y se pasa al **login** con
+    el usuario ya escrito (no se inicia sesión sola): ingresar con la
+    contraseña elegida.
+3.  En los arranques siguientes sale directo el login. Los demás usuarios
+    (cajeros, compras, almacén) los crea ese administrador en
+    **Seguridad → Usuarios**.
+
+Con varias cajas contra la misma BD (Supabase), solo la primera que guarde
+crea el administrador; si otra PC lo intenta a la vez recibe "El sistema ya
+tiene un administrador" y pasa al login.
+
+Bases de datos antiguas: hasta la migración V4 la app creaba un usuario de
+desarrollo `admin`. La migración **V5** lo borra si nunca se usó; si ya
+tiene ventas, compras, sesiones de caja o movimientos, se conserva para no
+perder el historial (desactivarlo o cambiarle la clave desde Usuarios). Si
+se perdió el acceso de todos los administradores, basta con dejarlos
+inactivos en la BD para que la app vuelva a mostrar la configuración
+inicial.
+
+La Galería de componentes (`--galeria`) no necesita usuarios: usa una
+sesión simulada en memoria.
 
 ## Consulta RENIEC/SUNAT (Factiliza)
 

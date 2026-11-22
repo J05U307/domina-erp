@@ -8,8 +8,8 @@
 --   * NO es una migracion de Flyway. NO copiar a
 --     src/main/resources/db/migration (se ejecutaria en cada arranque).
 --   * La aplicacion debe estar DETENIDA para liberar el archivo H2.
---   * Requiere que el usuario 'admin' ya exista (se crea solo en el
---     primer arranque de la aplicacion).
+--   * Requiere un administrador ya creado (pantalla "Configuracion
+--     inicial" del primer arranque; el ERP no trae usuario por defecto).
 --   * Es idempotente: puede ejecutarse varias veces sin duplicar datos.
 --
 -- Ejecutar (desde la raiz del proyecto):
@@ -29,7 +29,7 @@
 
 -- ------------------------------------------------------------
 -- 1. USUARIOS DEMO (contrasena: demo123)
---    admin / admin123 ya existe (lo crea la aplicacion).
+--    El administrador se crea en la configuracion inicial de la app.
 -- ------------------------------------------------------------
 INSERT INTO usuario (id_rol, nombres, apellidos, username, password_hash, estado)
 SELECT r.id_rol, 'Josue', 'Cusquisiban Alcantara', 'cajero1',
@@ -578,10 +578,10 @@ WHERE NOT EXISTS (
 --    El stock_actual de la seccion 3 ya refleja el neto.
 --    Kardex: carga_inicial + ajustes_entrada - mermas = stock_actual
 -- ------------------------------------------------------------
--- 6.1 Carga inicial de cada insumo (usuario admin)
+-- 6.1 Carga inicial de cada insumo (primer administrador)
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Cafe Molido Espresso'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 5000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -590,7 +590,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Cafe en Grano Espresso'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 8000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -599,7 +599,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Leche Entera'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 20000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -608,7 +608,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Leche Descremada'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 10000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -617,7 +617,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Agua'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 50000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -626,7 +626,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Azucar'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 5000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -635,7 +635,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Azucar Rubia'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 3000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -644,7 +644,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Chocolate en Polvo'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 2000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -653,7 +653,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Matcha en Polvo'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 1000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -662,7 +662,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Harina'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 8000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -671,7 +671,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Mantequilla'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 2000.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -680,7 +680,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Vaso 12oz'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 500.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -689,7 +689,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Tapa 12oz'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 500.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -698,7 +698,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Cafe en Grano Bolsa 250g'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 60.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo
@@ -707,7 +707,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO movimiento_inventario (id_insumo, id_usuario, tipo_movimiento, cantidad, motivo, fecha)
 SELECT (SELECT id_insumo FROM insumo WHERE nombre = 'Agua Embotellada 600ml'),
-       (SELECT id_usuario FROM usuario WHERE username = 'admin'),
+       (SELECT MIN(u.id_usuario) FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE r.nombre = 'ADMINISTRADOR'),
        'ENTRADA_COMPRA', 120.0000, 'Carga inicial de inventario', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
     SELECT 1 FROM movimiento_inventario m JOIN insumo i ON m.id_insumo = i.id_insumo

@@ -13,8 +13,10 @@ deben moverse allí, porque se ejecutarían en cada arranque.
 ## Requisitos antes de ejecutar
 
 1. La aplicación debe estar **detenida** (libera el archivo H2).
-2. Haber abierto la aplicación al menos una vez para que
-   `AdministradorInicial` cree el usuario **`admin` / `admin123`**.
+2. Haber abierto la aplicación al menos una vez y creado el administrador
+   en la pantalla **"Configuración inicial"** (el ERP no trae usuario por
+   defecto). Los movimientos de ejemplo se registran a nombre de ese
+   administrador.
 
 ## Cómo ejecutarlo
 
@@ -34,12 +36,12 @@ filas (usa `INSERT ... SELECT ... WHERE NOT EXISTS`).
 
 | Usuario | Contraseña | Rol | Puede |
 |---|---|---|---|
-| `admin` | `admin123` | ADMINISTRADOR | todo (ya existe) |
+| (el de la configuración inicial) | (la elegida) | ADMINISTRADOR | todo (ya existe) |
 | `cajero1` | `demo123` | CAJERO | consulta de catálogos |
 | `compras1` | `demo123` | COMPRAS | consulta de insumos |
 | `almacen1` | `demo123` | ALMACEN | **registrar merma y ajuste** de inventario |
 
-> Para probar **Mermas y Ajustes**, use `admin` o `almacen1`: el
+> Para probar **Mermas y Ajustes**, use el administrador o `almacen1`: el
 > `ADMINISTRADOR` es superusuario y `almacen1` tiene el rol `ALMACEN`
 > (matriz de permisos, doc 7 §27.2).
 
