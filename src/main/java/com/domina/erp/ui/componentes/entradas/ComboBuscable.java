@@ -259,9 +259,13 @@ public class ComboBuscable<T> implements Entrada<T> {
         if (campo.isDisabled() || campo.getScene() == null) {
             return;
         }
-        if (buscador != null && fuente.isEmpty()) {
+        if (buscador != null) {
+            // Con origen remoto se busca SIEMPRE al abrir. Antes solo se buscaba si la
+            // lista estaba vacía, pero con permitirVacio() la lista ya trae la opción
+            // vacía (null) y nunca se pedían los datos: solo se veía "Cliente
+            // ocasional" / "Todos los…". Además así aparecen los registros recién creados.
             buscarRemoto(consulta);
-        } else if (buscador == null) {
+        } else {
             filtrar(consulta);
         }
         Scene escena = campo.getScene();
