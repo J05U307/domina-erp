@@ -135,3 +135,58 @@
 .dm-documento__barra-cambios {
   -fx-effect: dropshadow(gaussian, -dm-sombra, 12, 0, 0, 2);
 }
+
+/* ---------- Caja: tarjeta de estado (PantallaCaja, doc 07 §8.3) ---------- */
+.dm-caja__tarjeta {
+  -fx-padding: 24px;
+}
+.dm-caja__icono {
+  -fx-background-color: -dm-primario-suave;
+  -fx-background-radius: 999px;
+}
+.dm-caja__icono .ikonli-font-icon { -fx-icon-color: -dm-primario; }
+.dm-caja__tarjeta--abierta .dm-caja__icono { -fx-background-color: -dm-exito-suave; }
+.dm-caja__tarjeta--abierta .dm-caja__icono .ikonli-font-icon { -fx-icon-color: -dm-exito; }
+.dm-caja__cambiar { -fx-font-size: 0.875em; -fx-font-weight: normal; }
+
+/* KPIs dentro de la tarjeta: planos (sin sombra) sobre la superficie alta. */
+.dm-caja__tarjeta .dm-kpi {
+  -fx-effect: null;
+  -fx-background-color: -dm-superficie-alta;
+  -fx-padding: 14px 16px;
+}
+.dm-caja__tarjeta .dm-kpi__valor { -fx-font-size: 1.6em; }
+
+/* Esperado en caja: el número que importa. */
+.dm-caja__tarjeta .dm-kpi.dm-caja__esperado {
+  -fx-background-color: -dm-exito-suave;
+  -fx-border-color: -dm-exito;
+  -fx-padding: 20px 24px;
+}
+.dm-caja__tarjeta .dm-caja__esperado .dm-kpi__icono { -fx-background-color: -dm-superficie; }
+.dm-caja__tarjeta .dm-caja__esperado .dm-kpi__titulo { -fx-text-fill: -dm-exito; -fx-font-weight: 600; }
+.dm-caja__tarjeta .dm-caja__esperado .dm-kpi__valor { -fx-font-size: 2.5em; -fx-text-fill: -dm-texto; }
+
+.dm-caja__otros {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-padding: 16px 20px;
+}
+.dm-caja__otros-total { -fx-font-size: 1.15em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+.dm-caja__monto { -fx-font-weight: 600; }
+
+.dm-caja__acciones {
+  -fx-border-color: -dm-borde transparent transparent transparent;
+  -fx-border-width: 1px 0 0 0;
+  -fx-padding: 16px 0 0 0;
+}
+.dm-caja__movimiento { -fx-padding: 6px 0; }
+.dm-caja__movimiento--separado {
+  -fx-border-color: transparent transparent -dm-borde transparent;
+  -fx-border-width: 0 0 1px 0;
+}
+.dm-caja__opcion { -fx-padding: 12px 16px; }
+/* Tarjeta "Caja" de Inicio */
+.dm-inicio__caja-monto { -fx-font-size: 1.9em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
