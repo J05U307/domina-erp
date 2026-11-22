@@ -254,7 +254,16 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
             }
         });
 
-        caja = new VBox();
+        // El modal mide lo que pide su contenido (no se estira hasta la altura
+        // de la ventana); solo se limita al alto disponible y entonces hace scroll.
+        caja = esDrawer() ? new VBox() : new VBox() {
+            @Override
+            protected double computeMaxHeight(double ancho) {
+                double limite = raiz.getHeight() - 2 * Tokens.ESPACIO_XXL;
+                double pref = prefHeight(ancho);
+                return limite > 0 ? Math.min(pref, limite) : pref;
+            }
+        };
         caja.getStyleClass().addAll("dm-overlay__caja", esDrawer() ? "dm-drawer" : "dm-modal");
         caja.setAccessibleText(titulo);
         caja.setMinWidth(0);
@@ -267,7 +276,6 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
         } else {
             caja.setPrefWidth(ancho);
             caja.setMaxWidth(ancho);
-            caja.maxHeightProperty().bind(raiz.heightProperty().subtract(2 * Tokens.ESPACIO_XXL));
             StackPane.setAlignment(caja, Pos.CENTER);
             StackPane.setMargin(caja, new Insets(0, Tokens.ESPACIO_LG, 0, Tokens.ESPACIO_LG));
         }

@@ -60,6 +60,9 @@
   -fx-background-radius: 6px;
   -fx-padding: 0.35em 0.6em;
   -fx-effect: dropshadow(gaussian, -dm-sombra, 10, 0, 0, 2);
+  /* Visible mientras el mouse siga encima (JavaFX lo oculta a los 5 s por defecto). */
+  -fx-show-duration: 3600s;
+  -fx-hide-delay: 100ms;
 }
 
 /* ===== Splash ===== */
