@@ -40,8 +40,17 @@ public final class ModalCambiarPassword {
         return Objects.equals(nueva, confirmacion) ? null : NO_COINCIDEN;
     }
 
-    /** Abre el modal para el usuario {@code idUsuario}. */
+    /** Abre el modal para el usuario {@code idUsuario} (el de la sesión). */
     public static void abrir(UsuarioController usuarioController, Long idUsuario) {
+        abrir(usuarioController, idUsuario, "Se usará la próxima vez que inicies sesión.");
+    }
+
+    /** Abre el modal para la cuenta de OTRO usuario (administración de usuarios, SEG-10). */
+    public static void abrirParaOtro(UsuarioController usuarioController, Long idUsuario, String username) {
+        abrir(usuarioController, idUsuario, "Para @" + username + ". La usará en su próximo inicio de sesión.");
+    }
+
+    private static void abrir(UsuarioController usuarioController, Long idUsuario, String subtitulo) {
         CampoFormulario<String> nueva = CampoFormulario.password("nueva", "Contraseña nueva")
                 .obligatorio()
                 .ayuda("Mínimo 6 caracteres.");
@@ -50,7 +59,7 @@ public final class ModalCambiarPassword {
         confirmar.validar(v -> validarConfirmacion(nueva.getValor(), v));
 
         ModalFormulario.<CambioPasswordRequest, Boolean>nuevo("Cambiar contraseña")
-                .subtitulo("Se usará la próxima vez que inicies sesión.")
+                .subtitulo(subtitulo)
                 .campo(nueva, confirmar)
                 .columnas(1)
                 .alias("passwordNueva", "nueva")
