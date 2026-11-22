@@ -7,6 +7,7 @@ import javafx.scene.layout.Priority;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntUnaryOperator;
 
 /**
  * Rejilla responsiva de tarjetas del tablero: 1 a 3 columnas iguales según
@@ -15,7 +16,7 @@ import java.util.List;
 final class RejillaDashboard extends GridPane {
 
     private final List<Node> nodos = new ArrayList<>();
-    private final List<Integer> anchos = new ArrayList<>();
+    private final List<IntUnaryOperator> anchos = new ArrayList<>();
     private int columnasActuales = -1;
 
     RejillaDashboard() {
@@ -26,8 +27,13 @@ final class RejillaDashboard extends GridPane {
     }
 
     void agregar(Node nodo, int ancho) {
+        agregar(nodo, columnas -> ancho);
+    }
+
+    /** Tarjeta cuyo ancho depende de las columnas actuales (p. ej. 2 de 3, pero 1 de 2). */
+    void agregar(Node nodo, IntUnaryOperator anchoSegunColumnas) {
         nodos.add(nodo);
-        anchos.add(ancho);
+        anchos.add(anchoSegunColumnas);
         // Una tarjeta oculta (managed=false) no debe dejar un hueco: se reubica sin ella.
         nodo.managedProperty().addListener((o, a, b) -> reubicar(true));
         reubicar(true);
@@ -53,7 +59,7 @@ final class RejillaDashboard extends GridPane {
         for (int i = 0; i < nodos.size(); i++) {
             if (nodos.get(i).isManaged()) {
                 visibles.add(nodos.get(i));
-                anchosVisibles.add(anchos.get(i));
+                anchosVisibles.add(anchos.get(i).applyAsInt(cols));
             }
         }
         List<CalculosDashboard.Celda> celdas = CalculosDashboard.ubicar(anchosVisibles, cols);

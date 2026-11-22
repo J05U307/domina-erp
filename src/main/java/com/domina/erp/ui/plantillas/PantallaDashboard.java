@@ -119,6 +119,16 @@ public abstract class PantallaDashboard extends PantallaBase {
         return tarjeta;
     }
 
+    /**
+     * Tarjeta propia cuyo ancho depende de las columnas de la rejilla (1 a 3),
+     * para que dos tarjetas compartan fila sin dejar hueco: p. ej.
+     * {@code cols -> cols >= 3 ? 2 : 1} junto a otra de una columna.
+     */
+    protected final Tarjeta agregar(Tarjeta tarjeta, java.util.function.IntUnaryOperator anchoSegunColumnas) {
+        rejilla.agregar(tarjeta, anchoSegunColumnas);
+        return tarjeta;
+    }
+
     /** Rango elegido ({@code null} sin selector o "Todas las fechas"). */
     protected final RangoFechas.Rango rangoActual() {
         return rango == null ? null : rango.getValor();
