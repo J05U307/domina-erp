@@ -12,8 +12,14 @@ package com.domina.erp.ui.shell;
  * @param soloBajoStock abrir solo los elementos con stock bajo
  * @param idCategoria   abrir solo los productos de esa categoría ({@code null} = sin filtro)
  * @param idInsumo      abrir Movimientos solo de ese insumo ({@code null} = todos)
+ * @param soloBorradores abrir Compras solo con las compras en borrador
  */
-public record FiltroInicial(boolean soloBajoStock, Long idCategoria, Long idInsumo) {
+public record FiltroInicial(boolean soloBajoStock, Long idCategoria, Long idInsumo, boolean soloBorradores) {
+
+    /** Constructor de las versiones anteriores (sin borradores). */
+    public FiltroInicial(boolean soloBajoStock, Long idCategoria, Long idInsumo) {
+        this(soloBajoStock, idCategoria, idInsumo, false);
+    }
 
     /** Constructor de las versiones anteriores (sin insumo). */
     public FiltroInicial(boolean soloBajoStock, Long idCategoria) {
@@ -33,5 +39,10 @@ public record FiltroInicial(boolean soloBajoStock, Long idCategoria, Long idInsu
     /** Abrir Productos filtrado por la categoría {@code id}. */
     public static FiltroInicial categoria(Long id) {
         return new FiltroInicial(false, id);
+    }
+
+    /** Abrir Compras filtrado por las compras en borrador. */
+    public static FiltroInicial comprasBorrador() {
+        return new FiltroInicial(false, null, null, true);
     }
 }

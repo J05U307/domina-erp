@@ -52,7 +52,7 @@ public enum PaginaMenu {
     // Compras
     PROVEEDORES("Compras", "Proveedores", Iconos.PROVEEDOR, List.of("ruc", "distribuidores"),
             Roles.ADMINISTRADOR, Roles.COMPRAS),
-    COMPRAS("Compras", "Registrar Compra", Iconos.COMPRA, List.of("orden", "factura", "abastecer"),
+    COMPRAS("Compras", "Compras", Iconos.COMPRA, List.of("orden", "factura", "abastecer"),
             Roles.ADMINISTRADOR, Roles.COMPRAS),
 
     // Clientes
