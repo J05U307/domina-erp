@@ -412,3 +412,22 @@ Medios de pago (3.2) no tiene HU en la semana 10.
 -   Backend (opcional): filtro de stock = 0 para el KPI "Sin stock".
 -   Cierre de la Fase 3 sin marcar: docs 8 y 11
     actualizados.
+
+## Fase 4 — Etapa 7: Clientes y proveedores (tarea 4.1, falta revisión visual)
+
+-   Backend en `com.domina.erp.terceros` (sin migración: `cliente` y
+    `proveedor` ya estaban en V1). Reglas: PERSONA exige nombres y
+    apellidos; EMPRESA, razón social; documento opcional y único. Filtros
+    con Specification (portables a PostgreSQL). Clientes: ADMINISTRADOR y
+    CAJERO; proveedores: ADMINISTRADOR y COMPRAS. Sin campo dirección (no
+    existe en BD).
+-   UI: `PantallaClientes`, `PantallaProveedores`, `FormularioCliente`
+    (Persona/Empresa), `ComboClientes` y `ComboProveedores` (en la galería).
+-   Consulta RENIEC/SUNAT con Factiliza (`terceros.consulta`): puerto
+    `ConsultaIdentidad`, adaptador HTTP, caché con TTL y modo sin token.
+    El token va en `FACTILIZA_TOKEN` o en `config/local.properties`
+    (ignorado por Git). Sin token el alta manual funciona igual.
+    Autocompletado al llegar a 8/11 dígitos o con el botón de buscar; no
+    pisa lo escrito a mano; muestra "SUNAT: ACTIVO · HABIDO".
+-   Portabilidad: `Guia_postgresql.md` (destino Supabase con varias cajas).
+-   345 pruebas en verde.
