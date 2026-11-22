@@ -65,7 +65,10 @@ public final class CampoArchivo implements Entrada<CampoArchivo.Adjunto> {
     private static final Logger log = LoggerFactory.getLogger(CampoArchivo.class);
     private static final PseudoClass ARRASTRANDO = PseudoClass.getPseudoClass("arrastrando");
     private static final PseudoClass DESHABILITADO = PseudoClass.getPseudoClass("deshabilitado");
+    private static final PseudoClass COMPACTO = PseudoClass.getPseudoClass("compacto");
     private static final double LADO_MINIATURA = 52;
+    /** Por debajo de este ancho los botones quedan solo con ícono (con tooltip) y los textos pasan a 2 líneas. */
+    static final double ANCHO_COMPACTO = 380;
 
     /**
      * Valor del campo.
@@ -101,6 +104,8 @@ public final class CampoArchivo implements Entrada<CampoArchivo.Adjunto> {
     private final VBox raiz = new VBox(Tokens.ESPACIO_XS);
     private final HBox zona = new HBox(Tokens.ESPACIO_MD);
     private final HBox tarjeta = new HBox(Tokens.ESPACIO_MD);
+    private final VBox info = new VBox(2);
+    private final HBox botones = new HBox(Tokens.ESPACIO_XS);
     private final StackPane miniatura = new StackPane();
     private final Label lblNombre = new Label();
     private final Label lblDetalle = new Label();
@@ -119,6 +124,7 @@ public final class CampoArchivo implements Entrada<CampoArchivo.Adjunto> {
     private Tarea<?> cargaMiniatura;
     private boolean errorExterno;
     private boolean errorLocal;
+    private boolean compacto;
 
     public CampoArchivo() {
         raiz.getStyleClass().add("dm-campo-archivo");
@@ -132,6 +138,16 @@ public final class CampoArchivo implements Entrada<CampoArchivo.Adjunto> {
         Label principal = new Label("Arrastra un archivo aquí o elígelo");
         principal.getStyleClass().add("dm-campo-archivo__titulo");
         lblAyuda.getStyleClass().addAll("texto-pequeno", "texto-muted");
+        // Nunca con "…": si no cabe en una línea, pasa a la siguiente.
+        for (Label l : List.of(principal, lblAyuda, lblDetalle)) {
+            l.setWrapText(true);
+            l.setMinHeight(Region.USE_PREF_SIZE);
+        }
+        // El nombre: hasta 2 líneas, con "…" al medio si es más largo (completo en el tooltip).
+        lblNombre.setWrapText(true);
+        lblNombre.setTextOverrun(javafx.scene.control.OverrunStyle.CENTER_ELLIPSIS);
+        lblNombre.maxHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.ceil(lblNombre.getFont().getSize() * 2.7), lblNombre.fontProperty()));
         VBox textos = new VBox(2, principal, lblAyuda);
         textos.setMinWidth(0);
         HBox.setHgrow(textos, Priority.ALWAYS);
@@ -156,11 +172,11 @@ public final class CampoArchivo implements Entrada<CampoArchivo.Adjunto> {
         lblNombre.getStyleClass().add("dm-campo-archivo__nombre");
         lblNombre.setMinWidth(0);
         lblDetalle.getStyleClass().addAll("texto-pequeno", "texto-muted");
-        VBox info = new VBox(2, lblNombre, lblDetalle);
+        info.getChildren().addAll(lblNombre, lblDetalle);
         info.setMinWidth(0);
         info.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(info, Priority.ALWAYS);
-        HBox botones = new HBox(Tokens.ESPACIO_XS, ver, cambiar, quitar);
+        botones.getChildren().addAll(ver, cambiar, quitar);
         botones.setAlignment(Pos.CENTER_RIGHT);
         botones.setMinWidth(Region.USE_PREF_SIZE);
         tarjeta.getChildren().addAll(miniatura, info, botones);
@@ -185,8 +201,44 @@ public final class CampoArchivo implements Entrada<CampoArchivo.Adjunto> {
             n.setOnDragDropped(this::alSoltar);
         }
         valor.addListener((o, a, b) -> pintar());
+        elegir.tooltip("Elegir archivo");
+        ver.tooltip("Ver archivo");
+        cambiar.tooltip("Cambiar archivo");
+        raiz.widthProperty().addListener((o, a, ancho) -> setCompacto(esCompacto(ancho.doubleValue())));
         actualizarAyuda();
         pintar();
+    }
+
+    /** ¿Con este ancho va en modo compacto? (lógica pura, para pruebas). */
+    static boolean esCompacto(double ancho) {
+        return ancho > 0 && ancho < ANCHO_COMPACTO;
+    }
+
+    /** Modo compacto: "Elegir archivo", "Ver" y "Cambiar" solo con ícono (el texto queda en el tooltip). */
+    private void setCompacto(boolean valor) {
+        if (valor == compacto) {
+            return;
+        }
+        compacto = valor;
+        javafx.scene.control.ContentDisplay modo = valor ? javafx.scene.control.ContentDisplay.GRAPHIC_ONLY
+                : javafx.scene.control.ContentDisplay.LEFT;
+        for (Boton b : List.of(elegir, ver, cambiar)) {
+            b.setContentDisplay(modo);
+        }
+        // Con archivo: los botones pasan bajo el nombre para que este no se parta letra a letra.
+        if (valor) {
+            tarjeta.getChildren().remove(botones);
+            info.getChildren().add(botones);
+            botones.setAlignment(Pos.CENTER_RIGHT);
+            botones.setMaxWidth(Double.MAX_VALUE);
+            tarjeta.setAlignment(Pos.TOP_LEFT);
+        } else {
+            info.getChildren().remove(botones);
+            tarjeta.getChildren().add(botones);
+            botones.setAlignment(Pos.CENTER_RIGHT);
+            tarjeta.setAlignment(Pos.CENTER_LEFT);
+        }
+        raiz.pseudoClassStateChanged(COMPACTO, valor);
     }
 
     // ------------------------------------------------------------------ configuración
@@ -288,6 +340,7 @@ public final class CampoArchivo implements Entrada<CampoArchivo.Adjunto> {
             return;
         }
         lblNombre.setText(a.nombre());
+        lblNombre.setTooltip(new javafx.scene.control.Tooltip(a.nombre()));
         TipoArchivo tipo = TipoArchivo.deNombre(a.nombre()).orElse(null);
         String detalle = tipo == null ? "Archivo" : tipo == TipoArchivo.PDF ? "PDF" : "Imagen " + tipo.extension().toUpperCase(Locale.ROOT);
         if (a.tamano() >= 0) {
