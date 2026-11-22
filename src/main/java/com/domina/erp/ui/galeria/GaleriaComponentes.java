@@ -230,9 +230,8 @@ public class GaleriaComponentes {
         registrar("pestanas", "Pestañas", this::seccionPestanas);
         registrar("estados", "Estados de pantalla", this::seccionEstados);
         registrar("overlays", "Overlays", this::seccionOverlays);
-        // PUNTO DE EXTENSIÓN (1.9):  registrar("tabla", "Tabla de datos", this::seccionTabla);
-        // PUNTO DE EXTENSIÓN (1.10): registrar("complejos", "Complejos", this::seccionComplejos);
-        // PUNTO DE EXTENSIÓN (1.11): registrar("plantillas", "Plantillas", this::seccionPlantillas);
+        registrar("complejos", "Complejos", this::seccionComplejos);
+        registrar("plantillas", "Plantillas (tabla, tarjetas…)", this::seccionPlantillas);
     }
 
     private void mostrar(String id) {
@@ -1033,5 +1032,58 @@ public class GaleriaComponentes {
         Boton conTooltip = Boton.secundario("Pasa el mouse").tooltip("Tooltip con los tokens del tema").atajo("Ctrl+N");
         s.fila("Popover y tooltip", popoverBtn, conTooltip);
         return s;
+    }
+
+    // ===== Complejos (1.10) =====
+
+    /** Línea de ejemplo para el EditorLineas. */
+    private record LineaEjemplo(String insumo, java.math.BigDecimal cantidad, String unidad) {
+    }
+
+    private SeccionGaleria seccionComplejos() {
+        var editor = new com.domina.erp.ui.componentes.complejos.EditorLineas<LineaEjemplo>()
+                .texto("Insumo", LineaEjemplo::insumo)
+                .cantidadEditable("Cantidad", LineaEjemplo::cantidad,
+                        (l, v) -> new LineaEjemplo(l.insumo(), v, l.unidad()), LineaEjemplo::unidad)
+                .conStepper(LineaEjemplo::cantidad, (l, v) -> new LineaEjemplo(l.insumo(), v, l.unidad()))
+                .totales(ls -> java.util.List.of(new com.domina.erp.ui.componentes.complejos.EditorLineas.Total(
+                        "Líneas", String.valueOf(ls.size()))))
+                .alto(260);
+        editor.setLineas(java.util.List.of(
+                new LineaEjemplo("Leche entera", new java.math.BigDecimal("0.25"), "L"),
+                new LineaEjemplo("Café en grano", new java.math.BigDecimal("18"), "g")));
+        var wizard = new com.domina.erp.ui.componentes.complejos.Wizard(java.util.List.of(
+                com.domina.erp.ui.componentes.complejos.Wizard.Paso.de("Contar", new Label("Cuenta el efectivo de la caja.")),
+                com.domina.erp.ui.componentes.complejos.Wizard.Paso.de("Revisar", new Label("Esperado vs contado.")),
+                com.domina.erp.ui.componentes.complejos.Wizard.Paso.de("Confirmar", new Label("Confirma el cierre."))))
+                .alFinalizar(() -> Toasts.exito("Asistente terminado"));
+        return SeccionGaleria.nueva("complejos", "Complejos",
+                        "EditorLineas (edición en celda, stepper, papelera con deshacer, totales) y Wizard por pasos. "
+                        + "VistaMaestroDetalle se ve en la sección Plantillas.")
+                .bloque("EditorLineas", editor.nodo())
+                .bloque("Wizard", wizard.nodo());
+    }
+
+    // ===== Plantillas (1.11): TablaDatos, ListaTarjetas, maestro-detalle, operación, dashboard =====
+
+    private SeccionGaleria seccionPlantillas() {
+        Pestanas p = new Pestanas();
+        p.agregar("Lista (TablaDatos)", marco(new com.domina.erp.ui.galeria.ejemplos.EjemploLista()));
+        p.agregar("Tarjetas", marco(new com.domina.erp.ui.galeria.ejemplos.EjemploTarjetas()));
+        p.agregar("Maestro-detalle", marco(new com.domina.erp.ui.galeria.ejemplos.EjemploMaestroDetalle()));
+        p.agregar("Operación", marco(new com.domina.erp.ui.galeria.ejemplos.EjemploOperacion()));
+        p.agregar("Dashboard", marco(new com.domina.erp.ui.galeria.ejemplos.EjemploDashboard()));
+        return SeccionGaleria.nueva("plantillas", "Plantillas de pantalla",
+                        "Una pantalla de ejemplo por plantilla, con datos ficticios en memoria.")
+                .agregar(p);
+    }
+
+    private static javafx.scene.Node marco(com.domina.erp.ui.plantillas.PantallaBase pantalla) {
+        javafx.scene.layout.StackPane marco = new javafx.scene.layout.StackPane(pantalla.vista());
+        marco.setPrefHeight(680);
+        marco.setMinHeight(680);
+        marco.getStyleClass().add("dm-galeria__marco");
+        pantalla.alMostrar();
+        return marco;
     }
 }

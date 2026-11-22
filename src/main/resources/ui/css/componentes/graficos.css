@@ -1,1 +1,156 @@
-/* componentes/graficos.css — estilos del grupo 'graficos' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+/* componentes/graficos.css — estilos del grupo 'graficos' (doc 12 · 05 y 09-2 §1.11). Solo tokens -dm-*, sin colores literales. */
+/* Gráficos de Graficos.java (LineChart, BarChart, PieChart) con la clase .dm-grafico. */
+
+.dm-grafico {
+  -fx-padding: 0;
+  -fx-background-color: transparent;
+}
+
+.dm-grafico .chart-content {
+  -fx-padding: 4px 4px 0 0;
+}
+
+/* Fondo y rejilla suaves: sin bordes duros */
+.dm-grafico .chart-plot-background {
+  -fx-background-color: transparent;
+}
+
+.dm-grafico .chart-vertical-grid-lines {
+  -fx-stroke: transparent;
+}
+
+.dm-grafico .chart-horizontal-grid-lines {
+  -fx-stroke: -dm-borde;
+  -fx-stroke-dash-array: 4 6;
+  -fx-stroke-width: 1px;
+}
+
+.dm-grafico .chart-vertical-zero-line,
+.dm-grafico .chart-horizontal-zero-line,
+.dm-grafico .chart-alternative-row-fill,
+.dm-grafico .chart-alternative-column-fill {
+  -fx-stroke: transparent;
+  -fx-fill: transparent;
+}
+
+.dm-grafico .axis {
+  -fx-tick-label-fill: -dm-texto-muted;
+  -fx-tick-label-font: 11px "Inter";
+  -fx-border-color: transparent;
+  -fx-tick-length: 0;
+}
+
+.dm-grafico .axis:bottom {
+  -fx-border-color: -dm-borde transparent transparent transparent;
+}
+
+.dm-grafico .axis-label {
+  -fx-text-fill: -dm-texto-muted;
+}
+
+/* Leyenda abajo, sin caja */
+.dm-grafico .chart-legend {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+  -fx-padding: 8px 0 0 0;
+}
+
+.dm-grafico .chart-legend-item {
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-font-size: 0.85em;
+}
+
+.dm-grafico .chart-legend-item-symbol {
+  -fx-background-radius: 4px;
+}
+
+/* ---------- Paleta de series: -dm-grafico-1..6 ---------- */
+.dm-grafico .default-color0.chart-series-line { -fx-stroke: -dm-grafico-1; }
+.dm-grafico .default-color1.chart-series-line { -fx-stroke: -dm-grafico-2; }
+.dm-grafico .default-color2.chart-series-line { -fx-stroke: -dm-grafico-3; }
+.dm-grafico .default-color3.chart-series-line { -fx-stroke: -dm-grafico-4; }
+.dm-grafico .default-color4.chart-series-line { -fx-stroke: -dm-grafico-5; }
+.dm-grafico .default-color5.chart-series-line { -fx-stroke: -dm-grafico-6; }
+
+.dm-grafico .chart-series-line {
+  -fx-stroke-width: 2.5px;
+  -fx-stroke-line-cap: round;
+  -fx-stroke-line-join: round;
+}
+
+.dm-grafico .default-color0.chart-line-symbol { -fx-background-color: -dm-grafico-1, -dm-superficie; }
+.dm-grafico .default-color1.chart-line-symbol { -fx-background-color: -dm-grafico-2, -dm-superficie; }
+.dm-grafico .default-color2.chart-line-symbol { -fx-background-color: -dm-grafico-3, -dm-superficie; }
+.dm-grafico .default-color3.chart-line-symbol { -fx-background-color: -dm-grafico-4, -dm-superficie; }
+.dm-grafico .default-color4.chart-line-symbol { -fx-background-color: -dm-grafico-5, -dm-superficie; }
+.dm-grafico .default-color5.chart-line-symbol { -fx-background-color: -dm-grafico-6, -dm-superficie; }
+
+.dm-grafico .chart-line-symbol {
+  -fx-background-insets: 0, 2px;
+  -fx-background-radius: 6px;
+  -fx-padding: 4px;
+}
+
+.dm-grafico .chart-line-symbol:hover {
+  -fx-scale-x: 1.5;
+  -fx-scale-y: 1.5;
+}
+
+.dm-grafico .default-color0.chart-bar { -fx-bar-fill: -dm-grafico-1; -fx-background-color: -dm-grafico-1; }
+.dm-grafico .default-color1.chart-bar { -fx-bar-fill: -dm-grafico-2; -fx-background-color: -dm-grafico-2; }
+.dm-grafico .default-color2.chart-bar { -fx-bar-fill: -dm-grafico-3; -fx-background-color: -dm-grafico-3; }
+.dm-grafico .default-color3.chart-bar { -fx-bar-fill: -dm-grafico-4; -fx-background-color: -dm-grafico-4; }
+.dm-grafico .default-color4.chart-bar { -fx-bar-fill: -dm-grafico-5; -fx-background-color: -dm-grafico-5; }
+.dm-grafico .default-color5.chart-bar { -fx-bar-fill: -dm-grafico-6; -fx-background-color: -dm-grafico-6; }
+
+.dm-grafico .chart-bar {
+  -fx-background-radius: 6px 6px 0 0;
+  -fx-background-insets: 0;
+  -fx-border-color: transparent;
+}
+
+.dm-grafico .chart-bar:hover {
+  -fx-opacity: 0.82;
+}
+
+/* Torta: porciones separadas por el color de la superficie */
+.dm-grafico .default-color0.chart-pie { -fx-pie-color: -dm-grafico-1; -fx-background-color: -dm-grafico-1; }
+.dm-grafico .default-color1.chart-pie { -fx-pie-color: -dm-grafico-2; -fx-background-color: -dm-grafico-2; }
+.dm-grafico .default-color2.chart-pie { -fx-pie-color: -dm-grafico-3; -fx-background-color: -dm-grafico-3; }
+.dm-grafico .default-color3.chart-pie { -fx-pie-color: -dm-grafico-4; -fx-background-color: -dm-grafico-4; }
+.dm-grafico .default-color4.chart-pie { -fx-pie-color: -dm-grafico-5; -fx-background-color: -dm-grafico-5; }
+.dm-grafico .default-color5.chart-pie { -fx-pie-color: -dm-grafico-6; -fx-background-color: -dm-grafico-6; }
+
+.dm-grafico .chart-pie {
+  -fx-border-color: -dm-superficie;
+  -fx-border-width: 2px;
+}
+
+.dm-grafico .chart-pie:hover {
+  -fx-opacity: 0.85;
+}
+
+.dm-grafico .chart-pie-label-line { -fx-stroke: transparent; }
+
+/* Símbolos de la leyenda (líneas, barras y torta) */
+.dm-grafico .chart-legend-item-symbol.default-color0 { -fx-background-color: -dm-grafico-1; }
+.dm-grafico .chart-legend-item-symbol.default-color1 { -fx-background-color: -dm-grafico-2; }
+.dm-grafico .chart-legend-item-symbol.default-color2 { -fx-background-color: -dm-grafico-3; }
+.dm-grafico .chart-legend-item-symbol.default-color3 { -fx-background-color: -dm-grafico-4; }
+.dm-grafico .chart-legend-item-symbol.default-color4 { -fx-background-color: -dm-grafico-5; }
+.dm-grafico .chart-legend-item-symbol.default-color5 { -fx-background-color: -dm-grafico-6; }
+
+.dm-grafico .chart-legend-item-symbol {
+  -fx-background-insets: 0;
+  -fx-background-radius: 4px;
+  -fx-padding: 5px;
+}
+
+/* Tooltip con el valor */
+.dm-grafico__tooltip {
+  -fx-background-color: -dm-texto;
+  -fx-text-fill: -dm-superficie;
+  -fx-background-radius: 6px;
+  -fx-padding: 6px 10px;
+  -fx-font-size: 0.85em;
+}

@@ -312,7 +312,8 @@ public final class VistaMaestroDetalle<M> {
         botonMas.setManaged(false);
     }
 
-    private void cancelar() {
+    /** Cancela la carga en curso (llamar desde {@code alOcultar} de la página). */
+    public void cancelar() {
         if (cargaEnCurso != null) {
             cargaEnCurso.cancelar();
             cargaEnCurso = null;

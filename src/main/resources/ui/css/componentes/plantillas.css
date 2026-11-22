@@ -1,1 +1,83 @@
-/* componentes/plantillas.css — estilos del grupo 'plantillas' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+/* componentes/plantillas.css — estilos del grupo 'plantillas' (doc 12 · 05 §7 y 07). Solo tokens -dm-*, sin colores literales. */
+/* El padding XL (24px) y la separación LG (16px) de la página se fijan en Java (Tokens) para que no dependan del CSS. */
+
+/* ---------- Página ---------- */
+.dm-pagina {
+  -fx-background-color: -dm-fondo;
+}
+
+.dm-pagina__scroll,
+.dm-pagina__scroll > .viewport {
+  -fx-background-color: -dm-fondo;
+}
+
+.dm-pagina__scroll > .viewport > * {
+  -fx-background-color: -dm-fondo;
+}
+
+/* Ícono junto al título del encabezado */
+.dm-pagina__icono {
+  -fx-background-color: -dm-primario-suave;
+  -fx-background-radius: 10px;
+}
+
+.dm-pagina__icono > .ikonli-font-icon {
+  -fx-icon-color: -dm-primario;
+}
+
+.dm-pagina .dm-encabezado {
+  -fx-padding: 0 0 4px 0;
+}
+
+/* Fila de KPIs */
+.dm-fila-kpis {
+  -fx-padding: 0;
+}
+
+/* Maestro-detalle: el split ocupa el alto restante */
+.dm-pagina__maestro-detalle {
+  -fx-background-color: transparent;
+}
+
+/* ---------- Operación (formulario guiado) ---------- */
+.dm-operacion__columnas {
+  -fx-max-width: 1120px;
+}
+
+/* Ancho máximo cómodo del formulario (Tokens.ANCHO_MAXIMO_FORMULARIO). */
+.dm-operacion__formulario {
+  -fx-max-width: 720px;
+  -fx-min-width: 380px;
+  -fx-padding: 24px;
+}
+
+.dm-operacion__vista-previa {
+  -fx-pref-width: 340px;
+  -fx-min-width: 280px;
+  -fx-max-width: 380px;
+  -fx-padding: 20px;
+  -fx-background-color: -dm-superficie-alta;
+}
+
+.dm-operacion__inferior {
+  -fx-pref-height: 320px;
+  -fx-min-height: 220px;
+}
+
+.dm-operacion__titulo-previa {
+  -fx-padding: 0 0 4px 0;
+}
+
+/* ---------- Tablero ---------- */
+.dm-tablero__rejilla {
+  -fx-padding: 0;
+}
+
+.dm-tablero__tarjeta {
+  -fx-padding: 20px;
+  -fx-spacing: 12px;
+}
+
+.dm-tablero__titulo {
+  -fx-text-fill: -dm-texto;
+}

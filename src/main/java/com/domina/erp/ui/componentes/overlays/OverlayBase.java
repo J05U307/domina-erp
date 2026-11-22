@@ -139,6 +139,14 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
 
     // -------------------------------------------------------------- estado
 
+    /**
+     * ¿Hay algún modal, drawer o confirmación abierto? Lo usa {@code Atajos}
+     * para no disparar atajos de página detrás de un overlay. Solo hilo de UI.
+     */
+    public static boolean hayAbiertos() {
+        return PilaOverlays.hayAbiertos();
+    }
+
     public boolean estaAbierto() {
         return abierto && !cerrando;
     }

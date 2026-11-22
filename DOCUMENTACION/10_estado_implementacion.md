@@ -256,3 +256,35 @@ Rama de trabajo: `refactor/frontend-javafx`.
 -   **0.8** `DOCUMENTACION/Guia_ejecucion.md`. Pendiente del equipo:
     probar en Windows y verificar `java -version` en una PC de la
     universidad.
+
+## Fase 1 — Sistema de diseño y componentes (terminada)
+
+-   **1.1** Tokens `-dm-*` claro/oscuro con puente a las variables de
+    AtlantaFX; `base.css`, `utilidades.css`. `componentes.css` importa
+    un archivo por grupo (`css/componentes/<grupo>.css`). Ajustes de
+    contraste: `-dm-texto-muted` claro `#7E6958`, `-dm-advertencia`
+    claro `#A86C12`; tokens extra: `superficie-hundida`,
+    `primario-anillo`, `peligro-hover`, `sidebar-activo/borde`,
+    `sombra-fuerte`, `esqueleto`, `grafico-1..6`.
+-   **1.2** `Tokens`, `Iconos`, `Duraciones`, `Movimiento`.
+-   **1.3** Galería (`--galeria`, inicia sesión como admin) con todas
+    las secciones; modo de capturas `--galeria.capturar=/carpeta`.
+-   **1.4–1.7** Básicos, entradas, bloques y estados con su CSS.
+    `ComboBuscable` es propio (no ControlsFX).
+-   **1.8** Overlays apilables propios (no `ModalPane`): `Modal`,
+    `Drawer`, `ModalFormulario<Q,R>`, `Confirmacion`, `Toasts`;
+    `Errores` usa toasts.
+-   **1.9** `TablaDatos` (resaltar por id: `recargarYResaltarId`).
+-   **1.10** `ListaTarjetas`, `EditorLineas` (setters
+    `BiFunction<T,V,T>` para records), `VistaMaestroDetalle`, `Wizard`.
+-   **1.11** Plantillas `PantallaBase`, `PantallaLista`,
+    `PantallaTarjetas`, `PantallaMaestroDetalle`, `PantallaOperacion<R>`,
+    `PantallaDashboard` (+ `Graficos`), `ui.shell.PantallaModulo` nueva,
+    `ConParametro`, `Atajos` mínimo. Ejemplos en `ui.galeria.ejemplos`
+    (lista: 80 líneas).
+-   **1.12** 209 pruebas en verde; sin colores literales fuera de
+    `tokens-*.css`. Pendiente de revisión visual por el equipo
+    (Windows y Linux). Detalles cosméticos anotados: modales altos con
+    pocos campos, texto del toast un poco arriba del ícono, segmentado
+    a todo el ancho en formularios, título del `EncabezadoPagina` sin
+    subtítulo alineado arriba.
