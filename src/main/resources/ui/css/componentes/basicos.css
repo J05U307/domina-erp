@@ -1,1 +1,401 @@
 /* componentes/basicos.css — estilos del grupo 'basicos' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+
+/* ---------- Íconos ---------- */
+.dm-icono {
+  -fx-icon-color: -dm-texto-secundario;
+}
+
+/* ---------- Botón ---------- */
+.button.dm-boton {
+  -color-button-bg: -dm-superficie;
+  -color-button-fg: -dm-texto;
+  -fx-background-color: -dm-superficie;
+  -fx-background-insets: 0;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-width: 1px;
+  -fx-border-radius: 10px;
+  -fx-border-insets: 0;
+  -fx-text-fill: -dm-texto;
+  -fx-font-weight: 600;
+  -fx-padding: 0 1.15em;
+  -fx-min-height: 40px;
+  -fx-pref-height: 40px;
+  -fx-max-height: 40px;
+  -fx-graphic-text-gap: 8px;
+  -fx-alignment: CENTER;
+  -fx-cursor: hand;
+  -fx-effect: none;
+  transition: -fx-background-color 120ms ease-out, -fx-border-color 120ms ease-out;
+}
+
+.button.dm-boton .dm-icono,
+.button.dm-boton .ikonli-font-icon {
+  -fx-icon-color: -dm-texto;
+}
+
+.button.dm-boton:hover {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-border-color: -dm-texto-muted;
+}
+
+.button.dm-boton:armed,
+.button.dm-boton:pressed {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-border-color: -dm-texto-muted;
+  -fx-scale-x: 0.98;
+  -fx-scale-y: 0.98;
+}
+
+.button.dm-boton:focused {
+  -fx-border-color: -dm-primario;
+  -fx-effect: dropshadow(gaussian, -dm-primario-anillo, 6, 0.55, 0, 0);
+}
+
+.button.dm-boton:disabled {
+  -fx-opacity: 0.45;
+  -fx-cursor: default;
+  -fx-effect: none;
+}
+
+/* Variantes */
+.button.dm-boton--primario {
+  -color-button-fg: -dm-texto-sobre-primario;
+  -fx-background-color: -dm-primario;
+  -fx-border-color: -dm-primario;
+  -fx-text-fill: -dm-texto-sobre-primario;
+}
+.button.dm-boton--primario .dm-icono,
+.button.dm-boton--primario .ikonli-font-icon {
+  -fx-icon-color: -dm-texto-sobre-primario;
+}
+.button.dm-boton--primario:hover {
+  -fx-background-color: -dm-primario-hover;
+  -fx-border-color: -dm-primario-hover;
+}
+.button.dm-boton--primario:armed,
+.button.dm-boton--primario:pressed {
+  -fx-background-color: -dm-primario-presionado;
+  -fx-border-color: -dm-primario-presionado;
+}
+.button.dm-boton--primario:focused {
+  -fx-border-color: -dm-primario-presionado;
+}
+
+.button.dm-boton--secundario {
+  -fx-background-color: -dm-superficie;
+  -fx-border-color: -dm-borde-fuerte;
+}
+
+.button.dm-boton--fantasma {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+  -fx-text-fill: -dm-texto-secundario;
+}
+.button.dm-boton--fantasma .dm-icono,
+.button.dm-boton--fantasma .ikonli-font-icon {
+  -fx-icon-color: -dm-texto-secundario;
+}
+.button.dm-boton--fantasma:hover {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-border-color: transparent;
+}
+.button.dm-boton--fantasma:armed,
+.button.dm-boton--fantasma:pressed {
+  -fx-background-color: -dm-borde;
+  -fx-border-color: transparent;
+}
+.button.dm-boton--fantasma:focused {
+  -fx-border-color: -dm-primario;
+}
+
+.button.dm-boton--peligro {
+  -color-button-fg: -dm-texto-sobre-primario;
+  -fx-background-color: -dm-peligro;
+  -fx-border-color: -dm-peligro;
+  -fx-text-fill: -dm-texto-sobre-primario;
+}
+.button.dm-boton--peligro .dm-icono,
+.button.dm-boton--peligro .ikonli-font-icon {
+  -fx-icon-color: -dm-texto-sobre-primario;
+}
+.button.dm-boton--peligro:hover {
+  -fx-background-color: -dm-peligro-hover;
+  -fx-border-color: -dm-peligro-hover;
+}
+.button.dm-boton--peligro:armed,
+.button.dm-boton--peligro:pressed {
+  -fx-background-color: derive(-dm-peligro, -14%);
+  -fx-border-color: derive(-dm-peligro, -14%);
+}
+.button.dm-boton--peligro:focused {
+  -fx-border-color: -dm-peligro;
+  -fx-effect: dropshadow(gaussian, -dm-peligro-suave, 6, 0.7, 0, 0);
+}
+
+.button.dm-boton--exito {
+  -color-button-fg: -dm-texto-sobre-primario;
+  -fx-background-color: -dm-exito;
+  -fx-border-color: -dm-exito;
+  -fx-text-fill: -dm-texto-sobre-primario;
+}
+.button.dm-boton--exito .dm-icono,
+.button.dm-boton--exito .ikonli-font-icon {
+  -fx-icon-color: -dm-texto-sobre-primario;
+}
+.button.dm-boton--exito:hover {
+  -fx-background-color: derive(-dm-exito, 12%);
+  -fx-border-color: derive(-dm-exito, 12%);
+}
+.button.dm-boton--exito:armed,
+.button.dm-boton--exito:pressed {
+  -fx-background-color: derive(-dm-exito, -14%);
+  -fx-border-color: derive(-dm-exito, -14%);
+}
+.button.dm-boton--exito:focused {
+  -fx-border-color: -dm-exito;
+  -fx-effect: dropshadow(gaussian, -dm-exito-suave, 6, 0.7, 0, 0);
+}
+
+/* Tamaños */
+.button.dm-boton--sm {
+  -fx-min-height: 32px;
+  -fx-pref-height: 32px;
+  -fx-max-height: 32px;
+  -fx-padding: 0 0.85em;
+  -fx-font-size: 0.9em;
+  -fx-background-radius: 8px;
+  -fx-border-radius: 8px;
+}
+.button.dm-boton--lg {
+  -fx-min-height: 48px;
+  -fx-pref-height: 48px;
+  -fx-max-height: 48px;
+  -fx-padding: 0 1.6em;
+  -fx-font-size: 1.07em;
+}
+
+/* Solo ícono, circular */
+.button.dm-boton--icono {
+  -fx-min-width: 36px;
+  -fx-pref-width: 36px;
+  -fx-max-width: 36px;
+  -fx-min-height: 36px;
+  -fx-pref-height: 36px;
+  -fx-max-height: 36px;
+  -fx-padding: 0;
+  -fx-background-radius: 999px;
+  -fx-border-radius: 999px;
+}
+.button.dm-boton--icono.dm-boton--sm {
+  -fx-min-width: 28px;
+  -fx-pref-width: 28px;
+  -fx-max-width: 28px;
+  -fx-min-height: 28px;
+  -fx-pref-height: 28px;
+  -fx-max-height: 28px;
+}
+.button.dm-boton--icono.dm-boton--lg {
+  -fx-min-width: 44px;
+  -fx-pref-width: 44px;
+  -fx-max-width: 44px;
+  -fx-min-height: 44px;
+  -fx-pref-height: 44px;
+  -fx-max-height: 44px;
+}
+
+/* Cargando: queda con el spinner, sin verse apagado */
+.button.dm-boton:cargando,
+.button.dm-boton:cargando:disabled {
+  -fx-opacity: 0.9;
+  -fx-cursor: default;
+}
+.dm-boton__spinner {
+  -fx-padding: 0;
+}
+.progress-indicator.dm-boton__spinner:indeterminate .segment {
+  -fx-background-color: -dm-texto-sobre-primario;
+}
+.button.dm-boton--secundario .progress-indicator.dm-boton__spinner:indeterminate .segment,
+.button.dm-boton--fantasma .progress-indicator.dm-boton__spinner:indeterminate .segment {
+  -fx-background-color: -dm-primario;
+}
+
+/* ---------- Badge ---------- */
+.label.dm-badge {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 6px;
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-font-size: 0.8em;
+  -fx-font-weight: 500;
+  -fx-padding: 0.15em 0.65em;
+  -fx-min-height: 22px;
+  -fx-alignment: CENTER;
+  -fx-graphic-text-gap: 4px;
+}
+.dm-badge .dm-icono { -fx-icon-color: -dm-texto-secundario; }
+
+.label.dm-badge--neutro {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 6px;
+  -fx-text-fill: -dm-texto-secundario;
+}
+.label.dm-badge--primario { -fx-background-color: -dm-primario-suave; -fx-text-fill: -dm-primario; }
+.label.dm-badge--exito { -fx-background-color: -dm-exito-suave; -fx-text-fill: -dm-exito; }
+.label.dm-badge--advertencia { -fx-background-color: -dm-advertencia-suave; -fx-text-fill: -dm-advertencia; }
+.label.dm-badge--peligro { -fx-background-color: -dm-peligro-suave; -fx-text-fill: -dm-peligro; }
+.label.dm-badge--info { -fx-background-color: -dm-info-suave; -fx-text-fill: -dm-info; }
+
+.dm-badge--primario .dm-icono { -fx-icon-color: -dm-primario; }
+.dm-badge--exito .dm-icono { -fx-icon-color: -dm-exito; }
+.dm-badge--advertencia .dm-icono { -fx-icon-color: -dm-advertencia; }
+.dm-badge--peligro .dm-icono { -fx-icon-color: -dm-peligro; }
+.dm-badge--info .dm-icono { -fx-icon-color: -dm-info; }
+
+.label.dm-estado-badge {
+  transition: -fx-background-color 120ms ease-out;
+}
+
+/* ---------- Avatar ---------- */
+.dm-avatar {
+  -fx-background-radius: 999px;
+  -fx-alignment: CENTER;
+  -fx-pref-width: 36px;
+  -fx-pref-height: 36px;
+  -fx-background-color: -dm-primario-suave;
+}
+.dm-avatar__texto {
+  -fx-font-weight: bold;
+  -fx-font-size: 0.9em;
+  -fx-text-fill: -dm-primario;
+}
+.dm-avatar--sm { -fx-pref-width: 28px; -fx-pref-height: 28px; }
+.dm-avatar--sm .dm-avatar__texto { -fx-font-size: 0.75em; }
+.dm-avatar--md { -fx-pref-width: 36px; -fx-pref-height: 36px; }
+.dm-avatar--lg { -fx-pref-width: 48px; -fx-pref-height: 48px; }
+.dm-avatar--lg .dm-avatar__texto { -fx-font-size: 1.2em; }
+
+.dm-avatar--c0 { -fx-background-color: -dm-primario-suave; }
+.dm-avatar--c0 .dm-avatar__texto { -fx-text-fill: -dm-primario; }
+.dm-avatar--c1 { -fx-background-color: -dm-exito-suave; }
+.dm-avatar--c1 .dm-avatar__texto { -fx-text-fill: -dm-exito; }
+.dm-avatar--c2 { -fx-background-color: -dm-advertencia-suave; }
+.dm-avatar--c2 .dm-avatar__texto { -fx-text-fill: -dm-advertencia; }
+.dm-avatar--c3 { -fx-background-color: -dm-peligro-suave; }
+.dm-avatar--c3 .dm-avatar__texto { -fx-text-fill: -dm-peligro; }
+.dm-avatar--c4 { -fx-background-color: -dm-info-suave; }
+.dm-avatar--c4 .dm-avatar__texto { -fx-text-fill: -dm-info; }
+.dm-avatar--c5 { -fx-background-color: -dm-superficie-hundida; }
+.dm-avatar--c5 .dm-avatar__texto { -fx-text-fill: -dm-texto-secundario; }
+
+/* ---------- Chip ---------- */
+.dm-chip {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 6px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 6px;
+  -fx-padding: 0 4px 0 10px;
+  -fx-min-height: 26px;
+  -fx-alignment: CENTER_LEFT;
+}
+.dm-chip__texto {
+  -fx-font-size: 0.85em;
+  -fx-font-weight: 500;
+  -fx-text-fill: -dm-texto-secundario;
+}
+.dm-chip__cerrar {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-background-radius: 999px;
+  -fx-border-width: 0;
+  -fx-padding: 3px;
+  -fx-min-width: 20px;
+  -fx-min-height: 20px;
+  -fx-cursor: hand;
+}
+.dm-chip__cerrar .dm-icono { -fx-icon-color: -dm-texto-muted; }
+.dm-chip__cerrar:hover { -fx-background-color: -dm-borde; }
+.dm-chip__cerrar:hover .dm-icono { -fx-icon-color: -dm-texto; }
+.dm-chip__cerrar:focused { -fx-background-color: -dm-borde; }
+.dm-chip--activo {
+  -fx-background-color: -dm-primario-suave;
+  -fx-border-color: -dm-primario;
+}
+.dm-chip--activo .dm-chip__texto { -fx-text-fill: -dm-primario; }
+
+/* ---------- Switch ---------- */
+.toggle-switch.dm-switch > .thumb-area {
+  -fx-background-color: -dm-borde-fuerte, -dm-superficie-hundida;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 999px;
+  -fx-padding: 0.8em 1.35em;
+}
+.toggle-switch.dm-switch > .thumb {
+  -fx-background-color: -dm-superficie;
+  -fx-background-insets: 2px;
+  -fx-background-radius: 999px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra, 3, 0, 0, 1);
+  -fx-opacity: 1;
+  -fx-padding: 0.8em;
+}
+.toggle-switch.dm-switch:selected > .thumb-area {
+  -fx-background-color: -dm-primario, -dm-primario;
+}
+.toggle-switch.dm-switch:selected > .thumb {
+  -fx-background-color: -dm-texto-sobre-primario;
+}
+.toggle-switch.dm-switch:focused > .thumb-area {
+  -fx-background-color: -dm-primario, -dm-superficie-hundida;
+}
+.toggle-switch.dm-switch:selected:focused > .thumb-area {
+  -fx-background-color: -dm-primario-anillo, -dm-primario;
+  -fx-background-insets: -2px, 0;
+  -fx-background-radius: 999px, 999px;
+}
+.toggle-switch.dm-switch > .label-container > .label {
+  -fx-text-fill: -dm-texto;
+}
+.toggle-switch.dm-switch:disabled { -fx-opacity: 0.45; }
+
+/* ---------- Enlace ---------- */
+.hyperlink.dm-enlace {
+  -fx-text-fill: -dm-primario;
+  -fx-font-weight: 600;
+  -fx-padding: 0;
+  -fx-border-width: 0;
+  -fx-underline: false;
+  -fx-cursor: hand;
+}
+.hyperlink.dm-enlace:hover,
+.hyperlink.dm-enlace:focused {
+  -fx-text-fill: -dm-primario-hover;
+  -fx-underline: true;
+}
+.hyperlink.dm-enlace:visited { -fx-text-fill: -dm-primario; }
+
+/* ---------- Check ---------- */
+.check-box.dm-check {
+  -fx-text-fill: -dm-texto;
+}
+.check-box.dm-check > .box {
+  -fx-background-color: -dm-borde-fuerte, -dm-superficie;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 6px, 5px;
+  -fx-padding: 3px 4px;
+}
+.check-box.dm-check > .box:hover {
+  -fx-background-color: -dm-texto-muted, -dm-superficie-alta;
+}
+.check-box.dm-check:selected > .box {
+  -fx-background-color: -dm-primario, -dm-primario;
+}
+.check-box.dm-check:selected > .box > .mark {
+  -fx-background-color: -dm-texto-sobre-primario;
+}
+.check-box.dm-check:focused > .box {
+  -fx-background-color: -dm-primario, -dm-superficie;
+}
+.check-box.dm-check:selected:focused > .box {
+  -fx-background-color: -dm-primario-presionado, -dm-primario;
+}

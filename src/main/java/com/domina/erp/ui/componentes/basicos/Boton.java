@@ -117,8 +117,9 @@ public class Boton extends Button {
             }
             ProgressIndicator spinner = new ProgressIndicator();
             spinner.getStyleClass().add("dm-boton__spinner");
-            spinner.setPrefSize(16, 16);
-            spinner.setMaxSize(16, 16);
+            spinner.setPrefSize(22, 22);
+            spinner.setMaxSize(22, 22);
+            spinner.setMinSize(22, 22);
             setGraphic(spinner);
             setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
             setDisable(true);

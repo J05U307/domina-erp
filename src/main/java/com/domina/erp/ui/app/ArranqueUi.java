@@ -1,5 +1,6 @@
 package com.domina.erp.ui.app;
 
+import com.domina.erp.ui.galeria.GaleriaComponentes;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
@@ -19,6 +20,10 @@ public class ArranqueUi {
     }
 
     void mostrarPrimeraPantalla(RaizApp raiz, boolean galeria) {
+        if (galeria) {
+            raiz.mostrarContenido(ctx.getBean(GaleriaComponentes.class).vista());
+            return;
+        }
         raiz.mostrarContenido(ctx.getBean(PruebaHumo.class).vista());
     }
 }

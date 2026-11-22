@@ -16,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -54,7 +55,7 @@ public final class BarraFiltros {
     }
 
     private final VBox raiz = new VBox(Tokens.ESPACIO_SM);
-    private final HBox fila1 = new HBox(Tokens.ESPACIO_SM);
+    private final FlowPane fila1 = new FlowPane(Tokens.ESPACIO_SM, Tokens.ESPACIO_SM);
     private final HBox fila2 = new HBox(Tokens.ESPACIO_SM);
     private final HBox chips = new HBox(Tokens.ESPACIO_SM);
     private final Hyperlink limpiar = new Hyperlink("Limpiar filtros");
@@ -70,6 +71,7 @@ public final class BarraFiltros {
     private BarraFiltros() {
         raiz.getStyleClass().add("dm-barra-filtros");
         fila1.setAlignment(Pos.CENTER_LEFT);
+        fila1.setRowValignment(javafx.geometry.VPos.CENTER);
         fila2.setAlignment(Pos.CENTER_LEFT);
         fila2.getStyleClass().add("dm-barra-filtros__activos");
         chips.setAlignment(Pos.CENTER_LEFT);
@@ -88,7 +90,7 @@ public final class BarraFiltros {
 
     public BarraFiltros busqueda(String placeholder) {
         busqueda = new CampoBusqueda(placeholder);
-        HBox.setHgrow(busqueda.nodo(), Priority.ALWAYS);
+        ((Region) busqueda.nodo()).setPrefWidth(320);
         ((Region) busqueda.nodo()).setMaxWidth(420);
         ((Region) busqueda.nodo()).setMinWidth(200);
         busqueda.textoBuscadoProperty().addListener((o, a, b) -> emitir());
@@ -240,6 +242,9 @@ public final class BarraFiltros {
 
     private void registrar(Definicion d) {
         definiciones.put(d.clave(), d);
+        if (d.nodo() instanceof Region r) {
+            r.setMinWidth(Region.USE_PREF_SIZE);
+        }
         d.entrada().valorProperty().addListener((o, a, b) -> emitir());
         reordenar();
     }
@@ -262,6 +267,7 @@ public final class BarraFiltros {
             pop.setDetachable(false);
             Button mas = new Button("Más filtros", Iconos.crear(Iconos.FILTRO));
             mas.getStyleClass().addAll("dm-boton", "dm-boton--secundario");
+            mas.setMinWidth(Region.USE_PREF_SIZE);
             mas.setOnAction(e -> pop.show(mas));
             fila1.getChildren().add(mas);
         }

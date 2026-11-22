@@ -1,1 +1,381 @@
 /* componentes/entradas.css — estilos del grupo 'entradas' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+
+/* ---------- Campo base (.dm-campo): texto, número, búsqueda, password ---------- */
+.text-input.dm-campo {
+  -fx-background-color: -dm-borde-fuerte, -dm-superficie;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 10px, 9px;
+  -fx-text-fill: -dm-texto;
+  -fx-prompt-text-fill: -dm-texto-muted;
+  -fx-highlight-fill: -dm-primario-anillo;
+  -fx-highlight-text-fill: -dm-texto;
+  -fx-padding: 0 12px;
+  -fx-cursor: text;
+}
+.text-field.dm-campo {
+  -fx-min-height: 40px;
+  -fx-pref-height: 40px;
+  -fx-max-height: 40px;
+}
+.text-input.dm-campo:hover {
+  -fx-background-color: -dm-texto-muted, -dm-superficie;
+}
+.text-input.dm-campo:focused {
+  -fx-background-color: -dm-primario-anillo, -dm-primario, -dm-superficie;
+  -fx-background-insets: -3px, 0, 1px;
+  -fx-background-radius: 13px, 10px, 9px;
+  -fx-prompt-text-fill: -dm-texto-muted;
+}
+.text-input.dm-campo:error {
+  -fx-background-color: -dm-peligro, -dm-superficie;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 10px, 9px;
+}
+.text-input.dm-campo:error:focused {
+  -fx-background-color: -dm-peligro-suave, -dm-peligro, -dm-superficie;
+  -fx-background-insets: -3px, 0, 1px;
+  -fx-background-radius: 13px, 10px, 9px;
+}
+.text-input.dm-campo:disabled {
+  -fx-opacity: 0.55;
+  -fx-background-color: -dm-borde, -dm-superficie-hundida;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 10px, 9px;
+}
+.text-input.dm-campo:readonly {
+  -fx-background-color: -dm-borde, -dm-superficie-alta;
+  -fx-background-insets: 0, 1px;
+}
+
+/* Área de texto */
+.text-area.dm-campo {
+  -fx-padding: 0;
+}
+.text-area.dm-campo .content {
+  -fx-padding: 0.6em 0.85em;
+  -fx-background-color: transparent;
+}
+.text-area.dm-campo > .scroll-pane,
+.text-area.dm-campo > .scroll-pane > .viewport {
+  -fx-background-color: transparent;
+}
+
+/* Campos con nodo a la izquierda/derecha (prefijo, sufijo, acciones) */
+.custom-text-field.dm-campo:left-node-visible {
+  -fx-padding: 0 12px 0 0;
+}
+.custom-text-field.dm-campo:right-node-visible {
+  -fx-padding: 0 0 0 12px;
+}
+.custom-text-field.dm-campo:left-node-visible:right-node-visible {
+  -fx-padding: 0;
+}
+.custom-text-field.dm-campo .left-pane {
+  -fx-padding: 0 6px 0 12px;
+}
+.custom-text-field.dm-campo .right-pane {
+  -fx-padding: 0 12px 0 6px;
+}
+.custom-text-field.dm-campo .dm-icono {
+  -fx-icon-color: -dm-texto-muted;
+}
+.custom-text-field.dm-campo:focused .left-pane .dm-icono {
+  -fx-icon-color: -dm-primario;
+}
+.custom-text-field.dm-campo:error .dm-icono {
+  -fx-icon-color: -dm-peligro;
+}
+
+.dm-campo__prefijo,
+.dm-campo__sufijo {
+  -fx-text-fill: -dm-texto-muted;
+  -fx-font-weight: 600;
+}
+.dm-campo__contador {
+  -fx-text-fill: -dm-texto-muted;
+  -fx-font-size: 0.8em;
+}
+.dm-campo__accion {
+  -fx-icon-color: -dm-texto-muted;
+  -fx-cursor: hand;
+}
+.dm-campo__accion:hover {
+  -fx-icon-color: -dm-texto;
+}
+.custom-text-field.dm-campo .dm-campo__accion {
+  -fx-icon-color: -dm-texto-muted;
+}
+.custom-text-field.dm-campo .dm-campo__accion:hover {
+  -fx-icon-color: -dm-texto;
+}
+
+.dm-campo--numero,
+.dm-campo--moneda,
+.dm-campo--cantidad {
+  -fx-alignment: CENTER-RIGHT;
+}
+
+/* ---------- Combos (ComboEnum, tamaño del paginador, fecha) ---------- */
+.combo-box-base.dm-campo {
+  -fx-background-color: -dm-borde-fuerte, -dm-superficie;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 10px, 9px;
+  -fx-min-height: 40px;
+  -fx-pref-height: 40px;
+  -fx-max-height: 40px;
+  -fx-cursor: hand;
+}
+.combo-box-base.dm-campo:hover {
+  -fx-background-color: -dm-texto-muted, -dm-superficie;
+}
+.combo-box-base.dm-campo:focused {
+  -fx-background-color: -dm-primario-anillo, -dm-primario, -dm-superficie;
+  -fx-background-insets: -3px, 0, 1px;
+  -fx-background-radius: 13px, 10px, 9px;
+}
+.combo-box-base.dm-campo:error {
+  -fx-background-color: -dm-peligro, -dm-superficie;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 10px, 9px;
+}
+.combo-box-base.dm-campo:error:focused {
+  -fx-background-color: -dm-peligro-suave, -dm-peligro, -dm-superficie;
+  -fx-background-insets: -3px, 0, 1px;
+  -fx-background-radius: 13px, 10px, 9px;
+}
+.combo-box-base.dm-campo:disabled {
+  -fx-opacity: 0.55;
+  -fx-background-color: -dm-borde, -dm-superficie-hundida;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 10px, 9px;
+}
+.combo-box.dm-campo > .list-cell {
+  -fx-background-color: transparent;
+  -fx-padding: 0 0 0 12px;
+  -fx-text-fill: -dm-texto;
+}
+.combo-box-base.dm-campo > .arrow-button {
+  -fx-padding: 0 12px 0 4px;
+  -fx-background-color: transparent;
+}
+.combo-box-base.dm-campo > .arrow-button > .arrow {
+  -fx-shape: "M5.6 10 L7 8.6 L12 13.6 L17 8.6 L18.4 10 L12 16.4 Z";
+  -fx-scale-shape: false;
+  -fx-background-color: -dm-texto-muted;
+}
+.combo-box-base.dm-campo:focused > .arrow-button > .arrow {
+  -fx-background-color: -dm-primario;
+}
+.combo-box-base.dm-campo.date-picker > .text-field {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-padding: 0 0 0 12px;
+  -fx-min-height: 38px;
+  -fx-pref-height: 38px;
+  -fx-max-height: 38px;
+}
+.combo-box-base.dm-campo.date-picker > .arrow-button > .arrow {
+  -fx-shape: "M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V10h16v11zm0-13H4V5h16v3z";
+  -fx-scale-shape: true;
+  -fx-padding: 0.416667em;
+  -fx-background-color: -dm-texto-muted;
+}
+.dm-paginador__tamano {
+  -fx-min-height: 32px;
+  -fx-pref-height: 32px;
+  -fx-max-height: 32px;
+  -fx-font-size: 0.9em;
+}
+.combo-box-base.dm-paginador__tamano {
+  -fx-min-height: 32px;
+  -fx-pref-height: 32px;
+  -fx-max-height: 32px;
+}
+
+/* Lista desplegable de ComboBox / DatePicker (popup nativo de JavaFX) */
+.combo-box-popup > .list-view {
+  -fx-background-color: -dm-borde-fuerte, -dm-superficie;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 10px, 9px;
+  -fx-padding: 5px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 18, 0, 0, 6);
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+  -fx-background-color: transparent;
+  -fx-background-radius: 6px;
+  -fx-padding: 8px 10px;
+  -fx-text-fill: -dm-texto;
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:hover {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-text-fill: -dm-texto;
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected,
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected:hover {
+  -fx-background-color: -dm-primario-suave;
+  -fx-text-fill: -dm-primario;
+}
+
+/* Calendario del DatePicker */
+.date-picker-popup {
+  -fx-background-color: -dm-borde-fuerte, -dm-superficie;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 12px, 11px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 18, 0, 0, 6);
+}
+.date-picker-popup > .calendar-grid > .selected,
+.date-picker-popup > .calendar-grid > .selected > .secondary-text,
+.date-picker-popup > .calendar-grid > .previous-month.selected,
+.date-picker-popup > .calendar-grid > .next-month.selected {
+  -fx-background-color: -dm-primario;
+  -fx-text-fill: -dm-texto-sobre-primario;
+}
+.date-picker-popup > .calendar-grid > .day-cell:hover {
+  -fx-background-color: -dm-primario-suave;
+}
+.date-picker-popup > .calendar-grid > .today {
+  -fx-border-color: -dm-primario;
+  -fx-background-color: transparent;
+}
+
+/* ---------- Combo buscable ---------- */
+/* El popup lleva margen transparente para que se vea la sombra de la lista. */
+.dm-popup {
+  -fx-background-color: transparent;
+  -fx-padding: 0 14px 18px 14px;
+}
+.list-view.dm-combo-buscable__lista {
+  -fx-background-color: -dm-borde-fuerte, -dm-superficie;
+  -fx-background-insets: 0, 1px;
+  -fx-background-radius: 10px, 9px;
+  -fx-padding: 5px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 18, 0, 0, 6);
+}
+.dm-combo-buscable__lista > .virtual-flow > .clipped-container > .sheet > .list-cell,
+.list-cell.dm-combo-buscable__celda {
+  -fx-background-color: transparent;
+  -fx-background-radius: 6px;
+  -fx-padding: 0 10px;
+  -fx-text-fill: -dm-texto;
+}
+.list-cell.dm-combo-buscable__celda:filled:hover {
+  -fx-background-color: -dm-superficie-hundida;
+}
+.list-cell.dm-combo-buscable__celda:filled:selected,
+.list-cell.dm-combo-buscable__celda:filled:selected:hover {
+  -fx-background-color: -dm-primario-suave;
+}
+.list-cell.dm-combo-buscable__celda:filled:selected .dm-combo-buscable__texto {
+  -fx-text-fill: -dm-primario;
+  -fx-font-weight: 600;
+}
+.dm-combo-buscable__texto {
+  -fx-text-fill: -dm-texto;
+}
+.dm-combo-buscable__subtexto {
+  -fx-text-fill: -dm-texto-muted;
+}
+.dm-combo-buscable__lista > .placeholder > .label {
+  -fx-text-fill: -dm-texto-muted;
+}
+
+/* ---------- Segmentado ---------- */
+.dm-segmentado {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+  -fx-padding: 3px;
+  -fx-alignment: CENTER-LEFT;
+  -fx-min-height: 40px;
+  -fx-max-height: 40px;
+}
+.dm-segmentado:error {
+  -fx-border-color: -dm-peligro;
+}
+.dm-segmentado:disabled {
+  -fx-opacity: 0.55;
+}
+.dm-segmentado .toggle-button.dm-segmentado__opcion {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-background-radius: 8px;
+  -fx-border-width: 0;
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-font-weight: 500;
+  -fx-padding: 0 14px;
+  -fx-min-height: 32px;
+  -fx-pref-height: 32px;
+  -fx-max-height: 32px;
+  -fx-graphic-text-gap: 6px;
+  -fx-cursor: hand;
+}
+.dm-segmentado .toggle-button.dm-segmentado__opcion .dm-icono {
+  -fx-icon-color: -dm-texto-muted;
+}
+.dm-segmentado .toggle-button.dm-segmentado__opcion:hover {
+  -fx-background-color: -dm-borde;
+}
+.dm-segmentado .toggle-button.dm-segmentado__opcion:selected {
+  -fx-background-color: -dm-superficie;
+  -fx-text-fill: -dm-primario;
+  -fx-font-weight: 600;
+  -fx-effect: dropshadow(gaussian, -dm-sombra, 4, 0, 0, 1);
+}
+.dm-segmentado .toggle-button.dm-segmentado__opcion:selected .dm-icono {
+  -fx-icon-color: -dm-primario;
+}
+.dm-segmentado .toggle-button.dm-segmentado__opcion:focused {
+  -fx-border-color: -dm-primario;
+  -fx-border-width: 1px;
+  -fx-border-radius: 8px;
+}
+
+/* ---------- Búsqueda ---------- */
+.dm-busqueda__spinner {
+  -fx-pref-width: 14px;
+  -fx-pref-height: 14px;
+}
+.dm-busqueda__spinner .segment {
+  -fx-background-color: -dm-primario;
+}
+
+/* ---------- Rango de fechas ---------- */
+.button.dm-rango-fechas {
+  -fx-alignment: CENTER-LEFT;
+  -fx-font-weight: 500;
+}
+.button.dm-rango-fechas:error {
+  -fx-border-color: -dm-peligro;
+}
+.popover > .border {
+  -fx-stroke: -dm-borde-fuerte;
+  -fx-fill: -dm-superficie;
+}
+.popover {
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 18, 0, 0, 6);
+}
+.dm-rango-fechas__popover {
+  -fx-background-color: -dm-superficie;
+  -fx-spacing: 8px;
+}
+.button.dm-menu-item {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-background-radius: 6px;
+  -fx-border-width: 0;
+  -fx-alignment: CENTER-LEFT;
+  -fx-text-fill: -dm-texto;
+  -fx-font-weight: normal;
+  -fx-padding: 0.5em 0.8em;
+  -fx-min-height: 0;
+  -fx-pref-height: -1;
+  -fx-max-height: -1;
+  -fx-cursor: hand;
+}
+.button.dm-menu-item:hover,
+.button.dm-menu-item:focused {
+  -fx-background-color: -dm-primario-suave;
+  -fx-border-width: 0;
+  -fx-effect: none;
+}

@@ -84,6 +84,8 @@ public class ComboBuscable<T> implements Entrada<T> {
         VBox contenedor = new VBox(lista);
         contenedor.getStyleClass().add("dm-popup");
         popup.getContent().add(contenedor);
+        // La raíz del popup hereda .root (fondo de la app); aquí debe ser transparente para ver la sombra.
+        popup.getScene().getRoot().setStyle("-fx-background-color: transparent;");
         popup.setAutoHide(true);
         popup.setOnHidden(e -> restaurarTexto());
 
@@ -265,7 +267,7 @@ public class ComboBuscable<T> implements Entrada<T> {
         int indice = valor.get() == null ? 0 : filtrados.indexOf(valor.get());
         lista.getSelectionModel().select(Math.max(0, indice));
         lista.scrollTo(Math.max(0, indice));
-        popup.show(campo, b.getMinX(), b.getMaxY() + 4);
+        popup.show(campo, b.getMinX() - 14, b.getMaxY() + 2);
     }
 
     private void mover(int delta) {
