@@ -608,7 +608,17 @@ public abstract class PantallaDocumento<D, L> extends PantallaBase {
      * ejecuta directamente; si la validación falla, no lo ejecuta.
      */
     public final void guardar(Runnable despues) {
+        guardar(despues, null);
+    }
+
+    /**
+     * Como {@link #guardar(Runnable)}, y si no se guarda (validación, error del
+     * backend o un guardado ya en curso) ejecuta {@code siNoGuarda}.
+     */
+    public final void guardar(Runnable despues, Runnable siNoGuarda) {
+        Runnable fallo = siNoGuarda == null ? () -> { } : siNoGuarda;
         if (documento == null || !editable || guardado != null) {
+            fallo.run();
             return;
         }
         confirmarEdicionEnCurso();
@@ -619,6 +629,7 @@ public abstract class PantallaDocumento<D, L> extends PantallaBase {
             return;
         }
         if (!formulario.validar()) {
+            fallo.run();
             return;
         }
         Valores v = formulario.valores();
@@ -626,9 +637,11 @@ public abstract class PantallaDocumento<D, L> extends PantallaBase {
         String general = validarDocumento(v, ls);
         if (general != null) {
             editor.mostrarErrores(new ValidacionException(general));
+            fallo.run();
             return;
         }
         if (!editor.validar(this::validarLinea)) {
+            fallo.run();
             return;
         }
         D actual = documento;
@@ -646,6 +659,7 @@ public abstract class PantallaDocumento<D, L> extends PantallaBase {
             guardado = null;
             actualizarBarra();
             mostrarError(Tareas.desenvolver(error));
+            fallo.run();
         }));
         guardado = t;
         botonGuardar.vincularCarga(t.enCursoProperty());
