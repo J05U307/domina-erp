@@ -129,7 +129,10 @@ public final class SeccionPos {
     }
 
     static void abrirExito() {
-        ExitoVenta.abrir(new BigDecimal("47.00"), new BigDecimal("23.00"), () -> Toasts.info("Nueva venta"));
+        new ExitoVenta(new BigDecimal("47.00"), new BigDecimal("23.00"))
+                .alNuevaVenta(() -> Toasts.info("Nueva venta"))
+                .alTicket(() -> com.domina.erp.ui.modulos.ventas.ticket.ModalTicket.abrir(SeccionTicket.ejemplo(80)))
+                .abrir();
     }
 
     /** Escenas de overlays para {@link CapturasGaleria}. */

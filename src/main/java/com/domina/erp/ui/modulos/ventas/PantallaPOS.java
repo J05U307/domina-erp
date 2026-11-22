@@ -37,6 +37,8 @@ import com.domina.erp.ui.modulos.ventas.pos.ModalCobro;
 import com.domina.erp.ui.modulos.ventas.pos.PagoUi;
 import com.domina.erp.ui.modulos.ventas.pos.RejillaProductos;
 import com.domina.erp.ui.modulos.ventas.pos.ResultadoCobro;
+import com.domina.erp.ui.modulos.ventas.ticket.MapeoTicket;
+import com.domina.erp.ui.modulos.ventas.ticket.ModalTicket;
 import com.domina.erp.ui.plantillas.PantallaBase;
 import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.shell.Pantalla;
@@ -420,7 +422,26 @@ public class PantallaPOS extends PantallaBase {
         VentaResponse v = ventaRegistrada;
         BigDecimal total = v != null && v.total() != null ? v.total() : r.total();
         BigDecimal vuelto = v != null && v.vuelto() != null ? v.vuelto() : r.vuelto();
-        new ExitoVenta(total, vuelto).detalle(LogicaPos.detalleExito(v)).alNuevaVenta(this::nuevaVenta).abrir();
+        ExitoVenta exito = new ExitoVenta(total, vuelto).detalle(LogicaPos.detalleExito(v)).alNuevaVenta(this::nuevaVenta);
+        if (v != null && v.id() != null) {
+            Long idVenta = v.id();
+            exito.alTicket(() -> verTicket(idVenta, exito));
+        }
+        exito.abrir();
+    }
+
+    /** "Ver ticket (T)": pide el ticket de la venta recién registrada y lo abre encima del éxito. */
+    private void verTicket(Long idVenta, ExitoVenta exito) {
+        Boton boton = exito.botonTicket();
+        boton.cargando(true);
+        Tareas.ejecutar(() -> MapeoTicket.desde(ventas.obtenerTicket(idVenta)), ticket -> {
+            boton.cargando(false);
+            ModalTicket.abrir(ticket).alCerrar(exito::enfocarNuevaVenta);
+        }, e -> {
+            boton.cargando(false);
+            log.warn("No se pudo obtener el ticket de la venta {}", idVenta, e);
+            Errores.mostrar(e);
+        });
     }
 
     /** "Nueva venta": carrito, cliente y respaldo en blanco; foco a la búsqueda. */
