@@ -231,9 +231,32 @@ public class PantallaInicio extends PantallaDashboard {
         mostrar(actualizado, true);
     }
 
+    /**
+     * Avisos que el usuario cerró con la X. Solo duran la sesión: la pantalla es un
+     * bean que el Navegador destruye al cerrar sesión, así que al volver a entrar
+     * los avisos aparecen de nuevo. Si el texto cambia (p. ej. otro insumo sin
+     * stock) es otro aviso y vuelve a mostrarse.
+     */
+    private final java.util.Set<String> avisosCerrados = new java.util.HashSet<>();
+
     private void pintarAvisos(List<Aviso> lista) {
-        avisos.getChildren().setAll(lista.stream().map(this::aviso).toList());
-        mostrar(avisos, !lista.isEmpty());
+        List<Aviso> visibles = lista.stream()
+                .filter(a -> !avisosCerrados.contains(claveAviso(a)))
+                .toList();
+        avisos.getChildren().setAll(visibles.stream().map(this::aviso).toList());
+        mostrar(avisos, !visibles.isEmpty());
+    }
+
+    private static String claveAviso(Aviso a) {
+        return a.tipo() + "|" + a.texto();
+    }
+
+    private void cerrarAviso(Aviso a, Node nodo) {
+        avisosCerrados.add(claveAviso(a));
+        com.domina.erp.ui.tema.Movimiento.salir(nodo, () -> {
+            avisos.getChildren().remove(nodo);
+            mostrar(avisos, !avisos.getChildren().isEmpty());
+        });
     }
 
     private Node aviso(Aviso a) {
@@ -250,6 +273,12 @@ public class PantallaInicio extends PantallaDashboard {
         // El texto ocupa el ancho libre: la acción queda pegada a la derecha.
         alerta.getChildren().stream().filter(n -> n instanceof Label).findFirst()
                 .ifPresent(t -> javafx.scene.layout.HBox.setHgrow(t, javafx.scene.layout.Priority.ALWAYS));
+        Boton cerrar = Boton.icono(Iconos.CERRAR, "Ocultar este aviso hasta la próxima sesión");
+        cerrar.getStyleClass().add("dm-inicio__aviso-cerrar");
+        cerrar.alPulsar(() -> cerrarAviso(a, alerta));
+        // Que el clic en la X no dispare también la navegación de la alerta.
+        cerrar.addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, javafx.event.Event::consume);
+        alerta.getChildren().add(cerrar);
         alerta.setCursor(Cursor.HAND);
         alerta.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.PRIMARY) {
