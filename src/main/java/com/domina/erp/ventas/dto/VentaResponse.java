@@ -6,7 +6,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Venta completa. {@code cliente} null = cliente ocasional; {@code vuelto} = Σ vueltos (efectivo). */
+/**
+ * Venta completa. {@code cliente} null = cliente ocasional; {@code vuelto} = Σ vueltos (efectivo).
+ * {@code aperturaSesion}: fecha y hora de apertura de la sesión de caja (detalle de venta).
+ */
 public record VentaResponse(
         Long id,
         LocalDateTime fecha,
@@ -21,5 +24,6 @@ public record VentaResponse(
         List<PagoResponse> pagos,
         BigDecimal subtotal,
         BigDecimal total,
-        BigDecimal vuelto) {
+        BigDecimal vuelto,
+        LocalDateTime aperturaSesion) {
 }

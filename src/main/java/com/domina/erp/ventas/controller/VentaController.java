@@ -2,6 +2,7 @@ package com.domina.erp.ventas.controller;
 
 import com.domina.erp.ventas.dto.CajeroResumen;
 import com.domina.erp.ventas.dto.CotizacionResponse;
+import com.domina.erp.ventas.dto.InsumoDescontadoResponse;
 import com.domina.erp.ventas.dto.TicketResponse;
 import com.domina.erp.ventas.dto.LineaVentaRequest;
 import com.domina.erp.ventas.dto.ProductoVentaResponse;
@@ -50,6 +51,11 @@ public class VentaController {
 
     public VentaResponse obtener(Long id) {
         return ventaService.obtener(id);
+    }
+
+    /** Insumos descontados por la venta (mismos permisos que {@link #obtener}). */
+    public List<InsumoDescontadoResponse> insumosDescontados(Long idVenta) {
+        return ventaService.insumosDescontados(idVenta);
     }
 
     public TicketResponse obtenerTicket(Long idVenta) {

@@ -1,5 +1,7 @@
 package com.domina.erp.ventas.repository;
 
+import com.domina.erp.inventario.entity.TipoMovimiento;
+import com.domina.erp.ventas.dto.InsumoDescontadoResponse;
 import com.domina.erp.ventas.entity.EstadoVenta;
 import com.domina.erp.ventas.entity.Venta;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 /** Filtros con {@link VentaEspecificaciones} (portable H2/PostgreSQL). */
@@ -23,6 +26,22 @@ public interface VentaRepository extends JpaRepository<Venta, Long>, JpaSpecific
             where v.id = :id
             """)
     Optional<Venta> buscarConRelaciones(@Param("id") Long id);
+
+    /**
+     * Insumos descontados por una venta: movimientos del tipo indicado ({@code SALIDA_VENTA}) con
+     * ese {@code idVenta}, agrupados por insumo y ordenados por nombre. JPQL portable.
+     */
+    @Query("""
+            select new com.domina.erp.ventas.dto.InsumoDescontadoResponse(i.id, i.nombre, sum(m.cantidad), u.simbolo)
+            from MovimientoInventario m
+            join m.insumo i
+            join i.unidadBase u
+            where m.idVenta = :idVenta and m.tipoMovimiento = :tipo
+            group by i.id, i.nombre, u.simbolo
+            order by i.nombre, i.id
+            """)
+    List<InsumoDescontadoResponse> insumosDescontados(@Param("idVenta") Long idVenta,
+                                                      @Param("tipo") TipoMovimiento tipo);
 
     /** Usuarios con al menos una venta, por nombre. */
     @Query("""

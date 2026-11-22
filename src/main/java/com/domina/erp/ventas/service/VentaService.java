@@ -37,6 +37,7 @@ import com.domina.erp.ventas.dto.TicketResponse;
 import com.domina.erp.shared.exception.NoAutorizadoException;
 import com.domina.erp.ventas.dto.CotizacionResponse;
 import com.domina.erp.ventas.dto.DetalleVentaResponse;
+import com.domina.erp.ventas.dto.InsumoDescontadoResponse;
 import com.domina.erp.ventas.dto.FaltanteStock;
 import com.domina.erp.ventas.dto.LineaCotizadaResponse;
 import com.domina.erp.ventas.dto.LineaNoDisponibleResponse;
@@ -395,6 +396,18 @@ public class VentaService {
         return toResponse(buscarPropia(id));
     }
 
+    /**
+     * Insumos que descontó la venta (movimientos {@code SALIDA_VENTA} con su id), agrupados por
+     * insumo, en unidad base. Mismos permisos que {@link #obtener}: el CAJERO solo los de sus
+     * ventas ({@code SIN_PERMISO} si es ajena); venta inexistente → {@code NO_ENCONTRADO}.
+     */
+    @Transactional(readOnly = true)
+    public List<InsumoDescontadoResponse> insumosDescontados(Long idVenta) {
+        requerirAcceso();
+        Venta v = buscarPropia(idVenta);
+        return ventaRepository.insumosDescontados(v.getId(), TipoMovimiento.SALIDA_VENTA);
+    }
+
     /** Ticket de una venta CONFIRMADA. CAJERO: solo de sus ventas ({@code SIN_PERMISO} si es ajena). */
     @Transactional(readOnly = true)
     public TicketResponse obtenerTicket(Long idVenta) {
@@ -727,7 +740,8 @@ public class VentaService {
                         d.getVariante().getNombre(),
                         d.getCantidad().intValue(),
                         d.getPrecioUnitario(),
-                        d.getSubtotal()))
+                        d.getSubtotal(),
+                        d.getVariante().getProducto().getCategoria().getNombre()))
                 .toList();
         BigDecimal vuelto = CERO;
         List<PagoResponse> pagos = new ArrayList<>();
@@ -743,7 +757,8 @@ public class VentaService {
                 v.getId(),
                 local(v.getFecha()),
                 v.getEstado(),
-                c == null ? null : new ClienteVentaResponse(c.getId(), c.nombreMostrado(), c.getNumeroDocumento()),
+                c == null ? null : new ClienteVentaResponse(c.getId(), c.nombreMostrado(), c.getNumeroDocumento(),
+                        c.getNumeroDocumento() == null || c.getNumeroDocumento().isBlank() ? null : c.getTipoDocumento()),
                 v.getUsuario().getId(),
                 nombreUsuario(v.getUsuario()),
                 caja.getId(),
@@ -753,6 +768,7 @@ public class VentaService {
                 List.copyOf(pagos),
                 v.getSubtotal(),
                 v.getTotal(),
-                vuelto.setScale(ESCALA_MONTO, REDONDEO));
+                vuelto.setScale(ESCALA_MONTO, REDONDEO),
+                local(sesion.getFechaApertura()));
     }
 }
