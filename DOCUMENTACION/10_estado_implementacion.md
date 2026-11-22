@@ -475,3 +475,21 @@ Diferencia = contado − esperado; si ≠ 0 la observación es obligatoria.
     `PantallaCajas` en Configuración, indicador en el sidebar y tarjeta de
     caja en Inicio del cajero.
 -   457 pruebas en verde.
+
+## Fase 4 — Etapa 10A/10B: Ventas y POS (tarea 4.4, falta revisión visual)
+
+-   **Opción B:** el carrito se arma en memoria y la venta se registra ya
+    CONFIRMADA al cobrar (`VentaController.registrar`), en una transacción:
+    caja abierta de esta PC, precio vigente, consumo por receta y reventa
+    (1 a 1) agrupado por insumo, bloqueo de insumos en orden, stock con
+    detalle de faltantes, pagos (vuelto solo efectivo, referencia opcional,
+    pago mixto, Σ = total). Desvío del contrato del doc 7: no se crean
+    ventas EN_PROCESO; respaldo local `${domina.datos}/pos/venta-en-curso.json`
+    con "Continuar venta en curso".
+-   Sin anulación, sin descuentos, cantidades enteras, precios con IGV.
+-   Caja usa las ventas reales (efectivo al esperado, otros medios aparte)
+    y bloquea la sesión al vender.
+-   UI: `PantallaPOS` (rejilla, carrito, cliente con "+ Nuevo cliente",
+    aviso de caja cerrada, aviso de precio cambiado, cobro mixto, éxito,
+    atajos F2/F3/+/−/Supr) y "Ventas de hoy" en Inicio.
+-   511 pruebas en verde. Ticket e historial: tarea 4.5.
