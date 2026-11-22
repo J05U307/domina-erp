@@ -59,10 +59,14 @@
   -fx-font-size: 0.85em;
   -fx-background-radius: 6px;
   -fx-padding: 0.35em 0.6em;
-  -fx-effect: dropshadow(gaussian, -dm-sombra, 10, 0, 0, 2);
-  /* Visible mientras el mouse siga encima (JavaFX lo oculta a los 5 s por defecto). */
-  -fx-show-duration: 3600s;
-  -fx-hide-delay: 100ms;
+  -fx-opacity: 1;            /* AtlantaFX lo deja en 0.85: se lee peor sobre los gráficos */
+  -fx-effect: null;          /* anula también la sombra de AtlantaFX */
+  /*
+   * Sin sombra: la sombra agranda la ventana del tooltip con un borde
+   * transparente que en Linux/X11 igual atrapa el puntero (parpadeo).
+   * Sin -fx-show-delay/-fx-hide-delay/-fx-show-duration: los tiempos los fija
+   * ui.infra.Tooltips en código (una hoja de estilos los pisaría).
+   */
 }
 
 /* ===== Splash ===== */
