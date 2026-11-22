@@ -29,6 +29,8 @@ public class CajaLocal {
 
     private final Long idFijo;
     private final Preferences nodo;
+    /** Caja fijada en memoria por un proceso interno (cargador de datos demo); manda sobre todo. */
+    private volatile Long idTemporal;
 
     public CajaLocal(@Value("${domina.caja.id:${DOMINA_CAJA_ID:}}") String idConfigurado,
                      @Value("${domina.caja.nodo-preferencias:domina-erp/caja}") String rutaNodo) {
@@ -38,6 +40,9 @@ public class CajaLocal {
 
     /** Id de la caja de esta PC, o vacío si aún no se eligió. */
     public Optional<Long> idCaja() {
+        if (idTemporal != null) {
+            return Optional.of(idTemporal);
+        }
         if (idFijo != null) {
             return Optional.of(idFijo);
         }
@@ -47,6 +52,24 @@ public class CajaLocal {
     /** true si la caja la fija {@code config/local.properties} (la UI no debería ofrecer cambiarla). */
     public boolean esFija() {
         return idFijo != null;
+    }
+
+    /**
+     * Usa {@code idCaja} solo en memoria hasta cerrar el {@link Restaurar} devuelto, sin tocar
+     * {@code config/local.properties} ni las preferencias de la PC (la caja elegida por el usuario
+     * sigue intacta). Pensado para procesos internos como el cargador de datos de demostración.
+     */
+    public Restaurar usarTemporalmente(Long idCaja) {
+        Long anterior = idTemporal;
+        idTemporal = idCaja;
+        return () -> idTemporal = anterior;
+    }
+
+    /** Deshace {@link #usarTemporalmente(Long)}; {@code close()} no lanza excepciones. */
+    @FunctionalInterface
+    public interface Restaurar extends AutoCloseable {
+        @Override
+        void close();
     }
 
     /** Guarda la caja elegida en las preferencias locales (null = olvidarla). */
