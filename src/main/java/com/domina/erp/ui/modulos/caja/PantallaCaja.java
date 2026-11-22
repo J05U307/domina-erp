@@ -78,7 +78,9 @@ import java.util.List;
  *       (no entran a caja), <b>Registrar ingreso/egreso</b> ({@link ModalMovimientoCaja})
  *       y <b>Cerrar caja</b> ({@link AsistenteCierreCaja} con los datos de
  *       {@code sesionActual()}). Aviso ámbar si se abrió otro día. Debajo, los
- *       últimos {@value LogicaCaja#ULTIMOS_MOVIMIENTOS} movimientos con "Ver todos".</li>
+ *       últimos {@value LogicaCaja#ULTIMOS_MOVIMIENTOS} ingresos y egresos manuales con "Ver todos"
+ *       (las ventas ya están resumidas en los KPIs y en "otros medios"; la lista
+ *       completa con cada cobro está en Movimientos de caja).</li>
  * </ul>
  * Se recarga al mostrarse y con F5; cada carga publica el estado en
  * {@link EstadoCajaObservable} (indicador del Sidebar). Roles: ADMINISTRADOR y CAJERO.
@@ -425,7 +427,7 @@ public class PantallaCaja extends PantallaBase {
         estado.setSpacing(Tokens.ESPACIO_LG);
 
         // Últimos movimientos
-        Label tituloMov = new Label("Últimos movimientos");
+        Label tituloMov = new Label("Últimos ingresos y egresos");
         tituloMov.getStyleClass().add("texto-subtitulo");
         Hyperlink verTodos = new Hyperlink("Ver todos");
         verTodos.getStyleClass().add("dm-enlace");

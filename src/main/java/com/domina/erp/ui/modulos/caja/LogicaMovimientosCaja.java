@@ -1,6 +1,9 @@
 package com.domina.erp.ui.modulos.caja;
 
 import com.domina.erp.caja.dto.MovimientoCajaFiltro;
+import com.domina.erp.caja.dto.MovimientoUnificadoFiltro;
+import com.domina.erp.caja.dto.MovimientoUnificadoResponse;
+import com.domina.erp.caja.dto.TipoMovimientoVista;
 import com.domina.erp.caja.dto.SesionCajaFiltro;
 import com.domina.erp.caja.entity.EstadoSesionCaja;
 import com.domina.erp.caja.entity.TipoMovimientoCaja;
@@ -20,6 +23,7 @@ final class LogicaMovimientosCaja {
     static final String CLAVE_TIPO = "tipo";
     static final String CLAVE_ESTADO = "estado";
     static final String MENOS = "−";
+    static final String NO_ENTRA_A_CAJA = "No entra a caja";
 
     private LogicaMovimientosCaja() {
     }
@@ -27,6 +31,47 @@ final class LogicaMovimientosCaja {
     static MovimientoCajaFiltro aFiltroMovimientos(Filtros f) {
         TipoMovimientoCaja tipo = f.valor(CLAVE_TIPO);
         return new MovimientoCajaFiltro(null, f.desde(CLAVE_FECHAS), f.hasta(CLAVE_FECHAS), tipo);
+    }
+
+    /** Filtro de la lista unificada (Tipo "Todos" = null). */
+    static MovimientoUnificadoFiltro aFiltroUnificado(Filtros f) {
+        TipoMovimientoVista tipo = f.valor(CLAVE_TIPO);
+        return new MovimientoUnificadoFiltro(null, f.desde(CLAVE_FECHAS), f.hasta(CLAVE_FECHAS), tipo);
+    }
+
+    /** Textos del filtro Tipo, en plural. */
+    static String textoFiltroTipo(TipoMovimientoVista tipo) {
+        return switch (tipo) {
+            case VENTA -> "Ventas";
+            case INGRESO -> "Ingresos";
+            case EGRESO -> "Egresos";
+        };
+    }
+
+    /** "+S/ 25.00" o "−S/ 12.00" según el signo del monto (la lista unificada ya trae el egreso en negativo). */
+    static String montoConSigno(BigDecimal montoConSigno) {
+        if (montoConSigno == null) {
+            return "";
+        }
+        return (montoConSigno.signum() < 0 ? MENOS : "+") + Formato.moneda(montoConSigno.abs());
+    }
+
+    /** Neutro si no entra a caja (Yape, tarjeta…); rojo si resta; verde si suma. */
+    static Tono tonoMonto(MovimientoUnificadoResponse m) {
+        if (!m.entraACaja()) {
+            return Tono.NEUTRO;
+        }
+        return m.monto() != null && m.monto().signum() < 0 ? Tono.PELIGRO : Tono.EXITO;
+    }
+
+    /** Medio de pago de una venta; "—" para ingresos y egresos manuales. */
+    static String textoMedio(MovimientoUnificadoResponse m) {
+        return m.medioPago() == null || m.medioPago().isBlank() ? "—" : m.medioPago();
+    }
+
+    /** Descripción o "Sin motivo" si viniera vacía. */
+    static String textoDescripcion(MovimientoUnificadoResponse m) {
+        return m.descripcion() == null || m.descripcion().isBlank() ? "Sin motivo" : m.descripcion();
     }
 
     static SesionCajaFiltro aFiltroSesiones(Filtros f) {

@@ -1,11 +1,11 @@
 package com.domina.erp.ui.modulos.caja;
 
 import com.domina.erp.caja.controller.CajaController;
-import com.domina.erp.caja.dto.MovimientoCajaFiltro;
-import com.domina.erp.caja.dto.MovimientoCajaResponse;
+import com.domina.erp.caja.dto.MovimientoUnificadoFiltro;
+import com.domina.erp.caja.dto.MovimientoUnificadoResponse;
 import com.domina.erp.caja.dto.SesionCajaResumenResponse;
+import com.domina.erp.caja.dto.TipoMovimientoVista;
 import com.domina.erp.caja.entity.EstadoSesionCaja;
-import com.domina.erp.caja.entity.TipoMovimientoCaja;
 import com.domina.erp.ui.componentes.basicos.Badge;
 import com.domina.erp.ui.componentes.basicos.Boton;
 import com.domina.erp.ui.componentes.basicos.EstadoBadge;
@@ -34,11 +34,13 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
@@ -50,10 +52,14 @@ import java.util.List;
  * Movimientos de caja (doc 12 · 09-5 tarea 4.3; doc 06 §4.2). Solo consulta,
  * con paginación en el servidor y dos vistas conmutables:
  * <ul>
- *   <li><b>Movimientos</b>: ingresos y egresos manuales (por defecto "Hoy").</li>
+ *   <li><b>Movimientos</b>: lista unificada (por defecto "Hoy") de ingresos y
+ *       egresos manuales y de cada cobro de ventas confirmadas (una fila por pago;
+ *       un pago mixto da varias). Los cobros que no son en efectivo se marcan
+ *       "No entra a caja" con el monto atenuado. Solo lectura: no cambia el
+ *       esperado ni copia pagos a {@code movimiento_caja}.</li>
  *   <li><b>Sesiones</b>: historial de aperturas y cierres; clic en una fila abre
- *       un {@link Drawer} con el detalle (observación del cierre incluida) y los
- *       movimientos de esa sesión.</li>
+ *       un {@link Drawer} con el detalle (observación del cierre incluida) y la
+ *       misma lista unificada de esa sesión.</li>
  * </ul>
  * Permisos: ADMINISTRADOR y CAJERO (lectura).
  *
@@ -79,7 +85,9 @@ public class PantallaMovimientosCaja extends PantallaBase {
 
     private final CajaController caja;
 
-    private TablaDatos<MovimientoCajaResponse> tablaMovimientos;
+    private static final int MAX_EN_DETALLE = 200;
+
+    private TablaDatos<MovimientoUnificadoResponse> tablaMovimientos;
     private TablaDatos<SesionCajaResumenResponse> tablaSesiones;
     private Paginador paginadorMovimientos;
     private Paginador paginadorSesiones;
@@ -99,7 +107,7 @@ public class PantallaMovimientosCaja extends PantallaBase {
     @Override
     protected Node construir() {
         EncabezadoPagina encabezado = new EncabezadoPagina(PaginaMenu.CAJA_MOVIMIENTOS.titulo());
-        encabezado.setSubtitulo("Ingresos, egresos y sesiones de caja (solo consulta)");
+        encabezado.setSubtitulo("Ventas, ingresos, egresos y sesiones de caja (solo consulta)");
         StackPane icono = new StackPane(Iconos.crear(Iconos.MOVIMIENTOS_CAJA, Tokens.ICONO_MD));
         icono.getStyleClass().add("dm-pagina__icono");
         icono.setMinSize(40, 40);
@@ -138,32 +146,59 @@ public class PantallaMovimientosCaja extends PantallaBase {
         filtrosMovimientos = BarraFiltros.nueva()
                 .rango(LogicaMovimientosCaja.CLAVE_FECHAS, new RangoFechas(RangoFechas.Atajo.HOY))
                 .combo(LogicaMovimientosCaja.CLAVE_TIPO, "Tipo",
-                        ComboEnum.de(TipoMovimientoCaja.class).opcionTodos("Todos"));
-        filtrosMovimientos.recordarComo("caja-movimientos");
+                        ComboEnum.de(TipoMovimientoVista.class).opcionTodos("Todos")
+                                .textos(LogicaMovimientosCaja::textoFiltroTipo));
+        filtrosMovimientos.recordarComo("caja-movimientos-unificados");
         paginadorMovimientos = new Paginador();
-        tablaMovimientos = TablaDatos.<MovimientoCajaResponse>nueva()
+        tablaMovimientos = TablaDatos.<MovimientoUnificadoResponse>nueva()
                 .columnas(t -> t
-                    .fechaHora("Fecha y hora", MovimientoCajaResponse::fecha).ordenServidor("fecha")
-                    .badge("Tipo", MovimientoCajaResponse::tipo).ordenServidor("tipo")
-                    .texto("Motivo", MovimientoCajaResponse::motivo).principal()
-                    .personalizada("Monto", m -> montoColoreado(m)).alinear(ConfigColumnas.Alineacion.DERECHA)
-                        .anchoMinimo(110).ordenServidor("monto")
-                    .texto("Usuario", MovimientoCajaResponse::usuario).secundaria().prioridad(2)
-                    .texto("Caja", MovimientoCajaResponse::caja).secundaria().prioridad(3))
-                .origen(OrigenServidor.de((f, p) -> caja.listarMovimientos(
-                        LogicaMovimientosCaja.aFiltroMovimientos(f), LogicaMovimientosCaja.conOrden(p, "fecha"))))
+                    .fechaHora("Fecha y hora", MovimientoUnificadoResponse::fecha).ordenServidor("fecha")
+                    .badge("Tipo", MovimientoUnificadoResponse::tipo)
+                    .texto("Descripción", LogicaMovimientosCaja::textoDescripcion).principal()
+                        .anchoMinimo(200).anchoPreferido(220)
+                    .personalizada("Medio de pago", PantallaMovimientosCaja::medio)
+                        .anchoMinimo(205).anchoPreferido(210)
+                    .personalizada("Monto", PantallaMovimientosCaja::monto)
+                        .alinear(ConfigColumnas.Alineacion.DERECHA).anchoMinimo(100).anchoPreferido(105)
+                    .texto("Usuario", MovimientoUnificadoResponse::usuario).secundaria().prioridad(2)
+                        .anchoMinimo(115).anchoPreferido(130)
+                    .texto("Caja", MovimientoUnificadoResponse::caja).secundaria().prioridad(3)
+                        .anchoMinimo(115).anchoPreferido(130))
+                .origen(OrigenServidor.de((f, p) -> caja.listarMovimientosUnificados(
+                        LogicaMovimientosCaja.aFiltroUnificado(f), LogicaMovimientosCaja.conOrden(p, "fecha"))))
                 .vacio(Iconos.MOVIMIENTOS_CAJA, "Sin movimientos",
-                        "No hay ingresos ni egresos con estos filtros. Prueba con otro rango de fechas.", null)
+                        "No hay ventas, ingresos ni egresos con estos filtros. Prueba con otro rango de fechas.", null)
                 .sustantivo("movimiento", "movimientos")
-                .id(MovimientoCajaResponse::id);
+                .id(MovimientoUnificadoResponse::clave);
         tablaMovimientos.conectar(filtrosMovimientos, paginadorMovimientos);
         return panel(filtrosMovimientos, tablaMovimientos.nodo(), paginadorMovimientos);
     }
 
-    private static Node montoColoreado(MovimientoCajaResponse m) {
-        Label l = new Label(LogicaMovimientosCaja.montoConSigno(m.tipo(), m.monto()));
-        l.getStyleClass().addAll(claseTexto(LogicaMovimientosCaja.tonoMonto(m.tipo())), "semi-negrita");
+    /** Monto con signo y color; atenuado si el cobro no entra a caja. */
+    private static Label monto(MovimientoUnificadoResponse m) {
+        Label l = new Label(LogicaMovimientosCaja.montoConSigno(m.monto()));
+        l.getStyleClass().addAll(claseTexto(LogicaMovimientosCaja.tonoMonto(m)), "semi-negrita");
+        l.setMinWidth(Region.USE_PREF_SIZE);
         return l;
+    }
+
+    /** Medio de pago y, si el cobro no es en efectivo, la marca "No entra a caja". */
+    private static Node medio(MovimientoUnificadoResponse m) {
+        Label nombre = new Label(LogicaMovimientosCaja.textoMedio(m));
+        nombre.setMinWidth(Region.USE_PREF_SIZE);
+        if (m.medioPago() == null) {
+            nombre.getStyleClass().add("texto-muted");
+        }
+        HBox fila = new HBox(Tokens.ESPACIO_SM, nombre);
+        fila.setAlignment(Pos.CENTER_LEFT);
+        if (!m.entraACaja()) {
+            fila.getChildren().add(marcaNoEntra());
+        }
+        return fila;
+    }
+
+    private static Badge marcaNoEntra() {
+        return Badge.de(LogicaMovimientosCaja.NO_ENTRA_A_CAJA, Tono.NEUTRO);
     }
 
     // ===== Vista Sesiones =====
@@ -226,15 +261,16 @@ public class PantallaMovimientosCaja extends PantallaBase {
         Drawer d = Drawer.nuevo("Sesión #" + s.id());
         d.subtitulo(s.caja() + " · " + Formato.fechaHora(s.fechaApertura()));
         VBox movimientos = new VBox(Tokens.ESPACIO_SM);
-        Label cargando = new Label("Cargando movimientos…");
+        Label cargando = new Label("Cargando ventas y movimientos…");
         cargando.getStyleClass().add("texto-muted");
         movimientos.getChildren().add(cargando);
         d.contenido(detalle(s, movimientos));
         d.pie(Boton.secundario("Cerrar").alPulsar(d::cerrar));
         d.abrir();
-        tarea(Tareas.ejecutar(() -> caja.listarMovimientos(new MovimientoCajaFiltro(s.id(), null, null, null),
-                        PageRequest.of(0, 200, Sort.by(Sort.Order.asc("fecha"), Sort.Order.asc("id")))).getContent(),
-                lista -> pintarMovimientos(movimientos, lista),
+        tarea(Tareas.ejecutar(() -> caja.listarMovimientosUnificados(
+                        new MovimientoUnificadoFiltro(s.id(), null, null, null),
+                        PageRequest.of(0, MAX_EN_DETALLE, Sort.by(Sort.Order.asc("fecha")))),
+                pagina -> pintarMovimientos(movimientos, pagina),
                 e -> {
                     log.warn("No se pudieron cargar los movimientos de la sesión {}", s.id(), e);
                     cargando.setText("No se pudieron cargar los movimientos.");
@@ -262,37 +298,49 @@ public class PantallaMovimientosCaja extends PantallaBase {
         observacion.setMaxWidth(260);
         fila(g, fila, "Observación", observacion);
 
-        Label titulo = new Label("Movimientos de la sesión");
+        Label titulo = new Label("Ventas y movimientos de la sesión");
         titulo.getStyleClass().add("texto-etiqueta");
         VBox caja = new VBox(Tokens.ESPACIO_LG, g, titulo, movimientos);
         caja.setPadding(new Insets(Tokens.ESPACIO_SM, 0, 0, 0));
         return caja;
     }
 
-    private static void pintarMovimientos(VBox destino, List<MovimientoCajaResponse> lista) {
+    private static void pintarMovimientos(VBox destino, Page<MovimientoUnificadoResponse> pagina) {
         destino.getChildren().clear();
+        List<MovimientoUnificadoResponse> lista = pagina.getContent();
         if (lista.isEmpty()) {
-            Label vacio = new Label("Sin ingresos ni egresos manuales en esta sesión.");
+            Label vacio = new Label("Sin ventas, ingresos ni egresos en esta sesión.");
             vacio.getStyleClass().add("texto-muted");
             vacio.setWrapText(true);
             destino.getChildren().add(vacio);
             return;
         }
-        for (MovimientoCajaResponse m : lista) {
+        for (MovimientoUnificadoResponse m : lista) {
             Badge tipo = EstadoBadge.de(m.tipo());
             tipo.setMinWidth(78);
             tipo.setAlignment(Pos.CENTER);
-            Label motivo = new Label(m.motivo() == null || m.motivo().isBlank() ? "Sin motivo" : m.motivo());
-            motivo.setWrapText(true);
+            Label descripcion = new Label(LogicaMovimientosCaja.textoDescripcion(m));
+            descripcion.setWrapText(true);
             Label hora = new Label(Formato.hora(m.fecha()) + " · " + m.usuario());
             hora.getStyleClass().addAll("texto-muted", "texto-pequeno");
-            VBox textos = new VBox(2, motivo, hora);
+            HBox linea = new HBox(Tokens.ESPACIO_SM, hora);
+            linea.setAlignment(Pos.CENTER_LEFT);
+            if (!m.entraACaja()) {
+                linea.getChildren().add(marcaNoEntra());
+            }
+            VBox textos = new VBox(2, descripcion, linea);
             HBox.setHgrow(textos, Priority.ALWAYS);
-            Label monto = new Label(LogicaMovimientosCaja.montoConSigno(m.tipo(), m.monto()));
-            monto.getStyleClass().addAll(claseTexto(LogicaMovimientosCaja.tonoMonto(m.tipo())), "semi-negrita");
-            HBox fila = new HBox(Tokens.ESPACIO_MD, tipo, textos, monto);
+            textos.setMaxWidth(Double.MAX_VALUE);
+            HBox fila = new HBox(Tokens.ESPACIO_MD, tipo, textos, monto(m));
             fila.setAlignment(Pos.CENTER_LEFT);
             destino.getChildren().add(fila);
+        }
+        if (pagina.getTotalElements() > lista.size()) {
+            Label mas = new Label("Se muestran los primeros " + lista.size() + " de " + pagina.getTotalElements()
+                    + ". Usa la pestaña Movimientos para ver el resto.");
+            mas.getStyleClass().addAll("texto-muted", "texto-pequeno");
+            mas.setWrapText(true);
+            destino.getChildren().add(mas);
         }
     }
 
