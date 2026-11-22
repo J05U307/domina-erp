@@ -4,9 +4,13 @@ import com.domina.erp.inventario.entity.Insumo;
 import com.domina.erp.shared.enums.Estado;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
 
 public interface InsumoRepository extends JpaRepository<Insumo, Long> {
 
@@ -28,4 +32,13 @@ public interface InsumoRepository extends JpaRepository<Insumo, Long> {
     Page<Insumo> buscarBajoStock(@Param("buscar") String buscar,
                                  @Param("estado") Estado estado,
                                  Pageable pageable);
+
+    /**
+     * Lee el insumo bloqueando su fila ({@code SELECT ... FOR UPDATE}, portable H2/PostgreSQL)
+     * hasta el fin de la transacción. Usar antes de leer o mover stock para que dos cajas no
+     * pisen el stock ni el costo promedio.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select i from Insumo i where i.id = :id")
+    Optional<Insumo> buscarParaActualizar(@Param("id") Long id);
 }
