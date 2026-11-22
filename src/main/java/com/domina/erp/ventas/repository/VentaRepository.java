@@ -1,0 +1,55 @@
+package com.domina.erp.ventas.repository;
+
+import com.domina.erp.ventas.entity.EstadoVenta;
+import com.domina.erp.ventas.entity.Venta;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.OffsetDateTime;
+import java.util.Optional;
+
+/** Filtros con {@link VentaEspecificaciones} (portable H2/PostgreSQL). */
+public interface VentaRepository extends JpaRepository<Venta, Long>, JpaSpecificationExecutor<Venta> {
+
+    /** Venta con usuario, cliente, sesión y caja (las líneas y pagos se cargan al recorrerlos). */
+    @Query("""
+            select v from Venta v
+            join fetch v.usuario
+            left join fetch v.cliente
+            join fetch v.sesionCaja s
+            join fetch s.caja
+            where v.id = :id
+            """)
+    Optional<Venta> buscarConRelaciones(@Param("id") Long id);
+
+    /** Cantidad y suma del total de ventas en un estado y rango [desde, hasta). total null si no hay. */
+    @Query("""
+            select new com.domina.erp.ventas.repository.TotalesVentas(count(v), sum(v.total))
+            from Venta v
+            where v.estado = :estado and v.fecha >= :desde and v.fecha < :hasta
+            """)
+    TotalesVentas totales(@Param("estado") EstadoVenta estado,
+                          @Param("desde") OffsetDateTime desde,
+                          @Param("hasta") OffsetDateTime hasta);
+
+    /** Igual que {@link #totales} pero solo las del usuario indicado. */
+    @Query("""
+            select new com.domina.erp.ventas.repository.TotalesVentas(count(v), sum(v.total))
+            from Venta v
+            where v.estado = :estado and v.fecha >= :desde and v.fecha < :hasta and v.usuario.id = :idUsuario
+            """)
+    TotalesVentas totalesDeUsuario(@Param("estado") EstadoVenta estado,
+                                   @Param("desde") OffsetDateTime desde,
+                                   @Param("hasta") OffsetDateTime hasta,
+                                   @Param("idUsuario") Long idUsuario);
+
+    /** Cantidad y suma del total de ventas de una sesión de caja en un estado. */
+    @Query("""
+            select new com.domina.erp.ventas.repository.TotalesVentas(count(v), sum(v.total))
+            from Venta v
+            where v.estado = :estado and v.sesionCaja.id = :idSesion
+            """)
+    TotalesVentas totalesDeSesion(@Param("estado") EstadoVenta estado, @Param("idSesion") Long idSesion);
+}
