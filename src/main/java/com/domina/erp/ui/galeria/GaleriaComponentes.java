@@ -235,6 +235,7 @@ public class GaleriaComponentes {
         registrar("plantillas", "Plantillas (tabla, tarjetas…)", this::seccionPlantillas);
         registrar("pos", "Punto de venta", SeccionPos::crear);
         registrar("ticket", "Ticket", SeccionTicket::crear);
+        registrar("exportacion", "Exportación", SeccionExportacion::crear);
     }
 
     private void mostrar(String id) {
