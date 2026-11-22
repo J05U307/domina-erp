@@ -1,4 +1,12 @@
 -- ============================================================
+-- OBSOLETO: NO USAR.
+-- Reemplazado por el cargador de la aplicacion:
+--   ./mvnw spring-boot:run -Dspring-boot.run.arguments=--datos-demo
+-- (ver DOCUMENTACION/Scripts/README.md). Este script no crea compras,
+-- ventas ni caja y sus usuarios (cajero1/compras1/almacen1) ya no
+-- son los de la demo. Se conserva solo como referencia historica.
+-- ============================================================
+-- ============================================================
 -- ERP DOMINA CAFE DE ESPECIALIDAD
 -- Datos de prueba / demostracion  --  EJECUCION MANUAL
 -- Base de datos: H2 (perfil h2, MODE=PostgreSQL)

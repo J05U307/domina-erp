@@ -544,3 +544,15 @@ Diferencia = contado − esperado; si ≠ 0 la observación es obligatoria.
     periodo en el Historial e Inicio rehecho por rol (alertas, KPIs de hoy
     vs. ayer, 7 días, más vendidos, cajas abiertas, por reponer).
 -   622 pruebas en verde.
+
+## Datos de prueba con `--datos-demo`
+
+-   Paquete `com.domina.erp.demo` (solo con `--datos-demo`): cafetería de
+    ejemplo creada por los Services (usuarios `josue`, `luis`, `alison`;
+    7 categorías, 31 insumos, 25 productos con recetas, 6 proveedores,
+    16 clientes, ~45 compras, 30 días de ventas con caja, mermas y alertas).
+    Arranca sin JavaFX y se cierra; no duplica (`--forzar` solo agrega).
+-   Fechas pasadas con UPDATE JPQL tras cada operación; caja fijada solo
+    en memoria (`CajaLocal.usarTemporalmente`). `Scripts/datos_prueba.sql`
+    queda obsoleto. Guía: `Scripts/README.md`.
+-   645 pruebas en verde.

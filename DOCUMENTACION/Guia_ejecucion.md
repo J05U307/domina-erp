@@ -21,6 +21,8 @@ instala: lo descarga Maven.
 -   Linux: `./mvnw spring-boot:run`
 -   Windows: `mvnw.cmd spring-boot:run`
 -   Galería de componentes: `./mvnw spring-boot:run -Dspring-boot.run.arguments=--galeria`
+-   Datos de prueba: `./mvnw spring-boot:run -Dspring-boot.run.arguments=--datos-demo`
+    (ver "Datos de prueba" abajo)
 -   Pruebas: `./mvnw test`
 
 **IntelliJ:** ejecutar la clase `com.domina.erp.ui.app.Launcher` (o
@@ -82,6 +84,46 @@ inicial.
 
 La Galería de componentes (`--galeria`) no necesita usuarios: usa una
 sesión simulada en memoria.
+
+## Datos de prueba (`--datos-demo`)
+
+Carga una cafetería de ejemplo completa (categorías, 31 insumos, 25
+productos con recetas, proveedores, clientes, ~45 días de compras, 30 días
+de ventas con sus sesiones de caja, mermas y alertas de stock) **a través
+de los Services**, imprime un resumen y **se cierra sin abrir ventanas**.
+
+Requisitos: el administrador ya creado en la configuración inicial (si no,
+avisa "Primero abre la aplicación y crea el administrador" y sale con
+código 2), la app **cerrada** y la BD sin productos, insumos, compras ni
+ventas (si los hay, no carga nada y sale con código 3).
+
+  Sistema / forma            Comando
+  -------------------------- ---------------------------------------------------------------------------
+  Linux, Maven               `./mvnw spring-boot:run -Dspring-boot.run.arguments=--datos-demo`
+  Windows PowerShell, Maven  `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--datos-demo"`
+  Windows CMD, Maven         `mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--datos-demo"`
+  Linux, entrega             `./ejecutar.sh --datos-demo` (o `java -jar domina-erp-linux.jar --datos-demo`)
+  Windows PowerShell, jar    `.\ejecutar.bat --datos-demo` (o `java -jar domina-erp-windows.jar --datos-demo`)
+  Windows CMD, jar           `ejecutar.bat --datos-demo` (o `java -jar domina-erp-windows.jar --datos-demo`)
+
+-   `--forzar`: si ya hay datos, agrega solo lo que falta y **nunca borra**
+    (las ventas y compras solo se generan si aún no hay ninguna). En Maven
+    van juntas entre comillas:
+    `./mvnw spring-boot:run "-Dspring-boot.run.arguments=--datos-demo --forzar"`
+    (Windows: `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--datos-demo --forzar"`).
+-   Otra carpeta de datos: agregar `--domina.datos=/ruta` dentro de las
+    mismas comillas.
+-   La caja elegida en esta PC no cambia; hoy queda abierta "Caja principal".
+
+  Usuario                       Contraseña     Rol
+  ----------------------------- -------------- ---------------
+  (el de la configuración)      (la elegida)   ADMINISTRADOR
+  `josue`                       `josue123`     CAJERO
+  `luis`                        `luis123`      COMPRAS
+  `alison`                      `alison123`    ALMACEN
+
+Detalle de lo que carga, `--forzar` y cómo se manejan fechas y caja:
+`DOCUMENTACION/Scripts/README.md`.
 
 ## Consulta RENIEC/SUNAT (Factiliza)
 
