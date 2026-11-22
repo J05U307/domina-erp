@@ -311,3 +311,91 @@ Rama de trabajo: `refactor/frontend-javafx`.
     `UsuarioService.cambiarPassword` lo exige (anotado en doc 08).
 -   238 pruebas en verde. No verificado aún a la vista: login, shell,
     paleta e Inicio con cada rol.
+
+## Fase 3 — Pantallas existentes (en curso)
+
+-   **3.1** `PantallaCategorias` (lista local, editar en modal, "Ver
+    productos" con `FiltroInicial.categoria`, activar/desactivar con
+    deshacer). Límites reales del backend: nombre 100 y descripción 250
+    (el plan decía 80).
+-   **3.2** `PantallaMediosPago` (tarjetas con ícono por tipo, badges de
+    tipo y estado, tarjeta inactiva atenuada). Nombre máximo 50. Lectura:
+    ADMINISTRADOR y CAJERO.
+-   **3.3** `PantallaUnidadesMedida` (tarjetas agrupadas por magnitud,
+    equivalencia con la unidad base y vista previa en el modal). Símbolo
+    máximo 15 (el plan decía 10).
+-   **3.4** `PantallaRoles` (tarjetas). Los roles base (ADMINISTRADOR,
+    CAJERO, COMPRAS, ALMACEN) tienen el nombre bloqueado y no muestran
+    "Desactivar": el backend no lo impide y los permisos se comprueban
+    por nombre. Anotado en doc 08 como pendiente de backend.
+-   **3.5** `PantallaUsuarios` (lista paginada y filtrada en servidor) +
+    `FormularioUsuario` (crear con "Guardar y crear otro"; editar con el
+    usuario bloqueado) + "Cambiar contraseña" de otro usuario
+    (`ModalCambiarPassword.abrirParaOtro`). Sin "Desactivar" sobre la
+    propia cuenta.
+-   **3.6** `PantallaInsumos` (lista paginada en servidor, KPIs "Insumos
+    activos" y "Bajo stock", filtro "Solo bajo stock", acciones a
+    Mermas y Movimientos). Sin KPI "Sin stock": `InsumoFiltro` no
+    distingue stock = 0.
+-   **3.7 Productos y 3.8 Recetas** — en curso (otro agente); no
+    documentadas aún.
+-   **3.9** `PantallaMovimientos` (kardex de solo consulta; filtros de
+    fechas por defecto "Últimos 7 días", tipo e insumo; detalle en
+    `Drawer`). Solo ADMINISTRADOR y ALMACEN.
+-   **3.10** `PantallaMermasAjustes` (formulario guiado con vista previa
+    del stock resultante y últimos movimientos). `STOCK_INSUFICIENTE` se
+    pinta en el campo Cantidad.
+-   **3.11** Eliminación de Swing — hecha: 40 archivos borrados (`ui/catalogo`, `ui/inventario`, `ui/seguridad`, `ui/configuracion`, `ui/comun`); `DialogosTest` pasa a `ui/infra/ErroresTest`. Sin dependencias Swing en el pom.
+-   **3.12** Este apartado. Pendiente: capturas de las pantallas
+    (claro y oscuro), actualizar docs 8 y 11, y completar las HU de
+    Productos y Recetas (CAT-03 a CAT-10).
+-   **Mejoras de plantillas hechas en esta fase:** `TablaDatos` mide su
+    contenido; `ModalFormulario.soloLectura / guardarYCrearOtro / exito`;
+    `Navegador.accionIr`; `FiltroInicial` con `bajoStock`, `categoria` e
+    `insumo`; `ConfigTarjetas.inactivaSi`;
+    `ModalCambiarPassword.abrirParaOtro`. La paginación de tablas es
+    `Alt+RePág` / `Alt+AvPág`.
+
+### Revisión de historias de usuario (por lectura del código; falta recorrerlas a la vista)
+
+  HU · pantalla · estado · nota
+
+| HU | Pantalla | Estado | Nota |
+|---|---|---|---|
+| CAT-01 | Categorías | Cumple | Nombre obligatorio, descripción opcional, editar en modal, solo lectura para roles de consulta, escritura solo ADMINISTRADOR. La unicidad la valida el backend (mensaje en el formulario). |
+| CAT-02 | Categorías | Parcial | Activar/desactivar con deshacer y estado en el listado: cumple. "No se ofrece al crear un producto": falta verificar en Productos (3.7, en curso). |
+| CAT-03 a CAT-10 | Productos / Recetas | En curso | Se revisan al terminar 3.7 y 3.8. |
+| INV-01 | Unidades | Cumple | Nombre, símbolo, magnitud (segmentado) y factor base > 0 (validado en el formulario); escritura solo ADMINISTRADOR. |
+| INV-02 | Unidades | Cumple | Estado visible y con deshacer; Insumos solo ofrece unidades ACTIVAS (más la actual al editar). |
+| INV-03 | Insumos | Cumple | Nombre, descripción, unidad base activa y stock mínimo (validado >= 0). El stock inicial lo fija el backend en cero. |
+| INV-04 | Insumos | Cumple | El formulario no edita el stock (solo lo muestra como texto). |
+| INV-05 | Insumos | Parcial | Activar/desactivar con deshacer: cumple. "No se ofrece en nuevas recetas": falta verificar en Recetas (3.8, en curso). |
+| INV-06 | Insumos | Cumple | Columnas insumo, unidad, stock y mínimo; búsqueda por nombre, filtro de estado, paginación en servidor. Lectura: ADMINISTRADOR, COMPRAS y ALMACEN. |
+| INV-07 | Insumos | Cumple | "Solo bajo stock" se combina con la búsqueda; KPI "Bajo stock" y acceso desde Inicio. Consulta en segundo plano. |
+| INV-08 | Mermas y ajustes | Cumple | Insumo, cantidad > 0 y motivo obligatorios; `STOCK_INSUFICIENTE` se muestra en Cantidad; el movimiento MERMA aparece en Movimientos. Solo ADMINISTRADOR y ALMACEN. |
+| INV-09 | Mermas y ajustes | Cumple | Entrada o salida; la salida que deja stock negativo se rechaza; el movimiento guarda tipo, cantidad, usuario, fecha y motivo. |
+| INV-10 | Movimientos | Cumple | Tipo, cantidad, fecha, motivo y usuario; filtros por insumo, tipo y rango de fechas; orden por fecha; paginación. ADMINISTRADOR y ALMACEN. |
+| SEG-01, SEG-02 | Login y shell (Fase 2) | Por verificar | No son de esta fase; falta probarlas con cada rol (ver Fase 2). |
+| SEG-03 | Usuarios | Cumple | Nombres, apellidos, usuario, contraseña (mín. 6) y rol activo; duplicado rechazado por el backend con su mensaje. BCrypt lo hace el backend. |
+| SEG-04 | Usuarios | Cumple | Edita nombres, apellidos y rol; el usuario va bloqueado; solo roles activos (más el actual). |
+| SEG-05 | Usuarios | Cumple | Activar/desactivar con deshacer; la acción no aparece sobre la propia cuenta. Que un INACTIVO no inicie sesión lo aplica el backend. |
+| SEG-06 | Usuarios | Cumple | Columnas usuario (nombre y @usuario), rol y estado; búsqueda y filtro de estado en servidor; paginación; carga en segundo plano. |
+| SEG-07 | Roles | Cumple | Nombre obligatorio, descripción opcional; se crea ACTIVO (backend); solo ADMINISTRADOR. |
+| SEG-08 | Roles | Cumple, con desvío | Edita nombre y descripción; en los 4 roles base el nombre está bloqueado. |
+| SEG-09 | Roles | Cumple, con desvío | Un rol INACTIVO no se ofrece a usuarios nuevos. Los roles base no muestran "Desactivar". |
+| SEG-10 | Usuarios | Cumple | "Cambiar contraseña" por fila; mínimo 6 con confirmación. El máximo de 100 y el cifrado los controla el backend. Solo ADMINISTRADOR. |
+
+Medios de pago (3.2) no tiene HU en la semana 10.
+
+**Pendientes concretos**
+
+-   Verificar CAT-02 e INV-05 (y revisar CAT-03 a CAT-10) cuando terminen
+    Productos y Recetas.
+-   Recorrer SEG-01 y SEG-02 con los cuatro roles (corresponden a la
+    Fase 2).
+-   Recorrido a la vista de las 30 HU con cada rol (aquí solo se revisó
+    el código) y capturas claro/oscuro.
+-   Backend: impedir renombrar/desactivar los roles base (doc 08).
+-   Backend (opcional): filtro de stock = 0 para el KPI "Sin stock".
+-   Cierre de la Fase 3 sin marcar: docs 8 y 11
+    actualizados.
