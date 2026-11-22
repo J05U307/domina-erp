@@ -3,8 +3,7 @@ package com.domina.erp.ui.shell;
 import javafx.scene.Node;
 
 /**
- * Pantalla del shell JavaFX (doc 12 · 01 §5). Reemplaza a la interfaz Swing
- * {@code ui.comun.PantallaModulo} cuando Swing desaparezca.
+ * Pantalla del shell JavaFX (doc 12 · 01 §5).
  *
  * <p>Las pantallas reales son beans {@code @Component @Lazy} que el
  * {@code Navegador} crea en el hilo de UI. La vista se arma de forma

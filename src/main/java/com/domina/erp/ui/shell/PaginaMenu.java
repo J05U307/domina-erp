@@ -7,8 +7,7 @@ import org.kordamp.ikonli.Ikon;
 import java.util.List;
 
 /**
- * Páginas del shell JavaFX (doc 12 · 09-3 tarea 2.1). Copia ampliada de
- * {@code ui.comun.menu.PaginaMenu} (que se borra en la tarea 3.11) con ícono y
+ * Páginas del shell JavaFX (doc 12 · 09-3 tarea 2.1). Con ícono y
  * palabras clave para la paleta de comandos.
  *
  * <p>El módulo {@link #GENERAL} no se dibuja como grupo: Inicio va suelto

@@ -1,4 +1,4 @@
-package com.domina.erp.ui.comun;
+package com.domina.erp.ui.infra;
 
 import com.domina.erp.shared.exception.DetalleError;
 import com.domina.erp.shared.exception.NegocioException;
@@ -9,7 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class DialogosTest {
+class ErroresTest {
 
     @Test
     void construirMensajeIncluyeMensajeYDetalles() {
@@ -18,7 +18,7 @@ class DialogosTest {
                 List.of(new DetalleError("nombre", "obligatorio"),
                         new DetalleError("precio", "debe ser positivo")));
 
-        String mensaje = Dialogos.construirMensaje(ex);
+        String mensaje = Errores.construirMensaje(ex);
 
         assertTrue(mensaje.contains("Datos inválidos"));
         assertTrue(mensaje.contains("nombre"));
