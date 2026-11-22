@@ -1,5 +1,7 @@
 package com.domina.erp.ui.componentes.basicos;
 
+import com.domina.erp.caja.entity.EstadoSesionCaja;
+import com.domina.erp.caja.entity.TipoMovimientoCaja;
 import com.domina.erp.compras.entity.EstadoCompra;
 import com.domina.erp.compras.entity.TipoComprobante;
 import com.domina.erp.catalogo.entity.TipoProducto;
@@ -63,6 +65,11 @@ public final class Estados {
 
         registrar(EstadoCompra.EN_PROCESO, new Presentacion("Borrador", Tono.ADVERTENCIA, Iconos.EDITAR));
         registrar(EstadoCompra.CONFIRMADA, new Presentacion("Confirmada", Tono.EXITO, Iconos.CHECK));
+
+        registrar(EstadoSesionCaja.ABIERTA, new Presentacion("Abierta", Tono.EXITO, null));
+        registrar(EstadoSesionCaja.CERRADA, new Presentacion("Cerrada", Tono.NEUTRO, null));
+        registrar(TipoMovimientoCaja.INGRESO, new Presentacion("Ingreso", Tono.EXITO, Iconos.ENTRADA));
+        registrar(TipoMovimientoCaja.EGRESO, new Presentacion("Egreso", Tono.PELIGRO, Iconos.SALIDA));
 
         registrar(TipoComprobante.FACTURA, new Presentacion("Factura", Tono.NEUTRO, null));
         registrar(TipoComprobante.BOLETA, new Presentacion("Boleta", Tono.NEUTRO, null));
