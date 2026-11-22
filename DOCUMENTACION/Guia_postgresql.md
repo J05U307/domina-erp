@@ -41,3 +41,39 @@ El driver ya viene en el jar (el binario incluye H2 y PostgreSQL). Para quitar H
 - Probar `MovimientoInventarioRepository.buscar`: usa `:desde is null` con `OffsetDateTime`; si PostgreSQL protesta por el tipo del parámetro, dividir en dos consultas o construir el filtro con Criteria/Specification.
 - Probar las migraciones de PostgreSQL en una base vacía antes de la entrega.
 - Se puede añadir una prueba con Testcontainers (PostgreSQL) en CI.
+
+## 5. Destino previsto: Supabase con varias cajas
+
+En unas semanas la base de datos pasará a una instancia **PostgreSQL en
+Supabase** (nube) y varias cajas (PCs) se conectarán a la vez. H2 se
+mantiene mientras tanto para desarrollo y para que el equipo levante el
+sistema sin instalar nada.
+
+Para que el cambio sea solo de configuración:
+
+-   **Credenciales solo por variables de entorno** (`DOMINA_DB_URL`,
+    `DOMINA_DB_USER`, `DOMINA_DB_PASSWORD`), nunca en el repo. La URL de
+    Supabase lleva `?sslmode=require`.
+-   **Conexión:** usar la cadena de conexión que da Supabase. Si se usa el
+    *pooler* en modo transacción (puerto 6543), desactivar las sentencias
+    preparadas del lado del servidor (`prepareThreshold=0` en la URL JDBC);
+    con conexión directa o modo sesión (5432) no hace falta. Mantener el
+    pool de Hikari pequeño por caja (p. ej. `maximum-pool-size=5`).
+-   **Flyway** corre una sola vez contra la BD compartida; la primera caja
+    que arranca aplica las migraciones y las demás solo validan.
+-   **Varias cajas a la vez (concurrencia), a cuidar desde el backend:**
+    -   Una sesión de caja abierta **por caja** (ya lo garantiza el índice
+        único parcial por `id_caja` en el V1 de PostgreSQL), no una por
+        sistema.
+    -   Descuentos de stock **atómicos** en la misma transacción de la
+        venta/compra (actualizar con la cantidad relativa o con bloqueo
+        optimista `@Version`), para que dos cajas no vendan el mismo
+        último insumo.
+    -   Correlativos (números de ticket/boleta) generados por la BD
+        (secuencia o tabla con bloqueo), nunca calculados en la PC.
+    -   Al guardar entidades editables desde varias PCs (productos,
+        precios), considerar `@Version` para avisar "otro usuario lo
+        modificó".
+
+Estas reglas aplican especialmente a las etapas de Caja (4.3) y
+Ventas/POS (4.4).
