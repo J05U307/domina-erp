@@ -13,6 +13,7 @@ import com.domina.erp.ui.shell.ConParametro;
 import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.shell.PaginaProximamente;
 import com.domina.erp.ui.shell.Pantalla;
+import com.domina.erp.ui.shell.PantallaConfiguracionInicial;
 import com.domina.erp.ui.shell.PantallaLogin;
 import com.domina.erp.ui.shell.PantallaModulo;
 import com.domina.erp.ui.shell.Shell;
@@ -166,13 +167,33 @@ public class Navegador {
         confirmarSalida(this::cerrarSesionAhora);
     }
 
-    /** Muestra la pantalla de login (arranque y tras cerrar sesión). */
+    /**
+     * Muestra la pantalla de login (tras cerrar sesión y en el arranque cuando ya hay un
+     * administrador; la decisión del primer arranque la toma {@code ArranqueUi}).
+     */
     public void mostrarLogin() {
+        mostrarLogin(null);
+    }
+
+    /** Login con {@code usuario} ya escrito (p. ej. tras la configuración inicial); {@code null} = normal. */
+    public void mostrarLogin(String usuario) {
         PantallaLogin login = ctx.getBean(PantallaLogin.class);
         Node vista = login.vista();
         Movimiento.fundirCruzado(raiz.capaContenido(), vista);
         actualizarTitulo(null);
         login.alMostrar();
+        if (usuario != null && !usuario.isBlank()) {
+            login.sugerirUsuario(usuario);
+        }
+    }
+
+    /** Primer arranque sin administrador: pantalla "Configuración inicial". */
+    public void mostrarConfiguracionInicial() {
+        PantallaConfiguracionInicial instalacion = ctx.getBean(PantallaConfiguracionInicial.class);
+        Node vista = instalacion.vista();
+        Movimiento.fundirCruzado(raiz.capaContenido(), vista);
+        actualizarTitulo(null);
+        instalacion.alMostrar();
     }
 
     // ------------------------------------------------------------ interno

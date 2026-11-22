@@ -3,11 +3,12 @@ package com.domina.erp.ui.galeria;
 import com.domina.erp.catalogo.entity.TipoProducto;
 import com.domina.erp.configuracion.entity.TipoMedioPago;
 import com.domina.erp.inventario.entity.TipoMovimiento;
-import com.domina.erp.seguridad.controller.AuthController;
-import com.domina.erp.seguridad.dto.LoginRequest;
+import com.domina.erp.seguridad.Roles;
+import com.domina.erp.seguridad.dto.UsuarioSesionResponse;
 import com.domina.erp.shared.enums.Estado;
 import com.domina.erp.shared.exception.DetalleError;
 import com.domina.erp.shared.exception.ValidacionException;
+import com.domina.erp.shared.session.SesionUsuario;
 import com.domina.erp.ui.app.RaizApp;
 import com.domina.erp.ui.componentes.basicos.Avatar;
 import com.domina.erp.ui.componentes.basicos.Badge;
@@ -102,8 +103,10 @@ import org.springframework.stereotype.Component;
  * (Plantillas) solo deben añadir su línea {@code registrar(...)} en los
  * puntos marcados con {@code // PUNTO DE EXTENSIÓN}.
  *
- * <p>Como las tablas reales necesitan sesión, la galería inicia sesión sola
- * como {@code admin / admin123} en segundo plano.
+ * <p>Como las tablas reales necesitan sesión, la galería abre una sesión
+ * simulada en memoria (rol ADMINISTRADOR, sin usuario en la BD): no depende de
+ * que exista ningún usuario. Sirve para leer listados; no para guardar datos
+ * que exijan un usuario real.
  */
 @Component
 @Lazy
@@ -114,7 +117,7 @@ public class GaleriaComponentes {
     private record EntradaIndice(String id, String titulo, Supplier<SeccionGaleria> fabrica) {
     }
 
-    private final AuthController authController;
+    private final SesionUsuario sesionUsuario;
     private final Environment entorno;
     private final List<EntradaIndice> secciones = new ArrayList<>();
     private final Map<String, SeccionGaleria> construidas = new HashMap<>();
@@ -123,8 +126,8 @@ public class GaleriaComponentes {
     private final Label estadoSesion = new Label("Iniciando sesión…");
     private String seccionActual;
 
-    public GaleriaComponentes(AuthController authController, Environment entorno) {
-        this.authController = authController;
+    public GaleriaComponentes(SesionUsuario sesionUsuario, Environment entorno) {
+        this.sesionUsuario = sesionUsuario;
         this.entorno = entorno;
     }
 
@@ -293,13 +296,14 @@ public class GaleriaComponentes {
         return RaizApp.actual().escena();
     }
 
+    /** Sesión simulada en memoria: no consulta ni necesita usuarios en la BD. */
     private void iniciarSesionDeMuestra() {
-        Tareas.ejecutar(() -> authController.iniciarSesion(new LoginRequest("admin", "admin123")),
-                sesion -> estadoSesion.setText("Sesión: " + sesion.nombres()),
-                error -> {
-                    log.warn("La galería no pudo iniciar sesión", error);
-                    estadoSesion.setText("Sin sesión (las tablas reales no cargarán)");
-                });
+        if (!sesionUsuario.haySesion()) {
+            sesionUsuario.iniciar(new UsuarioSesionResponse(0L, "galeria", "Galería", "Demostración",
+                    Roles.ADMINISTRADOR));
+            log.info("Galería: sesión simulada en memoria");
+        }
+        estadoSesion.setText("Sesión simulada: " + sesionUsuario.getUsuario().nombres());
     }
 
     // ============================================================== helpers

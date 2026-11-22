@@ -131,6 +131,13 @@ public class PantallaLogin {
         Platform.runLater(() -> (ultimo.isPresent() ? campoPassword : campoUsuario).entrada().enfocar());
     }
 
+    /** Escribe {@code usuario} y deja el foco en la contraseña (tras la configuración inicial). */
+    public void sugerirUsuario(String usuario) {
+        vista();
+        campoUsuario.setValor(usuario);
+        Platform.runLater(() -> campoPassword.entrada().enfocar());
+    }
+
     private void construir() {
         Image logo = cargarLogo();
 
