@@ -56,7 +56,8 @@ public final class ModalTicket {
         // La mesa mide el papel: no se estira a lo alto del drawer.
         mesa.setMaxHeight(Region.USE_PREF_SIZE);
 
-        guardar = Boton.primario("Guardar PDF", Iconos.PDF).alPulsar(this::guardarPdf);
+        guardar = Boton.primario("Guardar PDF", Iconos.PDF);
+        guardar.alPulsar(() -> guardarPdf(ticket, guardar));
         Boton cerrar = Boton.secundario("Cerrar");
         String titulo = LogicaTicket.titulo(ticket.numeroVenta());
         String subtitulo = Formato.fechaHora(ticket.fecha()) + " · " + Formato.moneda(ticket.total());
@@ -98,7 +99,12 @@ public final class ModalTicket {
         overlay.cerrar();
     }
 
-    private void guardarPdf() {
+    /**
+     * Pide dónde guardar ({@link DialogosArchivo#guardar}) y genera el PDF del ticket en segundo
+     * plano; {@code boton} muestra "cargando" mientras tanto (puede ser {@code null}). Al terminar,
+     * el toast "Ticket guardado" ofrece "Abrir". Lo reutiliza el detalle de venta. Hilo de UI.
+     */
+    public static void guardarPdf(TicketUi ticket, Boton boton) {
         FileChooser fc = new FileChooser();
         fc.setTitle("Guardar ticket en PDF");
         fc.setInitialFileName(LogicaTicket.nombreArchivo(ticket.numeroVenta()));
@@ -114,16 +120,22 @@ public final class ModalTicket {
             return;
         }
         Path destino = conExtensionPdf(elegido.toPath());
-        guardar.cargando(true);
+        if (boton != null) {
+            boton.cargando(true);
+        }
         Tareas.ejecutar(() -> {
             GeneradorTicketPdf.generar(ticket, destino);
             return destino;
         }, p -> {
-            guardar.cargando(false);
+            if (boton != null) {
+                boton.cargando(false);
+            }
             log.info("Ticket {} guardado en {}", ticket.numeroVenta(), p);
             Toasts.exito("Ticket guardado").accion("Abrir", () -> VisorDocumento.abrirConSistema(p));
         }, e -> {
-            guardar.cargando(false);
+            if (boton != null) {
+                boton.cargando(false);
+            }
             log.warn("No se pudo guardar el ticket en {}", destino, e);
             Toasts.error("No se pudo guardar el ticket");
         });

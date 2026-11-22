@@ -11,6 +11,7 @@ import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -47,8 +48,13 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
 
     private static final Logger log = LoggerFactory.getLogger(OverlayBase.class);
 
-    private final String titulo;
+    private String titulo;
     private String subtitulo;
+    private Node insignia;
+    private final List<Node> accionesExtra = new ArrayList<>();
+    private EventHandler<? super KeyEvent> filtroTeclas;
+    private Label lblTitulo;
+    private Label lblSubtitulo;
     private Node contenido;
     private final List<Node> pie = new ArrayList<>();
     private double ancho;
@@ -89,6 +95,48 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
     public S contenido(Node nodo) {
         this.contenido = nodo;
         return self();
+    }
+
+    /** Nodo junto al título (p. ej. un {@code Badge} de estado). */
+    public S insignia(Node nodo) {
+        this.insignia = nodo;
+        return self();
+    }
+
+    /** Botones en la cabecera, a la izquierda de la X (p. ej. flechas anterior/siguiente). */
+    public S accionesEnCabecera(Node... nodos) {
+        accionesExtra.clear();
+        accionesExtra.addAll(List.of(nodos));
+        return self();
+    }
+
+    /**
+     * Filtro de teclado del overlay: recibe las teclas pulsadas con el foco dentro de él antes que
+     * sus controles (p. ej. ← / → para pasar de registro). Si las consume, no llegan a los controles.
+     */
+    public S filtroTeclas(EventHandler<? super KeyEvent> filtro) {
+        this.filtroTeclas = filtro;
+        return self();
+    }
+
+    /** Cambia título y subtítulo con el overlay abierto (p. ej. al pasar al registro siguiente). */
+    public void cambiarCabecera(String nuevoTitulo, String nuevoSubtitulo) {
+        Hilos.enUi(() -> {
+            this.titulo = nuevoTitulo;
+            this.subtitulo = nuevoSubtitulo;
+            if (lblTitulo != null) {
+                lblTitulo.setText(nuevoTitulo);
+            }
+            if (caja != null) {
+                caja.setAccessibleText(nuevoTitulo);
+            }
+            if (lblSubtitulo != null) {
+                boolean hay = nuevoSubtitulo != null && !nuevoSubtitulo.isBlank();
+                lblSubtitulo.setText(hay ? nuevoSubtitulo : "");
+                lblSubtitulo.setVisible(hay);
+                lblSubtitulo.setManaged(hay);
+            }
+        });
     }
 
     /** Botones del pie (alineados a la derecha, en el orden dado). */
@@ -162,7 +210,7 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
 
     /** Botones extra en la cabecera, a la izquierda de la X (p. ej. "Abrir con…"). */
     List<Node> accionesCabecera() {
-        return List.of();
+        return accionesExtra;
     }
 
     /** Pie vacío = sin barra inferior. */
@@ -351,6 +399,9 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
             }
         });
 
+        if (filtroTeclas != null) {
+            caja.addEventFilter(KeyEvent.KEY_PRESSED, filtroTeclas);
+        }
         raiz.getChildren().addAll(velo, caja);
     }
 
@@ -379,15 +430,22 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
 
     private Node construirCabecera() {
         VBox textos = new VBox(2);
-        Label lblTitulo = new Label(titulo);
+        lblTitulo = new Label(titulo);
         lblTitulo.getStyleClass().addAll("texto-subtitulo", "dm-overlay__titulo");
         lblTitulo.setWrapText(true);
-        textos.getChildren().add(lblTitulo);
+        if (insignia != null) {
+            HBox filaTitulo = new HBox(Tokens.ESPACIO_SM, lblTitulo, insignia);
+            filaTitulo.setAlignment(Pos.CENTER_LEFT);
+            lblTitulo.setMinWidth(Region.USE_PREF_SIZE);
+            textos.getChildren().add(filaTitulo);
+        } else {
+            textos.getChildren().add(lblTitulo);
+        }
         if (subtitulo != null && !subtitulo.isBlank()) {
-            Label lblSub = new Label(subtitulo);
-            lblSub.getStyleClass().addAll("texto-muted", "dm-overlay__subtitulo");
-            lblSub.setWrapText(true);
-            textos.getChildren().add(lblSub);
+            lblSubtitulo = new Label(subtitulo);
+            lblSubtitulo.getStyleClass().addAll("texto-muted", "dm-overlay__subtitulo");
+            lblSubtitulo.setWrapText(true);
+            textos.getChildren().add(lblSubtitulo);
         }
         HBox.setHgrow(textos, Priority.ALWAYS);
         textos.setMaxWidth(Double.MAX_VALUE);

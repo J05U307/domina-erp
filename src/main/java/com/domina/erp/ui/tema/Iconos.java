@@ -2,6 +2,7 @@ package com.domina.erp.ui.tema;
 
 import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
+import org.kordamp.ikonli.material2.Material2OutlinedMZ;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 /**
@@ -88,6 +89,8 @@ public final class Iconos {
     public static final Ikon INICIO = Feather.HOME;
     public static final Ikon POS = Feather.SHOPPING_CART;
     public static final Ikon HISTORIAL = Feather.FILE_TEXT;
+    /** Ticket de venta (recibo). */
+    public static final Ikon TICKET = Material2OutlinedMZ.RECEIPT;
     public static final Ikon CAJA = Feather.DOLLAR_SIGN;
     public static final Ikon MOVIMIENTOS_CAJA = Feather.LIST;
     public static final Ikon CATEGORIA = Feather.TAG;
