@@ -13,7 +13,7 @@ public interface InsumoRepository extends JpaRepository<Insumo, Long> {
     @Query("""
             select i from Insumo i
             where (:estado is null or i.estado = :estado)
-              and (:buscar is null or lower(i.nombre) like lower(concat('%', :buscar, '%')))
+              and (cast(:buscar as string) is null or lower(i.nombre) like lower(concat('%', cast(:buscar as string), '%')))
             """)
     Page<Insumo> buscar(@Param("buscar") String buscar,
                         @Param("estado") Estado estado,
@@ -22,7 +22,7 @@ public interface InsumoRepository extends JpaRepository<Insumo, Long> {
     @Query("""
             select i from Insumo i
             where (:estado is null or i.estado = :estado)
-              and (:buscar is null or lower(i.nombre) like lower(concat('%', :buscar, '%')))
+              and (cast(:buscar as string) is null or lower(i.nombre) like lower(concat('%', cast(:buscar as string), '%')))
               and i.stockActual <= i.stockMinimo
             """)
     Page<Insumo> buscarBajoStock(@Param("buscar") String buscar,

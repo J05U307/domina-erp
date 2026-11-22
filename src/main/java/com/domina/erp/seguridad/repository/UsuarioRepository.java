@@ -19,10 +19,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @Query("""
             select u from Usuario u
             where (:estado is null or u.estado = :estado)
-              and (:buscar is null or
-                   lower(u.nombres) like lower(concat('%', :buscar, '%')) or
-                   lower(u.apellidos) like lower(concat('%', :buscar, '%')) or
-                   lower(u.username) like lower(concat('%', :buscar, '%')))
+              and (cast(:buscar as string) is null or
+                   lower(u.nombres) like lower(concat('%', cast(:buscar as string), '%')) or
+                   lower(u.apellidos) like lower(concat('%', cast(:buscar as string), '%')) or
+                   lower(u.username) like lower(concat('%', cast(:buscar as string), '%')))
             """)
     Page<Usuario> buscar(@Param("buscar") String buscar,
                          @Param("estado") Estado estado,

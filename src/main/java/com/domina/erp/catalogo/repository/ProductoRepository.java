@@ -16,7 +16,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
             where (:estado is null or p.estado = :estado)
               and (:idCategoria is null or p.categoria.id = :idCategoria)
               and (:tipoProducto is null or p.tipoProducto = :tipoProducto)
-              and (:buscar is null or lower(p.nombre) like lower(concat('%', :buscar, '%')))
+              and (cast(:buscar as string) is null or lower(p.nombre) like lower(concat('%', cast(:buscar as string), '%')))
             """)
     Page<Producto> buscar(@Param("buscar") String buscar,
                           @Param("estado") Estado estado,
