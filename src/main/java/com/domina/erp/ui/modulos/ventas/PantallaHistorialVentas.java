@@ -12,6 +12,7 @@ import com.domina.erp.ui.componentes.tabla.AccionFila;
 import com.domina.erp.ui.infra.Errores;
 import com.domina.erp.ui.infra.Navegador;
 import com.domina.erp.ui.infra.Permisos;
+import com.domina.erp.ui.infra.Tarea;
 import com.domina.erp.ui.infra.Tareas;
 import com.domina.erp.ui.modulos.terceros.ComboClientes;
 import com.domina.erp.ui.modulos.ventas.ticket.MapeoTicket;
@@ -40,9 +41,10 @@ import static com.domina.erp.ui.modulos.ventas.LogicaHistorialVentas.*;
  * cliente, medio de pago, caja y —solo ADMINISTRADOR— cajero ({@code cajerosConVentas()}).
  * El CAJERO solo ve sus ventas (lo fuerza el backend) y no tiene la columna ni el filtro "Cajero".
  *
- * <p>Acción principal <b>Ver ticket</b>: pide {@code obtenerTicket} y lo abre en un
- * {@code Drawer} lateral con la vista del ticket, <b>Guardar PDF</b> y Cerrar
- * ({@link ModalTicket#abrirEnDrawer}). No hay "Anular" ni "Continuar": las ventas se registran
+ * <p>Acción principal <b>Ver detalle</b> (ojo o doble clic en la fila): abre el
+ * {@link ModalDetalleVenta} con ← / → por las ventas de la página actual. Acción <b>Ver ticket</b>:
+ * pide {@code obtenerTicket} y lo abre en un {@code Drawer} lateral con la vista del ticket,
+ * <b>Guardar PDF</b> y Cerrar ({@link ModalTicket#abrirEnDrawer}). No hay "Anular" ni "Continuar": las ventas se registran
  * ya confirmadas y no se anulan. El total del periodo no se muestra: requeriría una consulta
  * agregada nueva en el backend.</p>
  */
@@ -63,6 +65,7 @@ public class PantallaHistorialVentas extends PantallaLista<VentaResumenResponse>
     private ComboBuscable<CajaResponse> comboCajas;
     private ComboBuscable<CajeroResumen> comboCajeros;
     private boolean abriendoTicket;
+    private Tarea<?> cargaDetalle;
 
     public PantallaHistorialVentas(VentaController ventas, ClienteController clientes, MedioPagoController medios,
                                    CajaController cajas, @Lazy Navegador navegador) {
@@ -116,7 +119,8 @@ public class PantallaHistorialVentas extends PantallaLista<VentaResumenResponse>
              t.texto(COL_MEDIOS, v -> textoMedios(v.medios())).prioridad(2).anchoMinimo(130).anchoPreferido(150);
              t.moneda(COL_TOTAL, VentaResumenResponse::total).ordenServidor("total");
          })
-         .accionPrincipal(AccionFila.<VentaResumenResponse>nueva("Ver ticket", Iconos.OJO).ejecutar(this::verTicket))
+         .accionPrincipal(AccionFila.<VentaResumenResponse>nueva("Ver detalle", Iconos.OJO).ejecutar(this::verDetalle))
+         .acciones(AccionFila.<VentaResumenResponse>nueva("Ver ticket", Iconos.TICKET).ejecutar(this::verTicket))
          .nuevo("Nueva venta", () -> navegador.ir(PaginaMenu.POS_VENTAS))
          .vacio("Sin ventas en este periodo", textoVacio(admin))
          .sustantivo("venta", "ventas").id(VentaResumenResponse::id);
@@ -145,6 +149,15 @@ public class PantallaHistorialVentas extends PantallaLista<VentaResumenResponse>
     private <T> void cargar(ComboBuscable<T> combo, Supplier<List<T>> fuente, String que) {
         tarea(Tareas.ejecutar(fuente::get, combo::setItems,
                 e -> log.warn("No se pudieron cargar los {} del historial de ventas", que, e)));
+    }
+
+    /** "Ver detalle" (ojo o doble clic): modal grande con ← / → por la página actual. */
+    private void verDetalle(VentaResumenResponse v) {
+        if (cargaDetalle != null && cargaDetalle.enCurso()) {
+            return;
+        }
+        List<Long> ids = tabla().elementos().stream().map(VentaResumenResponse::id).toList();
+        cargaDetalle = tarea(ModalDetalleVenta.abrir(ventas, v.id(), ids));
     }
 
     /** "Ver ticket": pide el ticket y lo abre en el drawer lateral. */
