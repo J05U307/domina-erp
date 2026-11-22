@@ -105,6 +105,7 @@ public final class Iconos {
     public static final Ikon CLIENTE = Feather.USERS;
     public static final Ikon REPORTE = Feather.BAR_CHART_2;
     public static final Ikon REPORTE_INVENTARIO = Feather.PIE_CHART;
+    public static final Ikon REPORTE_COMPRAS = Feather.TRENDING_UP;
     public static final Ikon ROL = Feather.SHIELD;
     public static final Ikon MEDIO_PAGO = Feather.CREDIT_CARD;
     public static final Ikon CONFIGURACION = Feather.SETTINGS;

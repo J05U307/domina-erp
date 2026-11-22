@@ -27,13 +27,14 @@ class EstructuraMenuTest {
 
     @Test
     void compras() {
-        assertEquals(EnumSet.of(INICIO, CATEGORIAS, INSUMOS, UNIDADES, PROVEEDORES, COMPRAS),
+        assertEquals(EnumSet.of(INICIO, CATEGORIAS, INSUMOS, UNIDADES, PROVEEDORES, COMPRAS, REPORTE_COMPRAS),
                 Set.copyOf(EstructuraMenu.visibles(Roles.COMPRAS)));
     }
 
     @Test
     void almacen() {
-        assertEquals(EnumSet.of(INICIO, CATEGORIAS, INSUMOS, UNIDADES, MOVIMIENTOS, MERMAS_AJUSTES),
+        assertEquals(EnumSet.of(INICIO, CATEGORIAS, INSUMOS, UNIDADES, MOVIMIENTOS, MERMAS_AJUSTES,
+                        REPORTE_INVENTARIO),
                 Set.copyOf(EstructuraMenu.visibles(Roles.ALMACEN)));
     }
 
@@ -41,9 +42,10 @@ class EstructuraMenuTest {
     void gruposSinGeneralEnOrdenYSinVacios() {
         List<String> modulos = EstructuraMenu.gruposPara(Roles.ALMACEN).stream()
                 .map(EstructuraMenu.Grupo::modulo).toList();
-        assertEquals(List.of("Catálogo", "Inventario"), modulos);
+        assertEquals(List.of("Catálogo", "Inventario", "Reportes"), modulos);
         assertEquals(List.of(INSUMOS, UNIDADES, MOVIMIENTOS, MERMAS_AJUSTES),
                 EstructuraMenu.gruposPara(Roles.ALMACEN).get(1).paginas());
+        assertEquals(List.of(REPORTE_INVENTARIO), EstructuraMenu.gruposPara(Roles.ALMACEN).get(2).paginas());
     }
 
     @Test

@@ -63,7 +63,10 @@ public enum PaginaMenu {
     REPORTE_VENTAS("Reportes", "Reporte de Ventas", Iconos.REPORTE, List.of("estadísticas", "ingresos", "ventas"),
             Roles.ADMINISTRADOR),
     REPORTE_INVENTARIO("Reportes", "Reporte de Inventario", Iconos.REPORTE_INVENTARIO, List.of("valorizado", "stock"),
-            Roles.ADMINISTRADOR),
+            Roles.ADMINISTRADOR, Roles.ALMACEN),
+    REPORTE_COMPRAS("Reportes", "Reporte de Compras", Iconos.REPORTE_COMPRAS,
+            List.of("proveedores", "gastos", "abastecimiento", "compras"),
+            Roles.ADMINISTRADOR, Roles.COMPRAS),
 
     // Seguridad
     USUARIOS("Seguridad", "Usuarios", Iconos.USUARIO, List.of("cuentas", "contraseñas", "personal"),
