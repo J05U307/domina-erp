@@ -451,3 +451,21 @@ Medios de pago (3.2) no tiene HU en la semana 10.
 -   UI: `PantallaCompras` (lista con filtros) y `DocumentoCompra`;
     Inicio con "Compras en borrador" y "Registrar compra" desde bajo stock.
 -   415 pruebas en verde.
+
+## Fase 4 — Etapa 9: Caja (tarea 4.3, en curso)
+
+**Decisión — monto esperado (solo efectivo):**
+esperado = monto inicial + Σ pagos en EFECTIVO de ventas confirmadas de
+la sesión (`pago.monto`, no lo recibido: el vuelto ya salió del cajón)
++ Σ ingresos manuales − Σ egresos manuales. Yape, Plin, tarjeta y otros
+medios **no** entran al esperado: se muestran aparte con total por medio.
+Diferencia = contado − esperado; si ≠ 0 la observación es obligatoria.
+
+-   Cada PC usa su caja: `domina.caja.id` en `config/local.properties`
+    (o elegida la primera vez y recordada localmente). Una sesión abierta
+    por caja (BD + servicio); varias cajas pueden estar abiertas a la vez.
+-   Abren y cierran CAJERO y ADMINISTRADOR; puede cerrar otro usuario
+    (migración V3: `id_usuario_cierre`, `observacion_cierre`).
+-   Concurrencia: bloqueo de la sesión en movimientos y cierre; un egreso no
+    puede dejar el esperado en negativo (`EFECTIVO_INSUFICIENTE`).
+-   Componentes: `ContadorDenominaciones` y `AsistenteCierreCaja`.
