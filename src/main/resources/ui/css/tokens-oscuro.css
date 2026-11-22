@@ -36,6 +36,9 @@
   -dm-sombra: rgba(0,0,0,0.45);
   -dm-sombra-fuerte: rgba(0,0,0,0.6);
   -dm-velo: rgba(0,0,0,0.6);
+  -dm-visor-fondo: #0E0B09;
+  -dm-visor-barra: #1E1916;
+  -dm-visor-texto: #E9E4DF;
   -dm-esqueleto: #33261C;
   -dm-grafico-1: #C8935A;
   -dm-grafico-2: #E8C08F;

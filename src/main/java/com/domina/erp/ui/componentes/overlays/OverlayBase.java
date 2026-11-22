@@ -151,6 +151,20 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
         return abierto && !cerrando;
     }
 
+    /**
+     * {@code true}: la caja ocupa casi toda la ventana (márgenes XXL) y el
+     * contenido va sin ScrollPane, creciendo a todo el alto (lo usa
+     * {@link VisorDocumento}). Por defecto, la caja mide su contenido.
+     */
+    boolean pantallaCompleta() {
+        return false;
+    }
+
+    /** Botones extra en la cabecera, a la izquierda de la X (p. ej. "Abrir con…"). */
+    List<Node> accionesCabecera() {
+        return List.of();
+    }
+
     /** Pie vacío = sin barra inferior. */
     protected List<Node> nodosPie() {
         return pie;
@@ -256,6 +270,10 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
 
         // El modal mide lo que pide su contenido (no se estira hasta la altura
         // de la ventana); solo se limita al alto disponible y entonces hace scroll.
+        if (pantallaCompleta()) {
+            construirPantallaCompleta(velo);
+            return;
+        }
         caja = esDrawer() ? new VBox() : new VBox() {
             @Override
             protected double computeMaxHeight(double ancho) {
@@ -336,6 +354,29 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
         raiz.getChildren().addAll(velo, caja);
     }
 
+    private void construirPantallaCompleta(Region velo) {
+        double margen = Tokens.ESPACIO_XXL;
+        caja = new VBox();
+        caja.getStyleClass().addAll("dm-overlay__caja", "dm-modal", "dm-modal--completo");
+        caja.setAccessibleText(titulo);
+        caja.setMinSize(0, 0);
+        caja.prefWidthProperty().bind(raiz.widthProperty().subtract(2 * margen));
+        caja.prefHeightProperty().bind(raiz.heightProperty().subtract(2 * margen));
+        caja.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        StackPane.setAlignment(caja, Pos.CENTER);
+        caja.getChildren().add(construirCabecera());
+        VBox envoltura = new VBox();
+        envoltura.getStyleClass().addAll("dm-overlay__contenido", "dm-overlay__contenido--completo");
+        if (contenido != null) {
+            envoltura.getChildren().add(contenido);
+            VBox.setVgrow(contenido, Priority.ALWAYS);
+        }
+        VBox.setVgrow(envoltura, Priority.ALWAYS);
+        caja.getProperties().put("dm-cuerpo", envoltura);
+        caja.getChildren().add(envoltura);
+        raiz.getChildren().addAll(velo, caja);
+    }
+
     private Node construirCabecera() {
         VBox textos = new VBox(2);
         Label lblTitulo = new Label(titulo);
@@ -355,9 +396,18 @@ public abstract class OverlayBase<S extends OverlayBase<S>> {
         cerrarX.setFocusTraversable(false);
         cerrarX.setOnAction(e -> solicitarCierre());
 
-        HBox cabecera = new HBox(Tokens.ESPACIO_MD, textos, cerrarX);
+        HBox cabecera = new HBox(Tokens.ESPACIO_MD, textos);
+        List<Node> extra = accionesCabecera();
+        if (!extra.isEmpty()) {
+            HBox acciones = new HBox(Tokens.ESPACIO_SM);
+            acciones.getStyleClass().add("dm-overlay__acciones-cabecera");
+            acciones.setAlignment(Pos.CENTER_RIGHT);
+            acciones.getChildren().addAll(extra);
+            cabecera.getChildren().add(acciones);
+        }
+        cabecera.getChildren().add(cerrarX);
         cabecera.getStyleClass().add("dm-overlay__cabecera");
-        cabecera.setAlignment(Pos.TOP_LEFT);
+        cabecera.setAlignment(extra.isEmpty() ? Pos.TOP_LEFT : Pos.CENTER_LEFT);
         return cabecera;
     }
 

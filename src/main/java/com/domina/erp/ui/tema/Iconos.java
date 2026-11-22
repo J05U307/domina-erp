@@ -39,6 +39,16 @@ public final class Iconos {
     public static final Ikon COMANDO = Feather.COMMAND;
     public static final Ikon RELOJ = Feather.CLOCK;
 
+    // Archivos y documentos (VisorDocumento, CampoArchivo)
+    public static final Ikon ARCHIVO = Feather.FILE;
+    public static final Ikon PDF = Feather.FILE_TEXT;
+    public static final Ikon ADJUNTO = Feather.PAPERCLIP;
+    public static final Ikon SUBIR = Feather.UPLOAD_CLOUD;
+    public static final Ikon ABRIR_EXTERNO = Feather.EXTERNAL_LINK;
+    public static final Ikon ZOOM_MAS = Feather.ZOOM_IN;
+    public static final Ikon ZOOM_MENOS = Feather.ZOOM_OUT;
+    public static final Ikon AJUSTAR = Feather.MAXIMIZE;
+
     // Estados y avisos
     public static final Ikon ALERTA = Feather.ALERT_TRIANGLE;
     public static final Ikon EXITO = Feather.CHECK_CIRCLE;
