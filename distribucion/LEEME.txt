@@ -1,0 +1,32 @@
+DOMINA ERP · Café de Especialidad
+=================================
+
+REQUISITOS
+- Java 21 o superior instalado (no se incluye dentro de la aplicación).
+  Comprobar con:  java -version
+  * Windows: winget install EclipseAdoptium.Temurin.21.JRE
+             (o el instalador MSI de https://adoptium.net)
+  * Ubuntu:  sudo apt install openjdk-21-jre
+  * Arch:    sudo pacman -S jre21-openjdk
+- JavaFX ya viene dentro del jar: no hay que instalarlo.
+
+CÓMO EJECUTAR
+- Windows: doble clic en  ejecutar.bat   (usa domina-erp-windows.jar)
+- Linux:   ./ejecutar.sh                 (usa domina-erp-linux.jar)
+  Si la versión de Java es menor a 21, el script lo avisa.
+
+DÓNDE SE GUARDAN LOS DATOS
+- Carpeta  .domina-erp  dentro de la carpeta del usuario:
+  * Windows: C:\Users\<usuario>\.domina-erp\
+  * Linux:   /home/<usuario>/.domina-erp/
+- Para usar otra carpeta:  java -jar domina-erp-<so>.jar --domina.datos=/ruta/carpeta
+- También se puede poner un archivo application.properties junto al jar
+  (Spring Boot lo lee solo), por ejemplo para apuntar a PostgreSQL.
+
+USUARIO INICIAL
+- admin / admin123  (rol ADMINISTRADOR). Cámbialo después de entrar.
+
+PROBLEMAS COMUNES
+- "Se necesita Java 21 o superior": instalar Java 21 (ver arriba).
+- "La base de datos está en uso": ya hay otra ventana de Domina ERP abierta.
+- Letra pequeña en Linux: editar ejecutar.sh y agregar -Dglass.gtk.uiScale=1.5

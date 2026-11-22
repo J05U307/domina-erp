@@ -214,3 +214,45 @@ implementación.
     stock negativo; cada operación crea un movimiento con tipo, cantidad,
     usuario y motivo y actualiza el stock en la misma transacción; los
     movimientos se filtran por fecha y tipo.
+
+------------------------------------------------------------------------
+
+# 9. Migración del frontend a JavaFX (doc 12)
+
+Rama de trabajo: `refactor/frontend-javafx`.
+
+## Fase 0 — Base técnica (terminada)
+
+-   **0.1** `pom.xml`: JavaFX **23.0.2**, AtlantaFX **2.1.0** (compilado
+    para Java 21; la 3.0.0 pide Java 25), Ikonli **12.4.0** (Feather +
+    Material2). ControlsFX **no** se incluye: el `ComboBuscable` se
+    implementa con controles propios (menos peso y mejor control del
+    estilo). `maven-enforcer-plugin` exige Java 21+. Perfiles: `nativo`
+    (por defecto, detecta el sistema), `windows`, `linux` y
+    `multiplataforma` (declaran JavaFX con clasificador explícito, porque
+    la propiedad `javafx.platform` no se propaga a las dependencias).
+-   **0.2** `ui.app.Launcher` (no extiende `Application`),
+    `DominaFxApp` (Spring en `init()`, error de arranque legible, cierre
+    de Spring y de `Tareas` en `stop()`), `SplashPreloader`.
+    `DominaErpApplication.main` delega en `Launcher`.
+-   **0.3** `RaizApp`: una sola `Scene` con capas contenido / modales /
+    toasts / paleta; ventana 1024×640 mínimo, tamaño y posición
+    recordados.
+-   **0.4** `ui.tema.Tema` + hojas `ui/css/*.css` + fuente Inter
+    empaquetada (`ui/fuentes`, licencia OFL).
+-   **0.5** `ui.infra`: `Tareas`/`Tarea` (pool de 4 hilos daemon,
+    cancelación, desenvolvimiento de excepciones), `Errores`,
+    `Preferencias`, `Hilos`, `Navegador` mínimo. `SesionUsuario.usuario`
+    es `volatile`. Pruebas: `PreferenciasTest`, `TareasTest`.
+-   **0.6** Prueba de humo superada (login admin, conteo de categorías,
+    error de negocio con contraseña mala, la ventana no se congela).
+    `PruebaHumo` se borra en la tarea 2.2.
+-   **0.7** BD H2 en `${user.home}/.domina-erp` (configurable con
+    `--domina.datos=`). Scripts `distribucion/ejecutar.sh|.bat` y
+    `LEEME.txt`. `./mvnw -Pwindows clean package` y `-Plinux` generan
+    `domina-erp-windows.jar` y `domina-erp-linux.jar` (~60 MB) desde
+    Linux. Probado en Linux: el jar abre desde otra carpeta y el script
+    rechaza Java 11 con mensaje claro.
+-   **0.8** `DOCUMENTACION/Guia_ejecucion.md`. Pendiente del equipo:
+    probar en Windows y verificar `java -version` en una PC de la
+    universidad.

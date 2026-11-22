@@ -11,7 +11,7 @@ public class SesionUsuario {
 
     private static final String ROL_ADMINISTRADOR = "ADMINISTRADOR";
 
-    private UsuarioSesionResponse usuario;
+    private volatile UsuarioSesionResponse usuario;
 
     public boolean haySesion() {
         return usuario != null;
