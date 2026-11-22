@@ -82,6 +82,16 @@ final class LogicaInicio {
         return PaginaMenu.CAJA_APERTURA.visiblePara(rol);
     }
 
+    /** Tarjeta "Ventas de hoy": quien puede vender en el POS (ADMINISTRADOR y CAJERO). */
+    static boolean verVentasHoy(String rol) {
+        return PaginaMenu.POS_VENTAS.visiblePara(rol);
+    }
+
+    /** El CAJERO ve solo sus ventas ("Mis ventas de hoy"); el ADMINISTRADOR, todas. */
+    static String tituloVentasHoy(String rol) {
+        return Roles.CAJERO.equals(rol) ? "Mis ventas de hoy" : "Ventas de hoy";
+    }
+
     /** Insumos sin existencias (stock ≤ 0) dentro de la lista dada. */
     static long contarSinStock(List<InsumoResponse> insumos) {
         return insumos.stream()

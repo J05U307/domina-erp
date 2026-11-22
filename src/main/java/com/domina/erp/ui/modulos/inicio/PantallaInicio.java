@@ -27,6 +27,8 @@ import com.domina.erp.ui.plantillas.PantallaDashboard;
 import com.domina.erp.ui.modulos.caja.EstadoCajaObservable;
 import com.domina.erp.ui.modulos.caja.LogicaCaja;
 import com.domina.erp.ui.modulos.compras.AbrirCompra;
+import com.domina.erp.ui.modulos.ventas.LogicaPos;
+import com.domina.erp.ventas.controller.VentaController;
 import com.domina.erp.ui.shell.FiltroInicial;
 import com.domina.erp.ui.shell.PaginaMenu;
 import com.domina.erp.ui.shell.Pantalla;
@@ -47,6 +49,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -55,7 +58,9 @@ import java.util.List;
  * Inicio por rol (doc 12 · 09-3 tarea 2.5): saludo, KPIs de insumos, lista de
  * bajo stock, últimos movimientos, accesos rápidos y la tarjeta "Caja" (estado de
  * la caja de esta PC: esperado y desde cuándo si está abierta, "Abrir caja" si
- * no; ADMINISTRADOR y CAJERO), según el rol de la sesión.
+ * no; ADMINISTRADOR y CAJERO) con "Ventas de hoy" al lado (total y cantidad de
+ * {@code VentaController.resumenHoy()}; el CAJERO ve las suyas; clic → POS),
+ * según el rol de la sesión.
  *
  * <p>Los datos salen de {@code InsumoController.listar} (conteos con páginas
  * pequeñas) y {@code listarMovimientos} (sin insumo = todos). El backend no
@@ -83,6 +88,7 @@ public class PantallaInicio extends PantallaDashboard {
     private final Navegador navegador;
     private final CajaController caja;
     private final EstadoCajaObservable estadoCaja;
+    private final VentaController ventas;
 
     private TarjetaKpi kpiActivos;
     private TarjetaKpi kpiBajo;
@@ -92,6 +98,10 @@ public class PantallaInicio extends PantallaDashboard {
     private Tarjeta tarjetaBajoStock;
     private Tarjeta tarjetaMovimientos;
     private Tarjeta tarjetaCaja;
+    private Tarjeta tarjetaVentas;
+    private Label tituloVentas;
+    private Label montoVentas;
+    private Label cantidadVentas;
     private Badge badgeCaja;
     private VBox contenidoCaja;
     private FlowPane accesos;
@@ -103,7 +113,9 @@ public class PantallaInicio extends PantallaDashboard {
     }
 
     public PantallaInicio(InsumoController insumos, CompraController compras, CajaController caja,
-                          EstadoCajaObservable estadoCaja, SesionUsuario sesion, @Lazy Navegador navegador) {
+                          EstadoCajaObservable estadoCaja, VentaController ventas, SesionUsuario sesion,
+                          @Lazy Navegador navegador) {
+        this.ventas = ventas;
         this.insumos = insumos;
         this.compras = compras;
         this.caja = caja;
@@ -135,17 +147,17 @@ public class PantallaInicio extends PantallaDashboard {
         kpiSin = kpi("Sin stock", Iconos.ERROR, Tono.PELIGRO);
         kpiBorradores = kpi("Compras en borrador", Iconos.COMPRA, Tono.INFO)
                 .alPulsar(() -> navegador.ir(PaginaMenu.COMPRAS, FiltroInicial.comprasBorrador()));
-        // ETAPA 10/11: aquí va el KPI "Ventas de hoy" (monto y cantidad) para ADMINISTRADOR y CAJERO.
 
         contenidoCaja = new VBox(Tokens.ESPACIO_MD);
-        tarjetaCaja = agregar(tarjetaCaja(), 2);
+        // Caja y "Ventas de hoy" comparten fila: 2 + 1 columnas con 3, 1 + 1 con 2.
+        tarjetaCaja = agregar(tarjetaCaja(), columnas -> columnas >= 3 ? 2 : 1);
+        tarjetaVentas = agregar(tarjetaVentas(), 1);
         accesos = new FlowPane(Tokens.ESPACIO_MD, Tokens.ESPACIO_MD);
         listaBajoStock = new VBox(Tokens.ESPACIO_SM);
         listaMovimientos = new VBox(Tokens.ESPACIO_SM);
         tarjetaAccesos = tarjetaAncha("Accesos rápidos", accesos);
         tarjetaBajoStock = tarjeta("Insumos con bajo stock", listaBajoStock);
         tarjetaMovimientos = tarjeta("Últimos movimientos", listaMovimientos);
-        // ETAPA 10/11: tarjeta "Ventas de hoy" del dashboard.
     }
 
     @Override
@@ -165,6 +177,8 @@ public class PantallaInicio extends PantallaDashboard {
         mostrar(tarjetaBajoStock, LogicaInicio.verBajoStock(rol));
         mostrar(tarjetaMovimientos, LogicaInicio.verMovimientos(rol));
         mostrar(tarjetaCaja, LogicaInicio.verCaja(rol));
+        mostrar(tarjetaVentas, LogicaInicio.verVentasHoy(rol));
+        tituloVentas.setText(LogicaInicio.tituloVentasHoy(rol));
         encabezado().tituloLabel().setText(saludo());
         encabezado().setSubtitulo(Formato.fechaLarga(LocalDate.now()));
         pintarAccesos(rol);
@@ -179,6 +193,9 @@ public class PantallaInicio extends PantallaDashboard {
         boolean borradores = LogicaInicio.verComprasBorrador(rol);
         if (LogicaInicio.verCaja(rol)) {
             cargarCaja();
+        }
+        if (LogicaInicio.verVentasHoy(rol)) {
+            cargarVentas();
         }
         if (!bajoStock && !movimientos && !borradores) {
             return;
@@ -280,7 +297,43 @@ public class PantallaInicio extends PantallaDashboard {
         contenidoCaja.getChildren().setAll(filaCaja(cifra, ir));
     }
 
-    /** Texto o cifra a la izquierda y la acción a la derecha (la tarjeta ocupa dos columnas). */
+    // ===== Ventas de hoy =====
+
+    /** Tarjeta "Ventas de hoy" (una columna, junto a la de Caja): total y cantidad; clic → POS. */
+    private Tarjeta tarjetaVentas() {
+        tituloVentas = new Label("Ventas de hoy");
+        tituloVentas.getStyleClass().addAll("texto-subtitulo", "dm-tablero__titulo");
+        Region resorte = new Region();
+        HBox.setHgrow(resorte, Priority.ALWAYS);
+        HBox cabecera = new HBox(Tokens.ESPACIO_SM, tituloVentas, resorte, Iconos.crear(Iconos.POS, Tokens.ICONO_MD));
+        cabecera.setAlignment(Pos.CENTER_LEFT);
+        cabecera.getStyleClass().add("dm-inicio__ventas-cabecera");
+
+        Label etiqueta = new Label("Total vendido");
+        etiqueta.getStyleClass().addAll("texto-muted", "texto-pequeno");
+        montoVentas = new Label("—");
+        montoVentas.getStyleClass().add("dm-inicio__caja-monto");
+        cantidadVentas = textoCaja("Consultando…");
+        VBox cifra = new VBox(2, etiqueta, montoVentas, cantidadVentas);
+        Boton ir = Boton.secundario("Vender", Iconos.FLECHA_DER).alPulsar(() -> navegador.ir(PaginaMenu.POS_VENTAS));
+        Tarjeta t = new Tarjeta(cabecera, filaCaja(cifra, ir))
+                .interactiva(() -> navegador.ir(PaginaMenu.POS_VENTAS));
+        t.getStyleClass().addAll("dm-tablero__tarjeta", "dm-inicio__ventas");
+        return t;
+    }
+
+    private void cargarVentas() {
+        tarea(Tareas.ejecutar(ventas::resumenHoy, r -> {
+            montoVentas.setText(Formato.moneda(r.total() == null ? BigDecimal.ZERO : r.total()));
+            cantidadVentas.setText(LogicaPos.textoCantidadVentas(r.cantidad()));
+        }, e -> {
+            log.warn("No se pudo consultar las ventas de hoy", Tareas.desenvolver(e));
+            montoVentas.setText("—");
+            cantidadVentas.setText("No se pudo consultar. Presiona F5 para reintentar.");
+        }));
+    }
+
+    /** Texto o cifra a la izquierda y la acción a la derecha (Caja ocupa una o dos columnas). */
     private static HBox filaCaja(Node izquierda, Boton accion) {
         Region resorte = new Region();
         HBox.setHgrow(resorte, Priority.ALWAYS);

@@ -78,4 +78,14 @@ class LogicaInicioTest {
         assertTrue(LogicaInicio.puedeRegistrarCompra(Roles.COMPRAS));
         assertFalse(LogicaInicio.puedeRegistrarCompra(Roles.ALMACEN));
     }
+
+    @Test
+    void ventasDeHoySoloParaQuienVende() {
+        assertTrue(LogicaInicio.verVentasHoy(Roles.CAJERO));
+        assertTrue(LogicaInicio.verVentasHoy(Roles.ADMINISTRADOR));
+        assertFalse(LogicaInicio.verVentasHoy(Roles.ALMACEN));
+        assertFalse(LogicaInicio.verVentasHoy(Roles.COMPRAS));
+        assertEquals("Mis ventas de hoy", LogicaInicio.tituloVentasHoy(Roles.CAJERO));
+        assertEquals("Ventas de hoy", LogicaInicio.tituloVentasHoy(Roles.ADMINISTRADOR));
+    }
 }
