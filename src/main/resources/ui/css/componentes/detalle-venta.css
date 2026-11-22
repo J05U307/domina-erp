@@ -1,0 +1,56 @@
+/* componentes/detalle-venta.css — Detalle de venta (ui/modulos/ventas/ModalDetalleVenta). Solo tokens -dm-*. */
+
+.dm-detalle-venta__posicion { -fx-padding: 0 4px; }
+.dm-detalle-venta__flechas {
+  -fx-padding: 0 0 0 8px;
+  -fx-border-color: -dm-borde;
+  -fx-border-width: 0 0 0 1px;
+}
+
+.dm-detalle-venta__tarjeta { -fx-padding: 16px 20px; }
+.dm-detalle-venta__divisor { -fx-background-color: -dm-borde; }
+.dm-detalle-venta__titulo-columna,
+.dm-detalle-venta__titulo-bloque {
+  -fx-font-weight: 600;
+  -fx-text-fill: -dm-texto;
+}
+.dm-detalle-venta__titulo-bloque { -fx-font-size: 1.05em; }
+.dm-detalle-venta__titulo-columna { -fx-font-size: 0.95em; }
+.dm-detalle-venta__valor { -fx-text-fill: -dm-texto; }
+
+/* Tabla de solo lectura: mide sus filas. */
+.dm-detalle-venta__marco { -fx-background-color: -dm-superficie; }
+.dm-detalle-venta__tabla .label { -fx-text-fill: -dm-texto; }
+.dm-detalle-venta__encabezado {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 0;
+  -fx-border-color: -dm-borde;
+  -fx-border-width: 0 0 1px 0;
+  -fx-padding: 8px 12px;
+  -fx-font-size: 0.8em;
+  -fx-font-weight: 600;
+}
+.dm-detalle-venta__tabla .label.dm-detalle-venta__encabezado { -fx-text-fill: -dm-texto-muted; }
+.dm-detalle-venta__encabezado.dm-detalle-venta__primera { -fx-background-radius: 14px 0 0 0; }
+.dm-detalle-venta__encabezado.dm-detalle-venta__ultima { -fx-background-radius: 0 14px 0 0; }
+.dm-detalle-venta__celda {
+  -fx-padding: 9px 12px;
+  -fx-border-color: -dm-borde;
+  -fx-border-width: 0 0 1px 0;
+}
+.dm-detalle-venta__celda.dm-detalle-venta__sin-borde { -fx-border-width: 0; }
+.dm-detalle-venta__tabla .label.texto-muted { -fx-text-fill: -dm-texto-muted; }
+.dm-detalle-venta__tabla .label.texto-peligro { -fx-text-fill: -dm-peligro; }
+.dm-detalle-venta__primera { -fx-padding: 9px 12px 9px 16px; }
+.dm-detalle-venta__encabezado.dm-detalle-venta__primera { -fx-padding: 8px 12px 8px 16px; }
+.dm-detalle-venta__ultima { -fx-padding: 9px 16px 9px 12px; }
+.dm-detalle-venta__encabezado.dm-detalle-venta__ultima { -fx-padding: 8px 16px 8px 12px; }
+.dm-detalle-venta__pie { -fx-padding: 10px 16px; }
+.dm-detalle-venta__tabla .label.dm-detalle-venta__total,
+.dm-detalle-venta__total {
+  -fx-font-weight: bold;
+  -fx-font-size: 1.1em;
+  -fx-text-fill: -dm-primario;
+}
+
+.dm-detalle-venta__resumen { -fx-padding: 14px 18px; -fx-background-color: -dm-superficie-alta; }
