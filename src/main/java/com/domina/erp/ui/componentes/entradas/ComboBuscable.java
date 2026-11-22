@@ -62,6 +62,7 @@ public class ComboBuscable<T> implements Entrada<T> {
     private Function<T, String> subtexto;
     private Function<String, List<T>> buscador;
     private boolean permitirVacio;
+    private String textoVacio = "Ninguno";
     private boolean escribiendo;
     private Tarea<List<T>> busquedaEnCurso;
 
@@ -196,6 +197,12 @@ public class ComboBuscable<T> implements Entrada<T> {
             fuente.add(0, null);
         }
         return this;
+    }
+
+    /** Como {@link #permitirVacio()}, con otro texto para la opción vacía (p. ej. "Todas las categorías"). */
+    public ComboBuscable<T> permitirVacio(String texto) {
+        this.textoVacio = texto == null ? "Ninguno" : texto;
+        return permitirVacio();
     }
 
     public List<T> items() {
@@ -356,7 +363,7 @@ public class ComboBuscable<T> implements Entrada<T> {
                 return;
             }
             if (item == null) {
-                principal.setText("Ninguno");
+                principal.setText(textoVacio);
                 secundario.setText("");
             } else {
                 principal.setText(texto.apply(item));

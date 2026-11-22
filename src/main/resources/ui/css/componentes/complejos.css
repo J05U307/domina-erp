@@ -35,8 +35,9 @@
 
 /* ================= VistaMaestroDetalle ================= */
 .dm-maestro-detalle { -fx-background-color: -dm-fondo; -fx-padding: 0; }
-.dm-maestro-detalle > .split-pane-divider { -fx-background-color: -dm-borde; -fx-padding: 0 1 0 1; }
+.dm-maestro-detalle > .split-pane-divider { -fx-background-color: transparent; -fx-padding: 0 1 0 1; }
 .dm-maestro-detalle__izquierda { -fx-background-color: -dm-superficie; }
+.dm-maestro-detalle__columna { -fx-background-color: transparent; }
 .dm-maestro-detalle__derecha { -fx-background-color: -dm-fondo; }
 .dm-maestro-detalle__lista { -fx-background-color: transparent; -fx-padding: 0; }
 .dm-maestro-detalle__lista .list-cell { -fx-padding: 8 10 8 10; -fx-background-radius: 8px; -fx-text-fill: -dm-texto; }
@@ -44,6 +45,7 @@
 .dm-maestro-detalle__celda:hover { -fx-background-color: -dm-superficie-hundida; }
 .dm-maestro-detalle__celda:selected { -fx-background-color: -dm-primario-suave; }
 .dm-maestro-detalle__celda:selected .label { -fx-text-fill: -dm-primario; }
+.dm-maestro-detalle__titulo { -fx-font-weight: 600; }
 
 /* ================= Wizard ================= */
 .dm-wizard__indicador { -fx-padding: 4 0 8 0; }

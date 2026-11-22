@@ -22,6 +22,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.SplitPane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.springframework.data.domain.Page;
@@ -61,6 +62,7 @@ public final class VistaMaestroDetalle<M> {
     public static final double ANCHO_LISTA = 340;
     public static final double ANCHO_MINIMO_LISTA = 280;
     private static final int TAMANO_PAGINA = 30;
+    private static final double ALTO_FILA_INICIAL = 48;
 
     private final SplitPane split = new SplitPane();
     private final CampoBusqueda busqueda = new CampoBusqueda("Buscar…");
@@ -88,6 +90,7 @@ public final class VistaMaestroDetalle<M> {
     private Object idPorSeleccionar;
     private boolean ajustandoSeleccion;
     private boolean anchoAplicado;
+    private double altoFila = ALTO_FILA_INICIAL;
 
     public VistaMaestroDetalle() {
         split.getStyleClass().add("dm-maestro-detalle");
@@ -100,6 +103,11 @@ public final class VistaMaestroDetalle<M> {
         lista.getStyleClass().add("dm-maestro-detalle__lista");
         lista.setCellFactory(v -> new CeldaMaestro());
         lista.setFixedCellSize(-1);
+        // La lista mide sus filas (no se estira con pocos elementos); con muchas,
+        // la columna llega al alto disponible y la lista hace scroll.
+        lista.setMinHeight(ALTO_FILA_INICIAL + 2);
+        items.addListener((javafx.collections.ListChangeListener<M>) c -> ajustarAltoLista());
+        ajustarAltoLista();
         centroLista.getChildren().add(lista);
         VBox.setVgrow(centroLista, Priority.ALWAYS);
 
@@ -113,13 +121,18 @@ public final class VistaMaestroDetalle<M> {
         VBox izquierda = new VBox(Tokens.ESPACIO_SM, busqueda.nodo(), zonaFiltros, centroLista, botonMas, zonaPie);
         izquierda.getStyleClass().add("dm-maestro-detalle__izquierda");
         izquierda.setPadding(new Insets(Tokens.ESPACIO_MD));
-        izquierda.setMinWidth(ANCHO_MINIMO_LISTA);
-        izquierda.setPrefWidth(ANCHO_LISTA);
+        izquierda.setMaxHeight(Region.USE_PREF_SIZE);
+        // Columna transparente: el panel blanco mide su contenido y no llega al fondo si sobra alto.
+        VBox columna = new VBox(izquierda);
+        columna.getStyleClass().add("dm-maestro-detalle__columna");
+        columna.setFillWidth(true);
+        columna.setMinWidth(ANCHO_MINIMO_LISTA);
+        columna.setPrefWidth(ANCHO_LISTA);
 
         zonaDetalle.getStyleClass().add("dm-maestro-detalle__derecha");
         zonaDetalle.setMinWidth(320);
-        split.getItems().addAll(izquierda, zonaDetalle);
-        SplitPane.setResizableWithParent(izquierda, false);
+        split.getItems().addAll(columna, zonaDetalle);
+        SplitPane.setResizableWithParent(columna, false);
         split.widthProperty().addListener((o, a, ancho) -> fijarAncho(ancho.doubleValue()));
 
         busqueda.textoBuscadoProperty().addListener((o, a, texto) -> alBuscar());
@@ -404,6 +417,13 @@ public final class VistaMaestroDetalle<M> {
         Movimiento.entrar(contenido);
     }
 
+    /** Alto preferido de la lista = filas visibles × alto de fila (medido en las celdas). */
+    private void ajustarAltoLista() {
+        Insets in = lista.getInsets();
+        double bordes = in == null ? 2 : in.getTop() + in.getBottom();
+        lista.setPrefHeight(Math.max(1, items.size()) * altoFila + Math.max(2, bordes));
+    }
+
     private void fijarAncho(double total) {
         if (anchoAplicado || total <= 0) {
             return;
@@ -430,6 +450,13 @@ public final class VistaMaestroDetalle<M> {
     private final class CeldaMaestro extends ListCell<M> {
         CeldaMaestro() {
             getStyleClass().add("dm-maestro-detalle__celda");
+            heightProperty().addListener((o, a, alto) -> {
+                double h = alto.doubleValue();
+                if (!isEmpty() && getItem() != null && h > altoFila + 0.5) {
+                    altoFila = h;
+                    ajustarAltoLista();
+                }
+            });
         }
 
         @Override
