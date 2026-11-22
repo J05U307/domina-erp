@@ -231,6 +231,52 @@ public final class Movimiento {
         iniciar(nodo, t);
     }
 
+    /**
+     * Aparece creciendo desde el 40 % con un leve rebote (éxito de una venta).
+     * Con animaciones reducidas queda visible al instante.
+     */
+    public static void brotar(Node nodo) {
+        Duration d = Duraciones.lenta();
+        if (d.equals(Duration.ZERO)) {
+            detener(nodo);
+            nodo.setOpacity(1);
+            nodo.setScaleX(1);
+            nodo.setScaleY(1);
+            return;
+        }
+        nodo.setOpacity(0);
+        nodo.setScaleX(0.4);
+        nodo.setScaleY(0.4);
+        Interpolator rebote = Interpolator.SPLINE(0.34, 1.56, 0.64, 1);
+        Timeline t = new Timeline(
+                new KeyFrame(d.multiply(0.6), new KeyValue(nodo.opacityProperty(), 1, Interpolator.EASE_OUT)),
+                new KeyFrame(d.multiply(1.4),
+                        new KeyValue(nodo.scaleXProperty(), 1, rebote),
+                        new KeyValue(nodo.scaleYProperty(), 1, rebote)));
+        iniciar(nodo, t);
+    }
+
+    /**
+     * "Dibuja" el trazo de una figura (p. ej. el check de éxito) animando su
+     * {@code strokeDashOffset}; {@code longitud} es el largo total del trazo y
+     * {@code retraso} la espera antes de empezar.
+     */
+    public static void trazar(javafx.scene.shape.Shape figura, double longitud, Duration retraso) {
+        Duration d = Duraciones.lenta();
+        figura.getStrokeDashArray().setAll(longitud, longitud);
+        if (d.equals(Duration.ZERO)) {
+            detener(figura);
+            figura.setStrokeDashOffset(0);
+            return;
+        }
+        figura.setStrokeDashOffset(longitud);
+        Timeline t = new Timeline(
+                new KeyFrame(retraso, new KeyValue(figura.strokeDashOffsetProperty(), longitud)),
+                new KeyFrame(retraso.add(d.multiply(1.2)),
+                        new KeyValue(figura.strokeDashOffsetProperty(), 0, Interpolator.EASE_OUT)));
+        iniciar(figura, t);
+    }
+
     /** Detiene la animación activa del nodo, si hay. */
     public static void detener(Node nodo) {
         Object previa = nodo.getProperties().remove(CLAVE);

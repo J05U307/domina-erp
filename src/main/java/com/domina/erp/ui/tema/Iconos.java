@@ -77,6 +77,13 @@ public final class Iconos {
     public static final Ikon DIGITAL = Feather.SMARTPHONE;
     public static final Ikon OTRO_PAGO = Feather.HASH;
 
+    // Categorías del punto de venta (sin fotos: un ícono por tipo de categoría)
+    public static final Ikon CATEGORIA_CALIENTE = Feather.COFFEE;
+    public static final Ikon CATEGORIA_FRIA = Feather.DROPLET;
+    public static final Ikon CATEGORIA_DULCE = Feather.GIFT;
+    public static final Ikon CATEGORIA_EMPAQUETADO = Feather.PACKAGE;
+    public static final Ikon CATEGORIA_COMIDA = Feather.SUN;
+
     // Páginas del menú (doc 12 · 02 §7)
     public static final Ikon INICIO = Feather.HOME;
     public static final Ikon POS = Feather.SHOPPING_CART;
