@@ -221,3 +221,15 @@
 .dm-pos-exito__vuelto-etiqueta { -fx-font-size: 1em; -fx-font-weight: 600; -fx-text-fill: -dm-exito; }
 .dm-pos-exito__vuelto { -fx-font-size: 3em; -fx-font-weight: bold; -fx-text-fill: -dm-exito; }
 .dm-pos-exito__sin-vuelto { -fx-font-size: 1.1em; -fx-font-weight: 600; -fx-text-fill: -dm-texto-muted; }
+
+/* ================= PantallaPOS (ui/modulos/ventas) ================= */
+.dm-pos__banner { -fx-padding: 10px 12px; }
+.dm-pos__banner > .dm-alerta__texto { -fx-font-weight: 600; }
+.dm-pos__cargando { -fx-background-color: -dm-fondo; -fx-padding: 0; }
+.dm-pos-oferta__lineas {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 10px;
+  -fx-padding: 10px 12px;
+}
+.dm-pos-oferta__nombre { -fx-text-fill: -dm-texto; }
+.dm-pos-oferta__monto { -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
