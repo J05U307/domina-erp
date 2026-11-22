@@ -64,4 +64,14 @@ class LogicaInicioTest {
     private static InsumoResponse insumo(String stock) {
         return new InsumoResponse(1L, null, "X", null, new BigDecimal(stock), new BigDecimal("5"), Estado.ACTIVO);
     }
+
+    @Test
+    void comprasEnBorradorSoloParaAdministradorYCompras() {
+        assertTrue(LogicaInicio.verComprasBorrador(Roles.ADMINISTRADOR));
+        assertTrue(LogicaInicio.verComprasBorrador(Roles.COMPRAS));
+        assertFalse(LogicaInicio.verComprasBorrador(Roles.ALMACEN));
+        assertFalse(LogicaInicio.verComprasBorrador(Roles.CAJERO));
+        assertTrue(LogicaInicio.puedeRegistrarCompra(Roles.COMPRAS));
+        assertFalse(LogicaInicio.puedeRegistrarCompra(Roles.ALMACEN));
+    }
 }

@@ -57,6 +57,16 @@ final class LogicaInicio {
         return Roles.ADMINISTRADOR.equals(rol) || Roles.ALMACEN.equals(rol);
     }
 
+    /** Tarjeta "Compras en borrador": quien puede abrir Compras (ADMINISTRADOR y COMPRAS). */
+    static boolean verComprasBorrador(String rol) {
+        return PaginaMenu.COMPRAS.visiblePara(rol);
+    }
+
+    /** Acción "Registrar compra" en la lista de bajo stock: quien puede abrir Compras. */
+    static boolean puedeRegistrarCompra(String rol) {
+        return PaginaMenu.COMPRAS.visiblePara(rol);
+    }
+
     /** Lista de bajo stock: quien puede abrir Insumos (ADMIN, COMPRAS, ALMACEN). */
     static boolean verBajoStock(String rol) {
         return PaginaMenu.INSUMOS.visiblePara(rol);

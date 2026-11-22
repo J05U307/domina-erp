@@ -1,5 +1,6 @@
 package com.domina.erp.ui.modulos.inicio;
 
+import com.domina.erp.compras.controller.CompraController;
 import com.domina.erp.inventario.controller.InsumoController;
 import com.domina.erp.inventario.dto.InsumoFiltro;
 import com.domina.erp.inventario.dto.InsumoResponse;
@@ -9,6 +10,8 @@ import com.domina.erp.seguridad.dto.UsuarioSesionResponse;
 import com.domina.erp.shared.enums.Estado;
 import com.domina.erp.shared.session.SesionUsuario;
 import com.domina.erp.ui.componentes.basicos.Badge;
+import com.domina.erp.ui.componentes.basicos.Boton;
+import com.domina.erp.ui.componentes.basicos.Tamano;
 import com.domina.erp.ui.componentes.basicos.Tono;
 import com.domina.erp.ui.componentes.bloques.Tarjeta;
 import com.domina.erp.ui.componentes.bloques.TarjetaKpi;
@@ -67,12 +70,14 @@ public class PantallaInicio extends PantallaDashboard {
     private static final int MUESTRA_BAJO_STOCK = 100;
 
     private final InsumoController insumos;
+    private final CompraController compras;
     private final SesionUsuario sesion;
     private final Navegador navegador;
 
     private TarjetaKpi kpiActivos;
     private TarjetaKpi kpiBajo;
     private TarjetaKpi kpiSin;
+    private TarjetaKpi kpiBorradores;
     private Tarjeta tarjetaAccesos;
     private Tarjeta tarjetaBajoStock;
     private Tarjeta tarjetaMovimientos;
@@ -80,12 +85,13 @@ public class PantallaInicio extends PantallaDashboard {
     private VBox listaBajoStock;
     private VBox listaMovimientos;
 
-    private record Datos(long activos, long bajo, long sin, List<InsumoResponse> bajos,
+    private record Datos(long activos, long bajo, long sin, long borradores, List<InsumoResponse> bajos,
                           List<MovimientoInventarioResponse> movimientos) {
     }
 
-    public PantallaInicio(InsumoController insumos, SesionUsuario sesion, @Lazy Navegador navegador) {
+    public PantallaInicio(InsumoController insumos, CompraController compras, SesionUsuario sesion, @Lazy Navegador navegador) {
         this.insumos = insumos;
+        this.compras = compras;
         this.sesion = sesion;
         this.navegador = navegador;
     }
@@ -111,6 +117,8 @@ public class PantallaInicio extends PantallaDashboard {
         kpiBajo = kpi("Bajo stock", Iconos.ALERTA, Tono.ADVERTENCIA)
                 .alPulsar(() -> navegador.ir(PaginaMenu.INSUMOS, FiltroInicial.bajoStock()));
         kpiSin = kpi("Sin stock", Iconos.ERROR, Tono.PELIGRO);
+        kpiBorradores = kpi("Compras en borrador", Iconos.COMPRA, Tono.INFO)
+                .alPulsar(() -> navegador.ir(PaginaMenu.COMPRAS, FiltroInicial.comprasBorrador()));
         // ETAPA 9/10/11: aquí van los KPI "Caja" (estado de la caja abierta) y
         // "Ventas de hoy" (monto y cantidad) para ADMINISTRADOR y CAJERO.
 
@@ -134,7 +142,9 @@ public class PantallaInicio extends PantallaDashboard {
         mostrar(kpiActivos, kpis);
         mostrar(kpiBajo, kpis);
         mostrar(kpiSin, kpis);
-        mostrar(kpiActivos.getParent(), kpis);
+        boolean borradores = LogicaInicio.verComprasBorrador(rol);
+        mostrar(kpiBorradores, borradores);
+        mostrar(kpiActivos.getParent(), kpis || borradores);
         mostrar(tarjetaBajoStock, LogicaInicio.verBajoStock(rol));
         mostrar(tarjetaMovimientos, LogicaInicio.verMovimientos(rol));
         encabezado().tituloLabel().setText(saludo());
@@ -148,10 +158,11 @@ public class PantallaInicio extends PantallaDashboard {
         boolean kpis = LogicaInicio.verKpisInsumos(rol);
         boolean bajoStock = LogicaInicio.verBajoStock(rol);
         boolean movimientos = LogicaInicio.verMovimientos(rol);
-        if (!bajoStock && !movimientos) {
+        boolean borradores = LogicaInicio.verComprasBorrador(rol);
+        if (!bajoStock && !movimientos && !borradores) {
             return;
         }
-        tarea(Tareas.ejecutar(() -> leer(kpis, bajoStock, movimientos), this::pintar, e -> {
+        tarea(Tareas.ejecutar(() -> leer(kpis, bajoStock, movimientos, borradores), this::pintar, e -> {
             log.warn("No se pudo cargar el Inicio", e);
             pintarError();
         }));
@@ -159,7 +170,8 @@ public class PantallaInicio extends PantallaDashboard {
 
     // ===== Datos (hilo de fondo) =====
 
-    private Datos leer(boolean kpis, boolean bajoStock, boolean movimientos) {
+    private Datos leer(boolean kpis, boolean bajoStock, boolean movimientos, boolean borradores) {
+        long enBorrador = borradores ? compras.contarBorradores() : 0;
         long activos = kpis
                 ? insumos.listar(new InsumoFiltro(null, Estado.ACTIVO, null), PageRequest.of(0, 1)).getTotalElements()
                 : 0;
@@ -177,7 +189,7 @@ public class PantallaInicio extends PantallaDashboard {
                 ? insumos.listarMovimientos(null, new MovimientoFiltro(null, null, null),
                         PageRequest.of(0, FILAS, Sort.by(Sort.Direction.DESC, "fecha"))).getContent()
                 : List.of();
-        return new Datos(activos, bajo, sin, bajos, ultimos);
+        return new Datos(activos, bajo, sin, enBorrador, bajos, ultimos);
     }
 
     // ===== Pintado (hilo de UI) =====
@@ -186,6 +198,7 @@ public class PantallaInicio extends PantallaDashboard {
         kpiActivos.setValor(d.activos());
         kpiBajo.setValor(d.bajo());
         kpiSin.setValor(d.sin());
+        kpiBorradores.setValor(d.borradores());
         listaBajoStock.getChildren().setAll(d.bajos().isEmpty()
                 ? List.of(EstadoVacio.sinDatos(Iconos.EXITO, "Todo en orden", "No hay insumos con bajo stock.", null))
                 : d.bajos().stream().map(this::filaInsumo).toList());
@@ -198,6 +211,7 @@ public class PantallaInicio extends PantallaDashboard {
         kpiActivos.setTexto("—");
         kpiBajo.setTexto("—");
         kpiSin.setTexto("—");
+        kpiBorradores.setTexto("—");
         Label aviso = new Label("No se pudieron cargar los datos. Presiona F5 para reintentar.");
         aviso.getStyleClass().addAll("texto-muted", "texto-pequeno");
         listaBajoStock.getChildren().setAll(aviso);
@@ -211,6 +225,14 @@ public class PantallaInicio extends PantallaDashboard {
         stock.getStyleClass().addAll("texto-muted", "texto-pequeno");
         boolean sin = i.stockActual() == null || i.stockActual().signum() <= 0;
         Badge badge = Badge.de(sin ? "Sin stock" : "Bajo", sin ? Tono.PELIGRO : Tono.ADVERTENCIA);
+        if (LogicaInicio.puedeRegistrarCompra(rol())) {
+            // 4.2 parte 3: más adelante abrirá el documento de compra con este insumo.
+            Boton registrar = Boton.fantasma("Registrar compra", Iconos.COMPRA).tamano(Tamano.SM)
+                    .alPulsar(() -> navegador.ir(PaginaMenu.COMPRAS));
+            HBox derecha = new HBox(Tokens.ESPACIO_SM, badge, registrar);
+            derecha.setAlignment(Pos.CENTER_RIGHT);
+            return fila(new VBox(2, nombre, stock), derecha);
+        }
         return fila(new VBox(2, nombre, stock), badge);
     }
 
