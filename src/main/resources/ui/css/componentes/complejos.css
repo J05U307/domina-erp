@@ -1,1 +1,67 @@
 /* componentes/complejos.css — estilos del grupo 'complejos' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+
+/* ================= EditorLineas ================= */
+.dm-editor-lineas__barra { -fx-alignment: center-left; }
+.dm-editor-lineas__tabla {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+}
+.dm-editor-lineas__tabla .column-header-background { -fx-background-radius: 10px 10px 0 0; }
+.dm-editor-lineas__tabla .table-row-cell { -fx-background-color: -dm-superficie; -fx-border-color: transparent transparent -dm-borde transparent; }
+.dm-editor-lineas__tabla .table-row-cell:selected { -fx-background-color: -dm-primario-suave; }
+.dm-editor-lineas__tabla .table-row-cell:resaltada { -fx-background-color: -dm-primario-suave; }
+.dm-editor-lineas__tabla .table-row-cell:error { -fx-background-color: -dm-peligro-suave; }
+.dm-editor-lineas__tabla .table-cell { -fx-text-fill: -dm-texto; -fx-border-color: transparent; }
+.dm-editor-lineas__celda-editable { -fx-cursor: text; }
+.dm-editor-lineas__celda-editable:hover:filled {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 6px;
+  -fx-background-insets: 6 4 6 4;
+}
+.dm-editor-lineas__papelera .ikonli-font-icon { -fx-icon-color: -dm-texto-muted; }
+.dm-editor-lineas__papelera:hover { -fx-background-color: -dm-peligro-suave; }
+.dm-editor-lineas__papelera:hover .ikonli-font-icon { -fx-icon-color: -dm-peligro; }
+.dm-editor-lineas__totales {
+  -fx-padding: 8 16 8 16;
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+}
+.dm-editor-lineas__total-valor { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+.dm-editor-lineas__total-valor--final { -fx-font-size: 1.25em; -fx-font-weight: bold; -fx-text-fill: -dm-primario; }
+
+/* ================= VistaMaestroDetalle ================= */
+.dm-maestro-detalle { -fx-background-color: -dm-fondo; -fx-padding: 0; }
+.dm-maestro-detalle > .split-pane-divider { -fx-background-color: -dm-borde; -fx-padding: 0 1 0 1; }
+.dm-maestro-detalle__izquierda { -fx-background-color: -dm-superficie; }
+.dm-maestro-detalle__derecha { -fx-background-color: -dm-fondo; }
+.dm-maestro-detalle__lista { -fx-background-color: transparent; -fx-padding: 0; }
+.dm-maestro-detalle__lista .list-cell { -fx-padding: 8 10 8 10; -fx-background-radius: 8px; -fx-text-fill: -dm-texto; }
+.dm-maestro-detalle__celda { -fx-background-color: transparent; }
+.dm-maestro-detalle__celda:hover { -fx-background-color: -dm-superficie-hundida; }
+.dm-maestro-detalle__celda:selected { -fx-background-color: -dm-primario-suave; }
+.dm-maestro-detalle__celda:selected .label { -fx-text-fill: -dm-primario; }
+
+/* ================= Wizard ================= */
+.dm-wizard__indicador { -fx-padding: 4 0 8 0; }
+.dm-wizard__circulo {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 16px;
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-width: 2px;
+  -fx-border-radius: 16px;
+}
+.dm-wizard__circulo:actual { -fx-border-color: -dm-primario; -fx-background-color: -dm-primario-suave; }
+.dm-wizard__circulo:completado { -fx-background-color: -dm-primario; -fx-border-color: -dm-primario; }
+.dm-wizard__circulo:completado .ikonli-font-icon { -fx-icon-color: -dm-texto-sobre-primario; }
+.dm-wizard__numero { -fx-text-fill: -dm-texto-muted; -fx-font-weight: 600; }
+.dm-wizard__circulo:actual .dm-wizard__numero { -fx-text-fill: -dm-primario; }
+.dm-wizard__titulo { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.875em; }
+.dm-wizard__titulo:actual { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+.dm-wizard__titulo:completado { -fx-text-fill: -dm-texto-secundario; }
+.dm-wizard__linea { -fx-background-color: -dm-borde-fuerte; -fx-background-radius: 1px; }
+.dm-wizard__linea:completado { -fx-background-color: -dm-primario; }
+.dm-wizard__pie { -fx-padding: 8 0 0 0; -fx-border-color: -dm-borde transparent transparent transparent; }

@@ -1,0 +1,441 @@
+package com.domina.erp.ui.componentes.complejos;
+
+import com.domina.erp.ui.componentes.basicos.Boton;
+import com.domina.erp.ui.componentes.entradas.CampoBusqueda;
+import com.domina.erp.ui.componentes.estados.EstadoError;
+import com.domina.erp.ui.componentes.estados.EstadoVacio;
+import com.domina.erp.ui.componentes.estados.Esqueleto;
+import com.domina.erp.ui.componentes.tabla.FiltroTexto;
+import com.domina.erp.ui.infra.Tarea;
+import com.domina.erp.ui.infra.Tareas;
+import com.domina.erp.ui.tema.Iconos;
+import com.domina.erp.ui.tema.Movimiento;
+import com.domina.erp.ui.tema.Tokens;
+import javafx.application.Platform;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.SplitPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/**
+ * Lista a la izquierda (buscador, filtros, lista, "Cargar más") y detalle a
+ * la derecha, que se vuelve a crear al seleccionar y entra con animación.
+ * Sin selección muestra un {@link EstadoVacio} ("Elige un elemento").
+ *
+ * <p>Origen local ({@link #origenLocal}, la búsqueda filtra en memoria con
+ * {@link FiltroTexto}) o servidor ({@link #origenServidor}, se pide la página
+ * 0 con el texto buscado y "Cargar más" agrega las siguientes). Toda carga
+ * va por {@link Tareas} y cancela la anterior.
+ *
+ * <pre>{@code
+ * VistaMaestroDetalle<ProductoResponse> vista = new VistaMaestroDetalle<ProductoResponse>()
+ *     .celda(p -> new Label(p.nombre()))
+ *     .id(ProductoResponse::id)
+ *     .busquedaPor(ProductoResponse::nombre)
+ *     .origenLocal(() -> ctrl.listar())
+ *     .detalle(p -> new PanelProducto(p).nodo())
+ *     .sinSeleccion("Elige un producto", "Verás sus variantes y su receta.");
+ * vista.recargar();
+ * }</pre>
+ */
+public final class VistaMaestroDetalle<M> {
+
+    public static final double ANCHO_LISTA = 340;
+    public static final double ANCHO_MINIMO_LISTA = 280;
+    private static final int TAMANO_PAGINA = 30;
+
+    private final SplitPane split = new SplitPane();
+    private final CampoBusqueda busqueda = new CampoBusqueda("Buscar…");
+    private final StackPane zonaFiltros = new StackPane();
+    private final ObservableList<M> items = FXCollections.observableArrayList();
+    private final ListView<M> lista = new ListView<>(items);
+    private final StackPane centroLista = new StackPane();
+    private final Boton botonMas = Boton.secundario("Cargar más", Iconos.CHEVRON_ABAJO);
+    private final StackPane zonaPie = new StackPane();
+    private final StackPane zonaDetalle = new StackPane();
+    private final CargaPaginada<M> paginada = new CargaPaginada<>(TAMANO_PAGINA);
+
+    private Function<M, Node> celda = m -> new Label(String.valueOf(m));
+    private Function<M, Node> detalle;
+    private Function<M, Object> id;
+    private Supplier<List<M>> origenLocal;
+    private BiFunction<String, Pageable, Page<M>> origenServidor;
+    private List<Function<M, String>> camposBusqueda = new ArrayList<>();
+    private List<M> todos = List.of();
+    private String tituloVacio = "Aún no hay elementos";
+    private String textoVacio = null;
+    private String tituloSinSeleccion = "Elige un elemento";
+    private String textoSinSeleccion = "El detalle aparecerá aquí.";
+    private Tarea<?> cargaEnCurso;
+    private Object idPorSeleccionar;
+    private boolean ajustandoSeleccion;
+    private boolean anchoAplicado;
+
+    public VistaMaestroDetalle() {
+        split.getStyleClass().add("dm-maestro-detalle");
+
+        busqueda.control().getStyleClass().add("dm-maestro-detalle__busqueda");
+        zonaFiltros.getStyleClass().add("dm-maestro-detalle__filtros");
+        zonaFiltros.setVisible(false);
+        zonaFiltros.setManaged(false);
+
+        lista.getStyleClass().add("dm-maestro-detalle__lista");
+        lista.setCellFactory(v -> new CeldaMaestro());
+        lista.setFixedCellSize(-1);
+        centroLista.getChildren().add(lista);
+        VBox.setVgrow(centroLista, Priority.ALWAYS);
+
+        botonMas.anchoCompleto();
+        botonMas.alPulsar(this::cargarMas);
+        botonMas.setVisible(false);
+        botonMas.setManaged(false);
+        zonaPie.setVisible(false);
+        zonaPie.setManaged(false);
+
+        VBox izquierda = new VBox(Tokens.ESPACIO_SM, busqueda.nodo(), zonaFiltros, centroLista, botonMas, zonaPie);
+        izquierda.getStyleClass().add("dm-maestro-detalle__izquierda");
+        izquierda.setPadding(new Insets(Tokens.ESPACIO_MD));
+        izquierda.setMinWidth(ANCHO_MINIMO_LISTA);
+        izquierda.setPrefWidth(ANCHO_LISTA);
+
+        zonaDetalle.getStyleClass().add("dm-maestro-detalle__derecha");
+        zonaDetalle.setMinWidth(320);
+        split.getItems().addAll(izquierda, zonaDetalle);
+        SplitPane.setResizableWithParent(izquierda, false);
+        split.widthProperty().addListener((o, a, ancho) -> fijarAncho(ancho.doubleValue()));
+
+        busqueda.textoBuscadoProperty().addListener((o, a, texto) -> alBuscar());
+        lista.getSelectionModel().selectedItemProperty().addListener((o, a, elegido) -> {
+            if (!ajustandoSeleccion) {
+                mostrarDetalle(elegido);
+            }
+        });
+        mostrarDetalle(null);
+    }
+
+    // ---------------------------------------------------------------- configuración
+
+    /** Cómo se dibuja cada elemento en la lista. */
+    public VistaMaestroDetalle<M> celda(Function<M, Node> fabrica) {
+        this.celda = fabrica;
+        lista.refresh();
+        return this;
+    }
+
+    /** Panel de la derecha; se vuelve a crear cada vez que se selecciona un elemento. */
+    public VistaMaestroDetalle<M> detalle(Function<M, Node> fabrica) {
+        this.detalle = fabrica;
+        return this;
+    }
+
+    /** Identificador de cada elemento (para conservar la selección al recargar). */
+    public VistaMaestroDetalle<M> id(Function<M, Object> fn) {
+        this.id = fn;
+        return this;
+    }
+
+    /** Campos de texto contra los que filtra el origen local. */
+    @SafeVarargs
+    public final VistaMaestroDetalle<M> busquedaPor(Function<M, String>... campos) {
+        this.camposBusqueda = new ArrayList<>(List.of(campos));
+        return this;
+    }
+
+    public VistaMaestroDetalle<M> placeholderBusqueda(String texto) {
+        busqueda.control().setPromptText(texto);
+        return this;
+    }
+
+    /** Origen en memoria: se carga una vez y la búsqueda filtra sin ir al servidor. */
+    public VistaMaestroDetalle<M> origenLocal(Supplier<List<M>> origen) {
+        this.origenLocal = origen;
+        this.origenServidor = null;
+        busqueda.sinEspera();
+        return this;
+    }
+
+    /** Origen servidor: {@code (textoBuscado, pagina) -> Page}; incluye "Cargar más". */
+    public VistaMaestroDetalle<M> origenServidor(BiFunction<String, Pageable, Page<M>> origen) {
+        this.origenServidor = origen;
+        this.origenLocal = null;
+        return this;
+    }
+
+    /** Estado vacío de la lista (sin elementos). */
+    public VistaMaestroDetalle<M> vacio(String titulo, String texto) {
+        this.tituloVacio = titulo;
+        this.textoVacio = texto;
+        return this;
+    }
+
+    /** Texto del panel derecho sin selección. */
+    public VistaMaestroDetalle<M> sinSeleccion(String titulo, String texto) {
+        this.tituloSinSeleccion = titulo;
+        this.textoSinSeleccion = texto;
+        if (lista.getSelectionModel().getSelectedItem() == null) {
+            mostrarDetalle(null);
+        }
+        return this;
+    }
+
+    /** Zona entre el buscador y la lista para chips o combos de filtro. */
+    public VistaMaestroDetalle<M> setFiltros(Node filtros) {
+        zonaFiltros.getChildren().setAll(filtros);
+        zonaFiltros.setVisible(filtros != null);
+        zonaFiltros.setManaged(filtros != null);
+        return this;
+    }
+
+    /** Zona bajo la lista (p. ej. el botón "Nuevo producto"). */
+    public VistaMaestroDetalle<M> setPie(Node pie) {
+        zonaPie.getChildren().setAll(pie);
+        zonaPie.setVisible(pie != null);
+        zonaPie.setManaged(pie != null);
+        return this;
+    }
+
+    // ---------------------------------------------------------------- carga
+
+    /** Vuelve a cargar conservando la selección si el elemento sigue existiendo. */
+    public void recargar() {
+        idPorSeleccionar = idSeleccionado();
+        cargar();
+    }
+
+    /** Recarga y selecciona el elemento con ese id (p. ej. el recién creado). */
+    public void recargarYSeleccionar(Object idElemento) {
+        idPorSeleccionar = idElemento;
+        cargar();
+    }
+
+    /** Selecciona el elemento visible con ese id, si existe. */
+    public void seleccionar(Object idElemento) {
+        if (id == null) {
+            return;
+        }
+        for (M m : items) {
+            if (Objects.equals(id.apply(m), idElemento)) {
+                lista.getSelectionModel().select(m);
+                lista.scrollTo(m);
+                return;
+            }
+        }
+    }
+
+    public void limpiarSeleccion() {
+        lista.getSelectionModel().clearSelection();
+    }
+
+    public ReadOnlyObjectProperty<M> seleccionProperty() {
+        return lista.getSelectionModel().selectedItemProperty();
+    }
+
+    public M seleccion() {
+        return lista.getSelectionModel().getSelectedItem();
+    }
+
+    private void cargar() {
+        cancelar();
+        mostrarEstado(Esqueleto.lineas(8));
+        busqueda.buscandoProperty().set(true);
+        if (origenServidor != null) {
+            paginada.reiniciar();
+            pedirPagina(false);
+        } else if (origenLocal != null) {
+            cargaEnCurso = Tareas.ejecutar(origenLocal::get, datos -> {
+                busqueda.buscandoProperty().set(false);
+                todos = datos == null ? List.of() : datos;
+                aplicarFiltroLocal();
+            }, this::alFallar);
+        }
+    }
+
+    private void cargarMas() {
+        if (origenServidor == null || !paginada.hayMas()) {
+            return;
+        }
+        idPorSeleccionar = idSeleccionado();
+        cancelar();
+        botonMas.cargando(true);
+        pedirPagina(true);
+    }
+
+    private void pedirPagina(boolean agregando) {
+        int pagina = paginada.paginaAPedir();
+        String texto = busqueda.textoBuscado();
+        cargaEnCurso = Tareas.ejecutar(
+                () -> origenServidor.apply(texto, PageRequest.of(pagina, paginada.tamano())),
+                resultado -> {
+                    busqueda.buscandoProperty().set(false);
+                    botonMas.cargando(false);
+                    if (!paginada.aplicar(pagina, resultado.getContent(), resultado.hasNext())) {
+                        return;
+                    }
+                    publicar(paginada.elementos(), agregando);
+                    botonMas.setVisible(paginada.hayMas());
+                    botonMas.setManaged(paginada.hayMas());
+                },
+                e -> {
+                    botonMas.cargando(false);
+                    if (agregando) {
+                        busqueda.buscandoProperty().set(false);
+                        com.domina.erp.ui.infra.Errores.mostrar(e);
+                    } else {
+                        alFallar(e);
+                    }
+                });
+    }
+
+    private void alFallar(Throwable error) {
+        busqueda.buscandoProperty().set(false);
+        String mensaje = Tareas.desenvolver(error).getMessage();
+        mostrarEstado(new EstadoError(mensaje, this::recargar));
+        botonMas.setVisible(false);
+        botonMas.setManaged(false);
+    }
+
+    private void cancelar() {
+        if (cargaEnCurso != null) {
+            cargaEnCurso.cancelar();
+            cargaEnCurso = null;
+        }
+        botonMas.cargando(false);
+    }
+
+    private void alBuscar() {
+        if (origenServidor != null) {
+            idPorSeleccionar = idSeleccionado();
+            cargar();
+        } else if (origenLocal != null) {
+            idPorSeleccionar = idSeleccionado();
+            aplicarFiltroLocal();
+        }
+    }
+
+    private void aplicarFiltroLocal() {
+        String q = busqueda.textoBuscado();
+        List<M> filtrados = new ArrayList<>();
+        for (M m : todos) {
+            if (camposBusqueda.isEmpty() || FiltroTexto.coincide(q,
+                    camposBusqueda.stream().map(f -> f.apply(m)).toArray(String[]::new))) {
+                filtrados.add(m);
+            }
+        }
+        botonMas.setVisible(false);
+        botonMas.setManaged(false);
+        publicar(filtrados, false);
+    }
+
+    /** Pone los elementos en la lista, restaura la selección y elige el estado a mostrar. */
+    private void publicar(List<M> datos, boolean mantenerDetalle) {
+        ajustandoSeleccion = true;
+        M anterior = lista.getSelectionModel().getSelectedItem();
+        items.setAll(datos);
+        M elegido = null;
+        if (idPorSeleccionar != null && id != null) {
+            for (M m : datos) {
+                if (Objects.equals(id.apply(m), idPorSeleccionar)) {
+                    elegido = m;
+                    break;
+                }
+            }
+        }
+        if (elegido != null) {
+            lista.getSelectionModel().select(elegido);
+            lista.scrollTo(elegido);
+        } else {
+            lista.getSelectionModel().clearSelection();
+        }
+        ajustandoSeleccion = false;
+        idPorSeleccionar = null;
+        // Se rehace el detalle solo si cambió el elemento (o su contenido tras recargar).
+        boolean igual = mantenerDetalle && elegido != null && elegido == anterior;
+        if (!igual && (elegido != null || anterior != null)) {
+            mostrarDetalle(elegido);
+        }
+        if (datos.isEmpty()) {
+            String q = busqueda.textoBuscado();
+            mostrarEstado(q == null || q.isBlank()
+                    ? EstadoVacio.sinDatos(tituloVacio, textoVacio, null)
+                    : EstadoVacio.sinResultados(q, busqueda::limpiar));
+        } else {
+            mostrarEstado(lista);
+        }
+    }
+
+    private Object idSeleccionado() {
+        M m = lista.getSelectionModel().getSelectedItem();
+        return m == null || id == null ? null : id.apply(m);
+    }
+
+    private void mostrarEstado(Node nodo) {
+        if (centroLista.getChildren().size() != 1 || centroLista.getChildren().get(0) != nodo) {
+            centroLista.getChildren().setAll(nodo);
+        }
+    }
+
+    private void mostrarDetalle(M elegido) {
+        Node contenido;
+        if (elegido == null || detalle == null) {
+            contenido = EstadoVacio.sinDatos(Iconos.OJO, tituloSinSeleccion, textoSinSeleccion, null);
+        } else {
+            contenido = detalle.apply(elegido);
+        }
+        zonaDetalle.getChildren().setAll(contenido);
+        Movimiento.entrar(contenido);
+    }
+
+    private void fijarAncho(double total) {
+        if (anchoAplicado || total <= 0) {
+            return;
+        }
+        anchoAplicado = true;
+        split.setDividerPositions(Math.min(0.6, ANCHO_LISTA / total));
+        Platform.runLater(() -> split.setDividerPositions(Math.min(0.6, ANCHO_LISTA / split.getWidth())));
+    }
+
+    public Node nodo() {
+        return split;
+    }
+
+    public SplitPane split() {
+        return split;
+    }
+
+    public CampoBusqueda campoBusqueda() {
+        return busqueda;
+    }
+
+    // ---------------------------------------------------------------- celda
+
+    private final class CeldaMaestro extends ListCell<M> {
+        CeldaMaestro() {
+            getStyleClass().add("dm-maestro-detalle__celda");
+        }
+
+        @Override
+        protected void updateItem(M item, boolean vacia) {
+            super.updateItem(item, vacia);
+            setText(null);
+            setGraphic(vacia || item == null ? null : celda.apply(item));
+        }
+    }
+}
