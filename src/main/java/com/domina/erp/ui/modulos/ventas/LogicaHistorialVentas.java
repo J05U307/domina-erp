@@ -6,6 +6,7 @@ import com.domina.erp.terceros.dto.ClienteResumenResponse;
 import com.domina.erp.ui.componentes.bloques.Filtros;
 import com.domina.erp.ui.modulos.ventas.ticket.LogicaTicket;
 import com.domina.erp.ventas.dto.CajeroResumen;
+import com.domina.erp.ventas.dto.ResumenHistorialResponse;
 import com.domina.erp.ventas.dto.VentaFiltro;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -126,5 +127,11 @@ final class LogicaHistorialVentas {
         return esAdministrador
                 ? "No hay ventas con estos filtros. Prueba con otro rango de fechas."
                 : "Aún no registras ventas con estos filtros. Prueba con otro rango de fechas.";
+    }
+
+    /** Contador con el total del filtro: "12 ventas · S/ 540.20" ("1 venta · S/ 8.50"). */
+    static String textoTotales(ResumenHistorialResponse r) {
+        long n = r.cantidad();
+        return n + (n == 1 ? " venta" : " ventas") + " · " + com.domina.erp.ui.infra.Formato.moneda(r.total());
     }
 }

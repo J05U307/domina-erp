@@ -24,6 +24,8 @@ import com.domina.erp.ui.shell.Pantalla;
 import com.domina.erp.ui.tema.Iconos;
 import com.domina.erp.ventas.controller.VentaController;
 import com.domina.erp.ventas.dto.CajeroResumen;
+import com.domina.erp.ventas.dto.ResumenHistorialResponse;
+import com.domina.erp.ventas.dto.VentaFiltro;
 import com.domina.erp.ventas.dto.VentaResumenResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,8 +47,12 @@ import static com.domina.erp.ui.modulos.ventas.LogicaHistorialVentas.*;
  * {@link ModalDetalleVenta} con ← / → por las ventas de la página actual. Acción <b>Ver ticket</b>:
  * pide {@code obtenerTicket} y lo abre en un {@code Drawer} lateral con la vista del ticket,
  * <b>Guardar PDF</b> y Cerrar ({@link ModalTicket#abrirEnDrawer}). No hay "Anular" ni "Continuar": las ventas se registran
- * ya confirmadas y no se anulan. El total del periodo no se muestra: requeriría una consulta
- * agregada nueva en el backend.</p>
+ * ya confirmadas y no se anulan.</p>
+ *
+ * <p>El contador de la barra de filtros muestra el total del filtro actual ("12 ventas · S/ 540.20",
+ * con {@code VentaController.totalesHistorial}, mismos filtros y permisos que la lista). Se
+ * consulta al cambiar los filtros; al cambiar de página se reutiliza, y F5 / volver a la página
+ * lo recalcula.</p>
  */
 @Component
 @Lazy
@@ -66,6 +72,9 @@ public class PantallaHistorialVentas extends PantallaLista<VentaResumenResponse>
     private ComboBuscable<CajeroResumen> comboCajeros;
     private boolean abriendoTicket;
     private Tarea<?> cargaDetalle;
+    private Tarea<?> cargaTotales;
+    private VentaFiltro filtroTotales;
+    private ResumenHistorialResponse totales;
 
     public PantallaHistorialVentas(VentaController ventas, ClienteController clientes, MedioPagoController medios,
                                    CajaController cajas, @Lazy Navegador navegador) {
@@ -123,12 +132,49 @@ public class PantallaHistorialVentas extends PantallaLista<VentaResumenResponse>
          .acciones(AccionFila.<VentaResumenResponse>nueva("Ver ticket", Iconos.TICKET).ejecutar(this::verTicket))
          .nuevo("Nueva venta", () -> navegador.ir(PaginaMenu.POS_VENTAS))
          .vacio("Sin ventas en este periodo", textoVacio(admin))
-         .sustantivo("venta", "ventas").id(VentaResumenResponse::id);
+         .sustantivo("venta", "ventas").id(VentaResumenResponse::id)
+         .alCargar(datos -> actualizarTotales());
+    }
+
+    /**
+     * Pone "N ventas · S/ X" en el contador tras cada carga de la tabla (que acaba de escribir
+     * "N ventas"). Con el mismo filtro (cambio de página) reutiliza el último total.
+     */
+    private void actualizarTotales() {
+        VentaFiltro filtro = aFiltro(filtros().valores(), esAdministrador());
+        if (filtro.equals(filtroTotales) && totales != null) {
+            pintarTotales(totales);
+            return;
+        }
+        if (cargaTotales != null) {
+            cargaTotales.cancelar();
+        }
+        cargaTotales = tarea(Tareas.ejecutar(() -> ventas.totalesHistorial(filtro), r -> {
+            filtroTotales = filtro;
+            totales = r;
+            if (filtro.equals(aFiltro(filtros().valores(), esAdministrador()))) {
+                pintarTotales(r);
+            }
+        }, e -> log.warn("No se pudo calcular el total del historial de ventas", e)));
+    }
+
+    private void pintarTotales(ResumenHistorialResponse r) {
+        if (r.cantidad() > 0) {
+            filtros().setContador(textoTotales(r));
+        }
+    }
+
+    /** F5: también recalcula el total (pudo haber ventas nuevas con el mismo filtro). */
+    @Override
+    protected void refrescar() {
+        totales = null;
+        super.refrescar();
     }
 
     @Override
     public void alMostrar() {
         abriendoTicket = false;   // una carga cancelada al ocultar no debe bloquear "Ver ticket"
+        totales = null;           // al volver, el total se recalcula con la recarga
         super.alMostrar();
         cargarOpciones();
     }

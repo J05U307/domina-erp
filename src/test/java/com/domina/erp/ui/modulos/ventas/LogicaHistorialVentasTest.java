@@ -113,4 +113,12 @@ class LogicaHistorialVentasTest {
         Pageable elegido = PageRequest.of(0, 20, Sort.by("total"));
         assertSame(elegido, LogicaHistorialVentas.conOrdenPorDefecto(elegido));
     }
+
+    @Test
+    void textoTotalesConCantidadYMonto() {
+        assertEquals("12 ventas · S/ 540.20", LogicaHistorialVentas.textoTotales(
+                new com.domina.erp.ventas.dto.ResumenHistorialResponse(12, new java.math.BigDecimal("540.20"))));
+        assertEquals("1 venta · S/ 8.50", LogicaHistorialVentas.textoTotales(
+                new com.domina.erp.ventas.dto.ResumenHistorialResponse(1, new java.math.BigDecimal("8.50"))));
+    }
 }
