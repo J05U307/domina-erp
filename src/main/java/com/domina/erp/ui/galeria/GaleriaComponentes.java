@@ -597,6 +597,18 @@ public class GaleriaComponentes {
 
     // ============================================================= entradas
 
+    private static final List<com.domina.erp.terceros.dto.ClienteResumenResponse> CLIENTES_DEMO = List.of(
+            new com.domina.erp.terceros.dto.ClienteResumenResponse(1L, com.domina.erp.terceros.entity.TipoCliente.PERSONA,
+                    "Ana Torres Quispe", com.domina.erp.terceros.entity.TipoDocumento.DNI, "40123456"),
+            new com.domina.erp.terceros.dto.ClienteResumenResponse(2L, com.domina.erp.terceros.entity.TipoCliente.EMPRESA,
+                    "Panadería San José S.A.C.", com.domina.erp.terceros.entity.TipoDocumento.RUC, "20512345678"),
+            new com.domina.erp.terceros.dto.ClienteResumenResponse(3L, com.domina.erp.terceros.entity.TipoCliente.PERSONA,
+                    "Luis Anaya Ruiz", null, null));
+    private static final List<com.domina.erp.terceros.dto.ProveedorResumenResponse> PROVEEDORES_DEMO = List.of(
+            new com.domina.erp.terceros.dto.ProveedorResumenResponse(1L, "Lácteos del Valle E.I.R.L.",
+                    com.domina.erp.terceros.entity.TipoDocumento.RUC, "20498765432"),
+            new com.domina.erp.terceros.dto.ProveedorResumenResponse(2L, "Distribuidora Andina",
+                    com.domina.erp.terceros.entity.TipoDocumento.RUC, "20111222333"));
     private static final List<String> INSUMOS = List.of("Café en grano", "Leche entera", "Azúcar blanca",
             "Chocolate en polvo", "Canela", "Vasos de 8 oz", "Tapas", "Jarabe de vainilla", "Crema de leche",
             "Té verde");
@@ -625,6 +637,17 @@ public class GaleriaComponentes {
         ComboBuscable<String> remoto = new ComboBuscable<String>().placeholder("Búsqueda remota (250 ms)")
                 .buscarCon(q -> INSUMOS.stream().filter(t -> t.toLowerCase().contains(q.toLowerCase())).toList());
         s.fila("ComboBuscable (remoto)", SeccionGaleria.conLeyenda("Escribe «le»", dimensionar(remoto.nodo(), 260)));
+        ComboBuscable<com.domina.erp.terceros.dto.ClienteResumenResponse> comboClientes =
+                com.domina.erp.ui.modulos.terceros.ComboClientes.con(q -> CLIENTES_DEMO.stream()
+                        .filter(c -> c.nombreMostrado().toLowerCase().contains(q.toLowerCase())
+                                || q.isBlank() || (c.numeroDocumento() != null && c.numeroDocumento().contains(q)))
+                        .toList());
+        s.fila("ComboClientes", SeccionGaleria.conLeyenda("Escribe «ana» o «1234»", dimensionar(comboClientes.nodo(), 300)));
+        ComboBuscable<com.domina.erp.terceros.dto.ProveedorResumenResponse> comboProveedores =
+                com.domina.erp.ui.modulos.terceros.ComboProveedores.con(q -> PROVEEDORES_DEMO.stream()
+                        .filter(p -> p.nombreRazonSocial().toLowerCase().contains(q.toLowerCase()) || q.isBlank())
+                        .toList());
+        s.fila("ComboProveedores", SeccionGaleria.conLeyenda("Escribe «lác»", dimensionar(comboProveedores.nodo(), 300)));
         entrada(s, "ComboEnum", () -> ComboEnum.de(TipoProducto.class), TipoProducto.PREPARADO, 220);
         entrada(s, "ComboEnum (todos)", () -> ComboEnum.de(Estado.class).opcionTodos("Todos"), Estado.ACTIVO, 220);
         entrada(s, "SegmentedControl", () -> SegmentedControl.de(Estado.class), Estado.INACTIVO, 0);

@@ -4,6 +4,7 @@ import com.domina.erp.shared.exception.NegocioException;
 import com.domina.erp.ui.componentes.basicos.Tono;
 import com.domina.erp.ui.tema.Movimiento;
 import com.domina.erp.ui.tema.Tokens;
+import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -45,7 +46,10 @@ public final class Formulario {
     private Formulario() {
         raiz.getStyleClass().add("dm-formulario");
         grilla.setHgap(Tokens.ESPACIO_LG);
-        grilla.setVgap(Tokens.ESPACIO_LG);
+        // Sin vgap: el espacio vertical va como margen inferior de cada nodo, para que una fila con todos
+        // sus campos ocultos (visibleSi) no deje un hueco. El margen sobrante de la última fila se anula abajo.
+        grilla.setVgap(0);
+        VBox.setMargin(grilla, new Insets(0, 0, -Tokens.ESPACIO_LG, 0));
         raiz.getChildren().addAll(alerta, grilla);
         aplicarColumnas();
     }
@@ -68,6 +72,7 @@ public final class Formulario {
                 fila++;
                 columna = 0;
             }
+            GridPane.setMargin(c.nodo(), new Insets(0, 0, Tokens.ESPACIO_LG, 0));
             grilla.add(c.nodo(), columna, fila, span, 1);
             columna += span;
             if (columna >= columnas) {
@@ -85,6 +90,7 @@ public final class Formulario {
             fila++;
             columna = 0;
         }
+        GridPane.setMargin(nodo, new Insets(0, 0, Tokens.ESPACIO_LG, 0));
         grilla.add(nodo, 0, fila, columnas, 1);
         fila++;
         return this;
