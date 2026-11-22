@@ -13,6 +13,19 @@
 .dm-campo-form__mensaje--ayuda {
   -fx-text-fill: -dm-texto-muted;
 }
+.dm-campo-form__mensaje--advertencia {
+  -fx-text-fill: -dm-advertencia;
+  -fx-font-weight: 500;
+}
+.dm-campo-form__mensaje--advertencia .dm-icono {
+  -fx-icon-color: -dm-advertencia;
+}
+.dm-campo-form__mensaje--exito {
+  -fx-text-fill: -dm-exito;
+}
+.dm-campo-form__mensaje--exito .dm-icono {
+  -fx-icon-color: -dm-exito;
+}
 .dm-campo-form__mensaje--error {
   -fx-text-fill: -dm-peligro;
   -fx-font-weight: 500;

@@ -1,6 +1,7 @@
 package com.domina.erp.ui.modulos.terceros;
 
 import com.domina.erp.seguridad.Roles;
+import com.domina.erp.terceros.consulta.ConsultaDocumentoController;
 import com.domina.erp.terceros.controller.ClienteController;
 import com.domina.erp.terceros.dto.ClienteResponse;
 import com.domina.erp.terceros.entity.TipoCliente;
@@ -31,9 +32,11 @@ import org.springframework.stereotype.Component;
 public class PantallaClientes extends PantallaLista<ClienteResponse> {
 
     private final ClienteController clientes;
+    private final ConsultaDocumentoController consulta;
 
-    public PantallaClientes(ClienteController clientes) {
+    public PantallaClientes(ClienteController clientes, ConsultaDocumentoController consulta) {
         this.clientes = clientes;
+        this.consulta = consulta;
     }
 
     @Override
@@ -78,6 +81,6 @@ public class PantallaClientes extends PantallaLista<ClienteResponse> {
     }
 
     private void abrirFormulario(ClienteResponse x) {
-        FormularioCliente.abrir(clientes, x, puedeEscribir(), r -> recargarYResaltar(r.id()));
+        FormularioCliente.abrir(clientes, consulta, x, puedeEscribir(), r -> recargarYResaltar(r.id()));
     }
 }

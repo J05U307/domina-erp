@@ -1,6 +1,7 @@
 package com.domina.erp.ui.modulos.terceros;
 
 import com.domina.erp.seguridad.Roles;
+import com.domina.erp.terceros.consulta.ConsultaDocumentoController;
 import com.domina.erp.terceros.controller.ProveedorController;
 import com.domina.erp.terceros.dto.ProveedorRequest;
 import com.domina.erp.terceros.dto.ProveedorResponse;
@@ -18,6 +19,8 @@ import com.domina.erp.shared.exception.NegocioException;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
+import java.util.Map;
+
 /**
  * Proveedores (doc 12 · 09-5 tarea 4.1; CU-11). Lista paginada y filtrada en el servidor;
  * crear/editar en modal. Acceso: ADMINISTRADOR y COMPRAS. "Ver compras" llegará con Compras.
@@ -28,9 +31,11 @@ import org.springframework.stereotype.Component;
 public class PantallaProveedores extends PantallaLista<ProveedorResponse> {
 
     private final ProveedorController proveedores;
+    private final ConsultaDocumentoController consulta;
 
-    public PantallaProveedores(ProveedorController proveedores) {
+    public PantallaProveedores(ProveedorController proveedores, ConsultaDocumentoController consulta) {
         this.proveedores = proveedores;
+        this.consulta = consulta;
     }
 
     @Override
@@ -68,7 +73,11 @@ public class PantallaProveedores extends PantallaLista<ProveedorResponse> {
         CampoFormulario<TipoDocumento> docTipo = CampoFormulario.de("tipoDocumento", "Tipo de documento",
                 ComboEnum.de(TipoDocumento.class).opcionTodos(LogicaTerceros.SIN_DOCUMENTO))
                 .valor(x == null ? TipoDocumento.RUC : x.tipoDocumento());
-        CampoFormulario<String> docNumero = CampoFormulario.texto("numeroDocumento", "Número de documento").max(20)
+        Autorelleno relleno = new Autorelleno();
+        CampoFormulario<String> docNumero = BuscadorDocumento.crear(consulta, docTipo, "numeroDocumento", "Número de documento")
+                .alPersona(p -> relleno.aplicar("RENIEC", Map.of(nombre, LogicaTerceros.nombreCompleto(p.nombres(), p.apellidos()))))
+                .alEmpresa(e -> relleno.aplicar("SUNAT", Map.of(nombre, e.razonSocial() == null ? "" : e.razonSocial())))
+                .campo()
                 .valor(x, ProveedorResponse::numeroDocumento)
                 .validar(n -> LogicaTerceros.errorDocumento(docTipo.getValor(), n));
         CampoFormulario<String> telefono = CampoFormulario.texto("telefono", "Teléfono").max(20)

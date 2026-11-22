@@ -1,5 +1,6 @@
 package com.domina.erp.ui.componentes.bloques;
 
+import com.domina.erp.ui.componentes.basicos.Tono;
 import com.domina.erp.ui.componentes.entradas.CampoArea;
 import com.domina.erp.ui.componentes.entradas.CampoCantidad;
 import com.domina.erp.ui.componentes.entradas.CampoFecha;
@@ -44,6 +45,7 @@ public class CampoFormulario<V> {
     private final VBox caja;
     private final List<Function<V, String>> validadores = new ArrayList<>();
     private String ayuda;
+    private Tono tonoAyuda = Tono.NEUTRO;
     private boolean obligatorio;
     private boolean conError;
     private boolean tocado;
@@ -137,6 +139,15 @@ public class CampoFormulario<V> {
         this.ayuda = texto;
         mostrarAyuda();
         return this;
+    }
+
+    /**
+     * Cambia la línea de ayuda con un tono (EXITO, ADVERTENCIA; otro = neutro). {@code null} la quita.
+     * Un error visible tiene prioridad hasta que se limpie.
+     */
+    public CampoFormulario<V> ayuda(String texto, Tono tono) {
+        this.tonoAyuda = tono == null ? Tono.NEUTRO : tono;
+        return ayuda(texto);
     }
 
     public CampoFormulario<V> placeholder(String texto) {
@@ -277,8 +288,10 @@ public class CampoFormulario<V> {
         if (conError) {
             return;
         }
-        mensaje.getStyleClass().remove("dm-campo-form__mensaje--error");
+        mensaje.getStyleClass().removeAll("dm-campo-form__mensaje--error", "dm-campo-form__mensaje--advertencia",
+                "dm-campo-form__mensaje--exito");
         if (ayuda == null) {
+            tonoAyuda = Tono.NEUTRO;
             mensaje.setManaged(false);
             mensaje.setVisible(false);
             mensaje.setText(null);
@@ -288,7 +301,15 @@ public class CampoFormulario<V> {
                 mensaje.getStyleClass().add("dm-campo-form__mensaje--ayuda");
             }
             mensaje.setText(ayuda);
-            mensaje.setGraphic(null);
+            mensaje.setGraphic(switch (tonoAyuda) {
+                case ADVERTENCIA -> Iconos.crear(Iconos.ALERTA, 12);
+                case EXITO -> Iconos.crear(Iconos.EXITO, 12);
+                default -> null;
+            });
+            if (tonoAyuda == Tono.ADVERTENCIA || tonoAyuda == Tono.EXITO) {
+                mensaje.getStyleClass().remove("dm-campo-form__mensaje--ayuda");
+                mensaje.getStyleClass().add("dm-campo-form__mensaje--" + tonoAyuda.css());
+            }
             mensaje.setManaged(true);
             mensaje.setVisible(true);
             mensaje.setOpacity(1);

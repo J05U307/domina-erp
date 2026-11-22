@@ -1,6 +1,7 @@
 package com.domina.erp.ui.modulos.terceros;
 
 import com.domina.erp.shared.exception.NegocioException;
+import com.domina.erp.terceros.consulta.ConsultaDocumentoController;
 import com.domina.erp.terceros.controller.ClienteController;
 import com.domina.erp.terceros.dto.ClienteCreateRequest;
 import com.domina.erp.terceros.dto.ClienteResponse;
@@ -12,6 +13,9 @@ import com.domina.erp.ui.componentes.entradas.ComboEnum;
 import com.domina.erp.ui.componentes.overlays.ModalFormulario;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import java.util.function.Consumer;
 
@@ -27,7 +31,7 @@ final class FormularioCliente {
     }
 
     /** Crear ({@code x == null}), editar o ver (rol de solo lectura). */
-    static void abrir(ClienteController clientes, ClienteResponse x, boolean escribe,
+    static void abrir(ClienteController clientes, ConsultaDocumentoController consulta, ClienteResponse x, boolean escribe,
                       Consumer<ClienteResponse> alGuardar) {
         CampoFormulario<TipoCliente> tipo = CampoFormulario.segmentado("tipoCliente", "Tipo de cliente", TipoCliente.class)
                 .valor(x == null ? TipoCliente.PERSONA : x.tipoCliente()).anchoCompleto();
@@ -48,7 +52,22 @@ final class FormularioCliente {
 
         CampoFormulario<TipoDocumento> docTipo = CampoFormulario.de("tipoDocumento", "Tipo de documento",
                 ComboEnum.de(TipoDocumento.class).opcionTodos(LogicaTerceros.SIN_DOCUMENTO));
-        CampoFormulario<String> docNumero = CampoFormulario.texto("numeroDocumento", "Número de documento").max(20)
+        Autorelleno relleno = new Autorelleno();
+        BuscadorDocumento buscador = BuscadorDocumento.crear(consulta, docTipo, "numeroDocumento", "Número de documento")
+                .alPersona(p -> {
+                    tipo.setValor(TipoCliente.PERSONA);
+                    Map<CampoFormulario<String>, String> m = new LinkedHashMap<>();
+                    m.put(nombres, p.nombres());
+                    m.put(apellidos, p.apellidos());
+                    relleno.aplicar("RENIEC", m);
+                })
+                .alEmpresa(e -> {
+                    if (LogicaTerceros.esRucDeEmpresa(e.ruc())) {
+                        tipo.setValor(TipoCliente.EMPRESA);
+                    }
+                    relleno.aplicar("SUNAT", Map.of(razon, e.razonSocial() == null ? "" : e.razonSocial()));
+                });
+        CampoFormulario<String> docNumero = buscador.campo()
                 .valor(x, ClienteResponse::numeroDocumento)
                 .validar(n -> LogicaTerceros.errorDocumento(docTipo.getValor(), n));
         if (x == null) {
