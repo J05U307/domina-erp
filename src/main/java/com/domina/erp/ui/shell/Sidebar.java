@@ -51,7 +51,9 @@ import java.util.function.Consumer;
  *   <li>El botón para colapsar/expandir vive en la {@link Topbar} (y
  *       {@code Ctrl+B}); el estado se guarda en {@link Preferencias} y el
  *       ancho se anima con {@link Movimiento#anchura}.</li>
- *   <li>Abajo: estado de caja (oculto hasta la etapa 9).</li>
+ *   <li>Abajo: indicador de caja ({@link #mostrarCaja}): punto verde + "Caja
+ *       abierta desde 08:00", ámbar si es de otro día, gris si está cerrada;
+ *       colapsada, solo el punto con tooltip. Pulsarlo lleva a Caja.</li>
  * </ul>
  *
  * <p>Sin {@link ControlGlobos} (p. ej. en pruebas) los íconos colapsados
@@ -63,6 +65,18 @@ public final class Sidebar extends VBox {
     private static final PseudoClass COLAPSADA = PseudoClass.getPseudoClass("colapsada");
     private static final PseudoClass ABIERTO = PseudoClass.getPseudoClass("abierto");
     private static final double ANCHO_INDICADOR = 3;
+    private static final PseudoClass CAJA_ABIERTA = PseudoClass.getPseudoClass("abierta");
+    private static final PseudoClass CAJA_AVISO = PseudoClass.getPseudoClass("aviso");
+
+    /** Estado del indicador de caja del pie: punto verde, ámbar (abierta desde otro día) o gris. */
+    public enum EstadoIndicador { ABIERTA, AVISO, CERRADA }
+
+    /**
+     * Lo que muestra el indicador de caja: {@code texto} junto al punto (vista
+     * expandida) y {@code tooltip} (vista colapsada: solo el punto).
+     */
+    public record IndicadorCaja(EstadoIndicador estado, String texto, String tooltip) {
+    }
 
     private final Consumer<PaginaMenu> alElegir;
     private final Map<PaginaMenu, Button> items = new EnumMap<>(PaginaMenu.class);
@@ -75,7 +89,10 @@ public final class Sidebar extends VBox {
     private final VBox listaColapsada = new VBox(4);
     private final CapaItems capa;
     private final Label nombre = new Label("Domina");
-    private final HBox estadoCaja = new HBox();
+    private final Button estadoCaja = new Button();
+    private final Region puntoCaja = new Region();
+    private final Tooltip tooltipCaja = tooltip("");
+    private IndicadorCaja indicadorCaja;
     private final ReadOnlyBooleanWrapper colapsada = new ReadOnlyBooleanWrapper();
     private ControlGlobos globos;
     private PaginaMenu activa;
@@ -135,9 +152,20 @@ public final class Sidebar extends VBox {
         // Al desplazar la lista, el globo quedaría desalineado.
         scroll.vvalueProperty().addListener((o, a, b) -> cerrarGlobo());
 
-        // Pie
-        // ETAPA 9: indicador "Caja abierta" (punto verde) para el cajero.
-        estadoCaja.getStyleClass().add("dm-sidebar__caja");
+        // Pie: indicador de caja (oculto hasta que el Shell le pase un estado con mostrarCaja).
+        puntoCaja.getStyleClass().add("dm-sidebar__caja-punto");
+        puntoCaja.setMinSize(10, 10);
+        puntoCaja.setMaxSize(10, 10);
+        StackPane marcoPunto = new StackPane(puntoCaja);
+        marcoPunto.setMinSize(Tokens.ICONO_MD, Tokens.ICONO_MD);
+        estadoCaja.setGraphic(marcoPunto);
+        estadoCaja.getStyleClass().addAll("dm-sidebar__item", "dm-sidebar__caja");
+        estadoCaja.setMaxWidth(Double.MAX_VALUE);
+        estadoCaja.setAlignment(Pos.CENTER_LEFT);
+        estadoCaja.setGraphicTextGap(Tokens.ESPACIO_MD);
+        estadoCaja.setMnemonicParsing(false);
+        estadoCaja.setOnAction(e -> alElegir.accept(PaginaMenu.CAJA_APERTURA));
+        estadoCaja.setTooltip(tooltipCaja);
         estadoCaja.setVisible(false);
         estadoCaja.setManaged(false);
         VBox pie = new VBox(Tokens.ESPACIO_XS, estadoCaja);
@@ -195,6 +223,32 @@ public final class Sidebar extends VBox {
         moverIndicador(true);
     }
 
+    /**
+     * Muestra (o con {@code null} oculta) el indicador de caja del pie. Pulsarlo
+     * lleva a {@link PaginaMenu#CAJA_APERTURA}. Lo alimenta el Shell solo para
+     * los roles que pueden ver Caja.
+     */
+    public void mostrarCaja(IndicadorCaja indicador) {
+        this.indicadorCaja = indicador;
+        boolean hay = indicador != null;
+        estadoCaja.setVisible(hay);
+        estadoCaja.setManaged(hay);
+        if (!hay) {
+            return;
+        }
+        estadoCaja.setText(indicador.texto());
+        estadoCaja.setAccessibleText(indicador.tooltip());
+        tooltipCaja.setText(indicador.tooltip());
+        puntoCaja.pseudoClassStateChanged(CAJA_ABIERTA, indicador.estado() == EstadoIndicador.ABIERTA);
+        puntoCaja.pseudoClassStateChanged(CAJA_AVISO, indicador.estado() == EstadoIndicador.AVISO);
+        estadoCaja.pseudoClassStateChanged(CAJA_AVISO, indicador.estado() == EstadoIndicador.AVISO);
+    }
+
+    /** Indicador de caja mostrado ahora ({@code null} = oculto). */
+    public IndicadorCaja indicadorCaja() {
+        return indicadorCaja;
+    }
+
     public boolean estaColapsada() {
         return colapsada.get();
     }
@@ -229,6 +283,8 @@ public final class Sidebar extends VBox {
         listaExpandida.setManaged(!valor);
         listaColapsada.setVisible(valor);
         listaColapsada.setManaged(valor);
+        estadoCaja.setContentDisplay(valor ? ContentDisplay.GRAPHIC_ONLY : ContentDisplay.LEFT);
+        estadoCaja.pseudoClassStateChanged(COLAPSADA, valor);
         if (animar) {
             Movimiento.entrar(valor ? listaColapsada : listaExpandida);
         }

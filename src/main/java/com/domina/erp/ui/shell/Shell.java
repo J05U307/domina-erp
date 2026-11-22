@@ -1,10 +1,13 @@
 package com.domina.erp.ui.shell;
 
+import com.domina.erp.caja.dto.EstadoCajaResponse;
 import com.domina.erp.seguridad.controller.UsuarioController;
 import com.domina.erp.seguridad.dto.UsuarioSesionResponse;
 import com.domina.erp.ui.componentes.complejos.PaletaComandos;
 import com.domina.erp.ui.infra.Atajos;
 import com.domina.erp.ui.infra.Navegador;
+import com.domina.erp.ui.modulos.caja.EstadoCajaObservable;
+import com.domina.erp.ui.modulos.caja.LogicaCaja;
 import com.domina.erp.ui.tema.Movimiento;
 import com.domina.erp.ui.tema.Tokens;
 import javafx.beans.value.ChangeListener;
@@ -18,6 +21,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.springframework.context.ApplicationContext;
 
+import java.time.LocalDate;
 import java.util.function.Consumer;
 
 /**
@@ -57,6 +61,9 @@ public final class Shell extends StackPane {
                 ModalCambiarPassword.disponiblePara(usuario.rol())
                         ? () -> ModalCambiarPassword.abrir(ctx.getBean(UsuarioController.class), usuario.id())
                         : null);
+        if (PaginaMenu.CAJA_APERTURA.visiblePara(usuario.rol())) {
+            conectarCaja(ctx.getBean(EstadoCajaObservable.class));
+        }
     }
 
     /** Constructor con las acciones ya resueltas (lo usan las pruebas sin Spring). */
@@ -114,6 +121,24 @@ public final class Shell extends StackPane {
                 });
             }
         });
+    }
+
+    /**
+     * El indicador de caja del sidebar sigue al {@link EstadoCajaObservable}
+     * (consulta inicial ahora; luego lo actualizan Caja e Inicio al publicar).
+     * Deja de escucharlo al salir de la escena (cerrar sesión).
+     */
+    void conectarCaja(EstadoCajaObservable observable) {
+        ChangeListener<EstadoCajaResponse> alCambiar =
+                (o, antes, ahora) -> sidebar.mostrarCaja(LogicaCaja.indicador(ahora, LocalDate.now()));
+        observable.estadoProperty().addListener(alCambiar);
+        sceneProperty().addListener((o, antes, ahora) -> {
+            if (ahora == null && antes != null) {
+                observable.estadoProperty().removeListener(alCambiar);
+            }
+        });
+        observable.limpiar();
+        observable.refrescar();
     }
 
     /** Reemplaza la página visible; entra con fade + sube 8 px (doc 03 §4). */

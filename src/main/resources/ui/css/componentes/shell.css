@@ -190,7 +190,28 @@
   -fx-border-color: -dm-sidebar-borde transparent transparent transparent;
   -fx-border-width: 1px 0 0 0;
 }
-.dm-sidebar__caja { -fx-alignment: center-left; -fx-spacing: 8px; -fx-padding: 6px 12px; }
+.dm-sidebar__caja { -fx-text-fill: -dm-sidebar-muted; -fx-font-size: 0.88em; }
+.dm-sidebar__caja:hover { -fx-text-fill: -dm-sidebar-texto; }
+.dm-sidebar__caja:aviso { -fx-text-fill: -dm-sidebar-texto; }
+/* Colapsada: solo el punto, centrado en los 72 px (48 de ancho como los íconos de módulo). */
+.dm-sidebar__caja:colapsada {
+  -fx-padding: 0;
+  -fx-alignment: center;
+  -fx-min-width: 48px; -fx-pref-width: 48px; -fx-max-width: 48px;
+  -fx-min-height: 36px; -fx-pref-height: 36px; -fx-max-height: 36px;
+}
+.dm-sidebar__caja-punto {
+  -fx-background-color: -dm-sidebar-muted;
+  -fx-background-radius: 999px;
+}
+.dm-sidebar__caja-punto:abierta {
+  -fx-background-color: -dm-exito;
+  -fx-effect: dropshadow(gaussian, -dm-exito-suave, 6, 0.2, 0, 0);
+}
+.dm-sidebar__caja-punto:aviso {
+  -fx-background-color: -dm-advertencia;
+  -fx-effect: dropshadow(gaussian, -dm-advertencia-suave, 6, 0.2, 0, 0);
+}
 
 /* --- Globo (flyout del sidebar colapsado y del breadcrumb) --- */
 .dm-globo { -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 18, 0, 0, 6); }
