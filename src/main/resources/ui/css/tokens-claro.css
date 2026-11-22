@@ -48,6 +48,12 @@
   -dm-grafico-6: #A83A2C;
   -dm-login-brillo: rgba(201,147,90,0.40);
   -dm-login-halo: rgba(240,205,160,0.32);
+  /* Papel térmico del ticket: siempre blanco con tinta negra (también en oscuro). */
+  -dm-papel: #FFFFFF;
+  -dm-papel-tinta: #161412;
+  -dm-papel-tinta-suave: #5C5750;
+  -dm-papel-linea: #A8A29B;
+  -dm-papel-sombra: rgba(0,0,0,0.28);
 
   /* ===== Puente hacia AtlantaFX (sus controles toman la marca) ===== */
   -color-fg-default:       -dm-texto;
