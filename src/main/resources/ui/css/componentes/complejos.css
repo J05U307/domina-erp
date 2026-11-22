@@ -130,3 +130,47 @@
 .dm-paleta__subtitulo { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.8125em; }
 .dm-paleta__vacio { -fx-text-fill: -dm-texto-muted; -fx-padding: 20px 8px; }
 .dm-paleta__ayuda { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.75em; -fx-padding: 0 4px; }
+
+/* ================= ContadorDenominaciones ================= */
+.dm-contador__titulo {
+  -fx-font-size: 0.875em;
+  -fx-font-weight: 600;
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-padding: 0 0 4 0;
+}
+.dm-contador__denominacion { -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-contador__subtotal { -fx-text-fill: -dm-texto; -fx-font-weight: 500; }
+.dm-contador__subtotal--vacio { -fx-text-fill: -dm-texto-muted; -fx-font-weight: normal; }
+.dm-contador__pie {
+  -fx-padding: 12 16 12 16;
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+}
+.dm-contador__total-etiqueta { -fx-font-size: 1em; -fx-font-weight: 600; -fx-text-fill: -dm-texto-secundario; }
+.dm-contador__total { -fx-font-size: 1.75em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+
+/* ================= AsistenteCierreCaja ================= */
+.dm-cierre__paso { -fx-padding: 4 0 0 0; }
+.dm-cierre__ayuda { -fx-text-fill: -dm-texto-secundario; }
+.dm-cierre__titulo { -fx-font-size: 0.9em; -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-cierre__nota { -fx-font-size: 0.8em; -fx-text-fill: -dm-texto-muted; }
+.dm-cierre__fila-etiqueta { -fx-text-fill: -dm-texto-secundario; }
+.dm-cierre__fila-etiqueta--fuerte { -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-cierre__fila-valor { -fx-text-fill: -dm-texto; }
+.dm-cierre__fila-valor--fuerte { -fx-font-weight: bold; }
+.dm-cierre__separador { -fx-background-color: -dm-borde; }
+.dm-cierre__diferencia {
+  -fx-padding: 14 20 14 20;
+  -fx-background-radius: 14px;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+}
+.dm-cierre__diferencia-texto { -fx-font-size: 2em; -fx-font-weight: bold; }
+.dm-cierre__diferencia--cuadra { -fx-background-color: -dm-exito-suave; -fx-border-color: -dm-exito; }
+.dm-cierre__diferencia--cuadra .dm-cierre__diferencia-texto { -fx-text-fill: -dm-exito; }
+.dm-cierre__diferencia--sobra { -fx-background-color: -dm-advertencia-suave; -fx-border-color: -dm-advertencia; }
+.dm-cierre__diferencia--sobra .dm-cierre__diferencia-texto { -fx-text-fill: -dm-advertencia; }
+.dm-cierre__diferencia--falta { -fx-background-color: -dm-peligro-suave; -fx-border-color: -dm-peligro; }
+.dm-cierre__diferencia--falta .dm-cierre__diferencia-texto { -fx-text-fill: -dm-peligro; }
