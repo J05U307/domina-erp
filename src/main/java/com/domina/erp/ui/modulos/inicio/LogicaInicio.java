@@ -14,8 +14,8 @@ final class LogicaInicio {
     /** Máximo de accesos rápidos mostrados. */
     static final int MAX_ACCESOS = 4;
 
-    // ETAPA 9/10/11: agregar POS_VENTAS, HISTORIAL_VENTAS y CAJA_APERTURA a los
-    // accesos de CAJERO (y de ADMINISTRADOR) cuando existan esas pantallas.
+    // ETAPA 10/11: agregar POS_VENTAS e HISTORIAL_VENTAS a los accesos de CAJERO
+    // (y de ADMINISTRADOR) cuando existan esas pantallas. Caja ya tiene su tarjeta propia.
     private static final Map<String, List<PaginaMenu>> PREFERIDAS = Map.of(
             Roles.ADMINISTRADOR, List.of(PaginaMenu.INSUMOS, PaginaMenu.PRODUCTOS,
                     PaginaMenu.MOVIMIENTOS, PaginaMenu.CATEGORIAS),
@@ -75,6 +75,11 @@ final class LogicaInicio {
     /** Últimos movimientos: quien puede abrir Movimientos (ADMIN, ALMACEN). */
     static boolean verMovimientos(String rol) {
         return PaginaMenu.MOVIMIENTOS.visiblePara(rol);
+    }
+
+    /** Tarjeta "Caja" (estado de la caja de esta PC): quien puede abrir Caja (ADMINISTRADOR y CAJERO). */
+    static boolean verCaja(String rol) {
+        return PaginaMenu.CAJA_APERTURA.visiblePara(rol);
     }
 
     /** Insumos sin existencias (stock ≤ 0) dentro de la lista dada. */

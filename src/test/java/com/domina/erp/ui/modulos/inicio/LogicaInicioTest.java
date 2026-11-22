@@ -53,6 +53,10 @@ class LogicaInicioTest {
         assertFalse(LogicaInicio.verBajoStock(Roles.CAJERO));
         assertTrue(LogicaInicio.verMovimientos(Roles.ALMACEN));
         assertFalse(LogicaInicio.verMovimientos(Roles.COMPRAS));
+        assertTrue(LogicaInicio.verCaja(Roles.CAJERO));
+        assertTrue(LogicaInicio.verCaja(Roles.ADMINISTRADOR));
+        assertFalse(LogicaInicio.verCaja(Roles.ALMACEN));
+        assertFalse(LogicaInicio.verCaja(Roles.COMPRAS));
     }
 
     @Test

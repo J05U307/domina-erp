@@ -1,5 +1,8 @@
 package com.domina.erp.ui.modulos.inicio;
 
+import com.domina.erp.caja.controller.CajaController;
+import com.domina.erp.caja.dto.EstadoCajaResponse;
+import com.domina.erp.caja.dto.SesionCajaResponse;
 import com.domina.erp.compras.controller.CompraController;
 import com.domina.erp.inventario.controller.InsumoController;
 import com.domina.erp.inventario.dto.InsumoFiltro;
@@ -21,6 +24,8 @@ import com.domina.erp.ui.infra.Formato;
 import com.domina.erp.ui.infra.Navegador;
 import com.domina.erp.ui.infra.Tareas;
 import com.domina.erp.ui.plantillas.PantallaDashboard;
+import com.domina.erp.ui.modulos.caja.EstadoCajaObservable;
+import com.domina.erp.ui.modulos.caja.LogicaCaja;
 import com.domina.erp.ui.modulos.compras.AbrirCompra;
 import com.domina.erp.ui.shell.FiltroInicial;
 import com.domina.erp.ui.shell.PaginaMenu;
@@ -48,7 +53,9 @@ import java.util.List;
 
 /**
  * Inicio por rol (doc 12 · 09-3 tarea 2.5): saludo, KPIs de insumos, lista de
- * bajo stock, últimos movimientos y accesos rápidos, según el rol de la sesión.
+ * bajo stock, últimos movimientos, accesos rápidos y la tarjeta "Caja" (estado de
+ * la caja de esta PC: esperado y desde cuándo si está abierta, "Abrir caja" si
+ * no; ADMINISTRADOR y CAJERO), según el rol de la sesión.
  *
  * <p>Los datos salen de {@code InsumoController.listar} (conteos con páginas
  * pequeñas) y {@code listarMovimientos} (sin insumo = todos). El backend no
@@ -74,6 +81,8 @@ public class PantallaInicio extends PantallaDashboard {
     private final CompraController compras;
     private final SesionUsuario sesion;
     private final Navegador navegador;
+    private final CajaController caja;
+    private final EstadoCajaObservable estadoCaja;
 
     private TarjetaKpi kpiActivos;
     private TarjetaKpi kpiBajo;
@@ -82,6 +91,9 @@ public class PantallaInicio extends PantallaDashboard {
     private Tarjeta tarjetaAccesos;
     private Tarjeta tarjetaBajoStock;
     private Tarjeta tarjetaMovimientos;
+    private Tarjeta tarjetaCaja;
+    private Badge badgeCaja;
+    private VBox contenidoCaja;
     private FlowPane accesos;
     private VBox listaBajoStock;
     private VBox listaMovimientos;
@@ -90,9 +102,12 @@ public class PantallaInicio extends PantallaDashboard {
                           List<MovimientoInventarioResponse> movimientos) {
     }
 
-    public PantallaInicio(InsumoController insumos, CompraController compras, SesionUsuario sesion, @Lazy Navegador navegador) {
+    public PantallaInicio(InsumoController insumos, CompraController compras, CajaController caja,
+                          EstadoCajaObservable estadoCaja, SesionUsuario sesion, @Lazy Navegador navegador) {
         this.insumos = insumos;
         this.compras = compras;
+        this.caja = caja;
+        this.estadoCaja = estadoCaja;
         this.sesion = sesion;
         this.navegador = navegador;
     }
@@ -120,16 +135,17 @@ public class PantallaInicio extends PantallaDashboard {
         kpiSin = kpi("Sin stock", Iconos.ERROR, Tono.PELIGRO);
         kpiBorradores = kpi("Compras en borrador", Iconos.COMPRA, Tono.INFO)
                 .alPulsar(() -> navegador.ir(PaginaMenu.COMPRAS, FiltroInicial.comprasBorrador()));
-        // ETAPA 9/10/11: aquí van los KPI "Caja" (estado de la caja abierta) y
-        // "Ventas de hoy" (monto y cantidad) para ADMINISTRADOR y CAJERO.
+        // ETAPA 10/11: aquí va el KPI "Ventas de hoy" (monto y cantidad) para ADMINISTRADOR y CAJERO.
 
+        contenidoCaja = new VBox(Tokens.ESPACIO_MD);
+        tarjetaCaja = agregar(tarjetaCaja(), 2);
         accesos = new FlowPane(Tokens.ESPACIO_MD, Tokens.ESPACIO_MD);
         listaBajoStock = new VBox(Tokens.ESPACIO_SM);
         listaMovimientos = new VBox(Tokens.ESPACIO_SM);
         tarjetaAccesos = tarjetaAncha("Accesos rápidos", accesos);
         tarjetaBajoStock = tarjeta("Insumos con bajo stock", listaBajoStock);
         tarjetaMovimientos = tarjeta("Últimos movimientos", listaMovimientos);
-        // ETAPA 9/10/11: tarjetas "Ventas de hoy" y "Estado de caja" del dashboard.
+        // ETAPA 10/11: tarjeta "Ventas de hoy" del dashboard.
     }
 
     @Override
@@ -148,6 +164,7 @@ public class PantallaInicio extends PantallaDashboard {
         mostrar(kpiActivos.getParent(), kpis || borradores);
         mostrar(tarjetaBajoStock, LogicaInicio.verBajoStock(rol));
         mostrar(tarjetaMovimientos, LogicaInicio.verMovimientos(rol));
+        mostrar(tarjetaCaja, LogicaInicio.verCaja(rol));
         encabezado().tituloLabel().setText(saludo());
         encabezado().setSubtitulo(Formato.fechaLarga(LocalDate.now()));
         pintarAccesos(rol);
@@ -160,6 +177,9 @@ public class PantallaInicio extends PantallaDashboard {
         boolean bajoStock = LogicaInicio.verBajoStock(rol);
         boolean movimientos = LogicaInicio.verMovimientos(rol);
         boolean borradores = LogicaInicio.verComprasBorrador(rol);
+        if (LogicaInicio.verCaja(rol)) {
+            cargarCaja();
+        }
         if (!bajoStock && !movimientos && !borradores) {
             return;
         }
@@ -191,6 +211,99 @@ public class PantallaInicio extends PantallaDashboard {
                         PageRequest.of(0, FILAS, Sort.by(Sort.Direction.DESC, "fecha"))).getContent()
                 : List.of();
         return new Datos(activos, bajo, sin, enBorrador, bajos, ultimos);
+    }
+
+    // ===== Caja de esta PC =====
+
+    private record DatosCaja(EstadoCajaResponse estado, SesionCajaResponse sesion) {
+    }
+
+    private void cargarCaja() {
+        tarea(Tareas.ejecutar(() -> {
+            EstadoCajaResponse e = caja.estado();
+            return new DatosCaja(e, e.abierta() ? caja.sesionActual().orElse(null) : null);
+        }, d -> {
+            estadoCaja.publicar(d.estado());
+            pintarCaja(d);
+        }, e -> {
+            log.warn("No se pudo consultar la caja en Inicio", Tareas.desenvolver(e));
+            badgeCaja.setVisible(false);
+            Label aviso = new Label("No se pudo consultar la caja. Presiona F5 para reintentar.");
+            aviso.getStyleClass().addAll("texto-muted", "texto-pequeno");
+            aviso.setWrapText(true);
+            contenidoCaja.getChildren().setAll(aviso);
+        }));
+    }
+
+    /** Tarjeta "Caja": título + estado arriba; el contenido lo pone {@link #pintarCaja}. */
+    private Tarjeta tarjetaCaja() {
+        Label titulo = new Label("Caja");
+        titulo.getStyleClass().addAll("texto-subtitulo", "dm-tablero__titulo");
+        badgeCaja = Badge.de("", Tono.NEUTRO);
+        badgeCaja.setVisible(false);
+        Region resorte = new Region();
+        HBox.setHgrow(resorte, Priority.ALWAYS);
+        HBox cabecera = new HBox(Tokens.ESPACIO_SM, titulo, resorte, badgeCaja);
+        cabecera.setAlignment(Pos.CENTER_LEFT);
+        Tarjeta t = new Tarjeta(cabecera, contenidoCaja);
+        t.getStyleClass().addAll("dm-tablero__tarjeta", "dm-inicio__caja");
+        return t;
+    }
+
+    private void pintarCaja(DatosCaja d) {
+        EstadoCajaResponse e = d.estado();
+        LocalDate hoy = LocalDate.now();
+        if (!e.configurada()) {
+            ponerBadgeCaja("Sin elegir", Tono.NEUTRO);
+            contenidoCaja.getChildren().setAll(filaCaja(textoCaja("Esta PC aún no tiene una caja asignada."),
+                    Boton.primario("Elegir caja", Iconos.CAJA).alPulsar(() -> navegador.ir(PaginaMenu.CAJA_APERTURA))));
+            return;
+        }
+        if (!e.abierta() || d.sesion() == null) {
+            ponerBadgeCaja("Cerrada", Tono.NEUTRO);
+            String nombre = e.caja() == null ? "La caja" : e.caja().nombre();
+            contenidoCaja.getChildren().setAll(filaCaja(textoCaja(nombre + " está cerrada. Ábrela para empezar a vender."),
+                    Boton.primario("Abrir caja", Iconos.CAJA).alPulsar(() -> navegador.ir(PaginaMenu.CAJA_APERTURA))));
+            return;
+        }
+        SesionCajaResponse s = d.sesion();
+        boolean otroDia = LogicaCaja.avisoInicio(e, hoy);
+        ponerBadgeCaja(otroDia ? "Abierta desde otro día" : "Abierta", otroDia ? Tono.ADVERTENCIA : Tono.EXITO);
+        Label monto = new Label(Formato.moneda(s.montoEsperado()));
+        monto.getStyleClass().add("dm-inicio__caja-monto");
+        Label etiqueta = new Label("Esperado en caja");
+        etiqueta.getStyleClass().addAll("texto-muted", "texto-pequeno");
+        Label desde = textoCaja(LogicaCaja.textoInicioAbierta(e.caja() == null ? null : e.caja().nombre(),
+                s.fechaApertura(), hoy));
+        VBox cifra = new VBox(2, etiqueta, monto, desde);
+        Boton ir = Boton.secundario("Ir a caja", Iconos.FLECHA_DER).alPulsar(() -> navegador.ir(PaginaMenu.CAJA_APERTURA));
+        contenidoCaja.getChildren().setAll(filaCaja(cifra, ir));
+    }
+
+    /** Texto o cifra a la izquierda y la acción a la derecha (la tarjeta ocupa dos columnas). */
+    private static HBox filaCaja(Node izquierda, Boton accion) {
+        Region resorte = new Region();
+        HBox.setHgrow(resorte, Priority.ALWAYS);
+        HBox.setHgrow(izquierda, Priority.SOMETIMES);
+        accion.setMinWidth(Region.USE_PREF_SIZE);
+        HBox fila = new HBox(Tokens.ESPACIO_LG, izquierda, resorte, accion);
+        fila.setAlignment(Pos.CENTER_LEFT);
+        return fila;
+    }
+
+    private void ponerBadgeCaja(String texto, Tono tono) {
+        Badge nuevo = Badge.de(texto, tono);
+        HBox cabecera = (HBox) badgeCaja.getParent();
+        int i = cabecera.getChildren().indexOf(badgeCaja);
+        cabecera.getChildren().set(i, nuevo);
+        badgeCaja = nuevo;
+    }
+
+    private static Label textoCaja(String texto) {
+        Label l = new Label(texto);
+        l.getStyleClass().add("texto-secundario");
+        l.setWrapText(true);
+        return l;
     }
 
     // ===== Pintado (hilo de UI) =====
