@@ -18,11 +18,9 @@ import com.domina.erp.caja.entity.EstadoSesionCaja;
 import com.domina.erp.caja.entity.MovimientoCaja;
 import com.domina.erp.caja.entity.SesionCaja;
 import com.domina.erp.caja.entity.TipoMovimientoCaja;
-import com.domina.erp.caja.entity.VentaCajaLectura;
 import com.domina.erp.caja.repository.CajaEspecificaciones;
 import com.domina.erp.caja.repository.CajaRepository;
 import com.domina.erp.caja.repository.MovimientoCajaRepository;
-import com.domina.erp.caja.repository.PagoVentaCajaRepository;
 import com.domina.erp.caja.repository.SesionCajaRepository;
 import com.domina.erp.configuracion.entity.TipoMedioPago;
 import com.domina.erp.seguridad.Roles;
@@ -37,6 +35,8 @@ import com.domina.erp.shared.exception.ReglaNegocioException;
 import com.domina.erp.shared.exception.ValidacionException;
 import com.domina.erp.shared.session.SesionUsuario;
 import com.domina.erp.shared.validation.Validador;
+import com.domina.erp.ventas.entity.EstadoVenta;
+import com.domina.erp.ventas.repository.PagoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -45,6 +45,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -106,7 +107,7 @@ public class CajaService {
     private final CajaRepository cajaRepository;
     private final SesionCajaRepository sesionCajaRepository;
     private final MovimientoCajaRepository movimientoCajaRepository;
-    private final PagoVentaCajaRepository pagoVentaCajaRepository;
+    private final PagoRepository pagoRepository;
     private final UsuarioRepository usuarioRepository;
     private final CajaLocal cajaLocal;
     private final Validador validador;
@@ -115,7 +116,7 @@ public class CajaService {
     public CajaService(CajaRepository cajaRepository,
                        SesionCajaRepository sesionCajaRepository,
                        MovimientoCajaRepository movimientoCajaRepository,
-                       PagoVentaCajaRepository pagoVentaCajaRepository,
+                       PagoRepository pagoRepository,
                        UsuarioRepository usuarioRepository,
                        CajaLocal cajaLocal,
                        Validador validador,
@@ -123,7 +124,7 @@ public class CajaService {
         this.cajaRepository = cajaRepository;
         this.sesionCajaRepository = sesionCajaRepository;
         this.movimientoCajaRepository = movimientoCajaRepository;
-        this.pagoVentaCajaRepository = pagoVentaCajaRepository;
+        this.pagoRepository = pagoRepository;
         this.usuarioRepository = usuarioRepository;
         this.cajaLocal = cajaLocal;
         this.validador = validador;
@@ -383,9 +384,22 @@ public class CajaService {
         return toCaja(caja);
     }
 
+    // ------------------------------------------------------------------ para ventas
+
+    /**
+     * Sesión ABIERTA de la caja de esta PC con su fila bloqueada ({@code PESSIMISTIC_WRITE}) hasta el
+     * fin de la transacción de quien llama (la venta): un cierre simultáneo espera y su esperado
+     * incluye la venta, o la venta ve la caja cerrada. Sin caja → {@code CAJA_NO_CONFIGURADA};
+     * cerrada → {@code CAJA_CERRADA}. No valida roles (lo hace el Service de ventas).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public SesionCaja sesionAbiertaParaVenta() {
+        return sesionAbiertaBloqueada();
+    }
+
     // ------------------------------------------------------------------ cálculo
 
-    /** Totales de la sesión. Ventas: solo pagos de ventas CONFIRMADAS (ver PagoVentaCajaRepository). */
+    /** Totales de la sesión. Ventas: solo pagos de ventas CONFIRMADAS (ver PagoRepository). */
     private Cuadre cuadre(SesionCaja sesion) {
         BigDecimal inicial = escala(sesion.getMontoInicial());
         BigDecimal ingresos = escala(movimientoCajaRepository.sumarPorTipo(sesion.getId(), TipoMovimientoCaja.INGRESO));
@@ -394,8 +408,8 @@ public class CajaService {
         BigDecimal ventasEfectivo = CERO;
         BigDecimal totalOtros = CERO;
         List<TotalMedioPago> otros = new ArrayList<>();
-        // ETAPA 10: estado exacto a contar = EstadoVenta.CONFIRMADA (excluir EN_PROCESO y, si llega, ANULADA).
-        for (TotalMedioPago total : pagoVentaCajaRepository.totalesPorMedio(sesion.getId(), VentaCajaLectura.ESTADO_CONFIRMADA)) {
+        // Solo ventas CONFIRMADAS (las EN_PROCESO no cobraron nada; V1 no tiene anulación).
+        for (TotalMedioPago total : pagoRepository.totalesPorMedio(sesion.getId(), EstadoVenta.CONFIRMADA)) {
             BigDecimal monto = escala(total.total());
             if (total.tipo() == TipoMedioPago.EFECTIVO) {
                 ventasEfectivo = ventasEfectivo.add(monto);
