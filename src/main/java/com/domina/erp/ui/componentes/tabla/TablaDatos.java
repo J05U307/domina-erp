@@ -113,6 +113,9 @@ import java.util.function.Predicate;
  *       sea el {@code atajo()} de una acción (Supr → cambiar estado) la ejecuta.</li>
  *   <li><b>Sin acciones</b>: clic o Enter en una fila → {@link #alSeleccionarFila}.</li>
  *   <li><b>Prioridad de columnas</b>: {@link PrioridadColumnas} según el ancho.</li>
+ *   <li><b>Alto</b>: mide su contenido (encabezado + filas, o el estado
+ *       vacío/esqueleto/error) y no se estira más allá; si las filas no caben
+ *       en el espacio disponible, el contenedor la encoge y aparece el scroll.</li>
  * </ul>
  *
  * <p>Cambios respecto del plan (doc 09-2 §1.9): {@code recargarYResaltar(Object id)}
@@ -136,7 +139,7 @@ public final class TablaDatos<T> implements ContextoAccion<T> {
 
     private final VBox raiz = new VBox();
     private final StackPane cuerpo = new StackPane();
-    private final TableView<T> tabla = new TableView<>();
+    private final TableView<T> tabla = new TablaAjustada<>();
     private final ProgressBar progreso = new ProgressBar(ProgressBar.INDETERMINATE_PROGRESS);
     private final ObservableList<T> fuente = FXCollections.observableArrayList();
     private final FilteredList<T> filtrada = new FilteredList<>(fuente);
@@ -179,6 +182,7 @@ public final class TablaDatos<T> implements ContextoAccion<T> {
     private TablaDatos() {
         raiz.getStyleClass().add("dm-tabla");
         raiz.setMinHeight(160);
+        raiz.setMaxHeight(Region.USE_PREF_SIZE);
         cuerpo.getStyleClass().add("dm-tabla__cuerpo");
         cuerpo.setMinHeight(0);
         tabla.setMinHeight(0);
@@ -200,6 +204,14 @@ public final class TablaDatos<T> implements ContextoAccion<T> {
         progreso.setMouseTransparent(true);
         progreso.setVisible(false);
         StackPane.setAlignment(progreso, Pos.TOP_CENTER);
+
+        tabla.itemsProperty().addListener((o, a, b) -> {
+            if (b != null) {
+                b.addListener((javafx.collections.ListChangeListener<T>) c -> tabla.requestLayout());
+            }
+            tabla.requestLayout();
+        });
+        tabla.placeholderProperty().addListener((o, a, b) -> tabla.requestLayout());
 
         cuerpo.getChildren().addAll(tabla, progreso);
         raiz.getChildren().add(cuerpo);
@@ -835,6 +847,28 @@ public final class TablaDatos<T> implements ContextoAccion<T> {
         protected void updateItem(T item, boolean vacia) {
             super.updateItem(item, vacia);
             pseudoClassStateChanged(INACTIVA, !vacia && item != null && inactiva != null && inactiva.test(item));
+        }
+    }
+
+    /**
+     * {@code TableView} cuyo alto preferido es el de su contenido: encabezado
+     * + filas (alto fijo), o el placeholder (vacío, esqueleto, error) si no hay
+     * filas. Así la tarjeta de la tabla no deja espacio vacío debajo.
+     */
+    private static final class TablaAjustada<T> extends TableView<T> {
+
+        @Override
+        protected double computePrefHeight(double ancho) {
+            Node encabezado = lookup(".column-header-background");
+            double alto = encabezado == null ? 0 : encabezado.prefHeight(-1);
+            int filas = getItems() == null ? 0 : getItems().size();
+            if (filas > 0 && getFixedCellSize() > 0) {
+                alto += filas * getFixedCellSize();
+            } else if (filas == 0 && getPlaceholder() != null) {
+                Node region = lookup(".placeholder");   // contenedor del skin, con su padding
+                alto += (region != null ? region : getPlaceholder()).prefHeight(ancho);
+            }
+            return snappedTopInset() + alto + snappedBottomInset();
         }
     }
 }

@@ -7,6 +7,7 @@ import com.domina.erp.ui.app.RaizApp;
 import com.domina.erp.ui.componentes.bloques.BarraFiltros;
 import com.domina.erp.ui.componentes.complejos.PaletaComandos;
 import com.domina.erp.ui.componentes.overlays.Confirmacion;
+import com.domina.erp.ui.componentes.tabla.AccionFila;
 import com.domina.erp.ui.componentes.tabla.TipoAccion;
 import com.domina.erp.ui.shell.ConParametro;
 import com.domina.erp.ui.shell.PaginaMenu;
@@ -20,6 +21,7 @@ import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import org.kordamp.ikonli.Ikon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.support.DefaultSingletonBeanRegistry;
@@ -30,6 +32,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Navegación de la app (doc 12 · 09-3 tarea 2.3).
@@ -105,6 +108,22 @@ public class Navegador {
     /** Va a una página pasándole un parámetro (si implementa {@code ConParametro}). */
     public void ir(PaginaMenu pagina, Object parametro) {
         ir(pagina, parametro, true);
+    }
+
+    /**
+     * Acción de fila que abre otra página con un parámetro sacado de la fila
+     * (p. ej. "Ver productos" de una categoría). Solo la ven los roles que
+     * pueden ver la página destino (los de {@link PaginaMenu#roles()}).
+     *
+     * <pre>{@code
+     * navegador.accionIr("Ver productos", Iconos.PRODUCTO, PaginaMenu.PRODUCTOS,
+     *         c -> FiltroInicial.categoria(c.id()))
+     * }</pre>
+     */
+    public <T> AccionFila<T> accionIr(String texto, Ikon icono, PaginaMenu destino, Function<T, ?> parametro) {
+        return AccionFila.<T>nueva(texto, icono)
+                .roles(destino.roles().toArray(String[]::new))
+                .ejecutar(t -> ir(destino, parametro.apply(t)));
     }
 
     /** Vuelve a la página anterior (Alt+←). */

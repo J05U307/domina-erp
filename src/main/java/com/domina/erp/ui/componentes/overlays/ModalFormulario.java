@@ -39,6 +39,12 @@ import java.util.function.Function;
  *
  * Enter guarda (en un {@code TextArea}: Ctrl+Enter). Cerrar con cambios pide
  * confirmar "¿Descartar cambios?".
+ *
+ * <p>Para pantallas con rol de solo lectura, {@link #soloLectura(boolean)}
+ * muestra el mismo formulario deshabilitado y con un único botón "Cerrar"
+ * (la acción "Ver" de {@code AccionFila.editar} abre el mismo método).
+ * {@link #exito(Function)} da el texto del toast de cada guardado (también
+ * con "Guardar y crear otro"), para no repetir toasts en {@code alGuardar}.</p>
  */
 public final class ModalFormulario<Q, R> {
 
@@ -49,6 +55,9 @@ public final class ModalFormulario<Q, R> {
     private Function<Q, R> guardador;
     private Consumer<R> alGuardar;
     private boolean crearOtro;
+    private String textoCrearOtro = "Guardar y crear otro";
+    private boolean soloLectura;
+    private Function<R, String> exito;
     private boolean enDrawer;
     private Node nodoExtra;
     private String textoGuardar = "Guardar";
@@ -106,6 +115,25 @@ public final class ModalFormulario<Q, R> {
         return this;
     }
 
+    /** Como {@link #guardarYCrearOtro(boolean)} con otro texto (concordancia: "Guardar y crear otra"). */
+    public ModalFormulario<Q, R> guardarYCrearOtro(boolean valor, String texto) {
+        this.crearOtro = valor;
+        this.textoCrearOtro = texto;
+        return this;
+    }
+
+    /** Formulario deshabilitado, sin guardar: solo "Cerrar" (Esc). */
+    public ModalFormulario<Q, R> soloLectura(boolean valor) {
+        this.soloLectura = valor;
+        return this;
+    }
+
+    /** Toast de éxito tras cada guardado, con el texto que devuelve {@code mensaje}. */
+    public ModalFormulario<Q, R> exito(Function<R, String> mensaje) {
+        this.exito = mensaje;
+        return this;
+    }
+
     /** Se llama (en el hilo de UI) con la respuesta de cada guardado exitoso. */
     public ModalFormulario<Q, R> alGuardar(Consumer<R> accion) {
         this.alGuardar = accion;
@@ -156,10 +184,12 @@ public final class ModalFormulario<Q, R> {
             cuerpo.getChildren().add(nodoExtra);
         }
 
-        Boton cancelar = Boton.fantasma("Cancelar");
-        Boton otro = crearOtro ? Boton.secundario("Guardar y crear otro") : null;
+        Boton cancelar = soloLectura ? Boton.secundario("Cerrar") : Boton.fantasma("Cancelar");
+        Boton otro = crearOtro && !soloLectura ? Boton.secundario(textoCrearOtro) : null;
         Boton guardar = Boton.primario(textoGuardar);
-        Node[] pie = otro == null ? new Node[]{cancelar, guardar} : new Node[]{cancelar, otro, guardar};
+        Node[] pie = soloLectura ? new Node[]{cancelar}
+                : otro == null ? new Node[]{cancelar, guardar} : new Node[]{cancelar, otro, guardar};
+        formulario.deshabilitar(soloLectura);
 
         double anchoModal = ancho != null ? ancho
                 : (columnas >= 2 ? Tokens.ANCHO_MODAL_LG : Tokens.ANCHO_MODAL_MD);
@@ -172,7 +202,7 @@ public final class ModalFormulario<Q, R> {
         overlay.subtitulo(subtitulo);
         overlay.contenido(cuerpo);
         overlay.pie(pie);
-        overlay.focoInicial(formulario::enfocarPrimero);
+        overlay.focoInicial(soloLectura ? cancelar::requestFocus : formulario::enfocarPrimero);
         overlay.antesDeCerrar(this::pedirCierre);
 
         cancelar.setOnAction(e -> overlay.solicitarCierre());
@@ -230,7 +260,7 @@ public final class ModalFormulario<Q, R> {
     // ---------------------------------------------------------- guardado
 
     private void guardar(Boton boton, boolean crearOtroDespues) {
-        if (guardando || !formulario.validar()) {
+        if (soloLectura || guardando || !formulario.validar()) {
             return;
         }
         Q request;
@@ -249,11 +279,15 @@ public final class ModalFormulario<Q, R> {
             if (alGuardar != null) {
                 alGuardar.accept(respuesta);
             }
+            if (exito != null) {
+                Toasts.exito(exito.apply(respuesta));
+            } else if (crearOtroDespues) {
+                Toasts.exito("Guardado. Puedes crear otro.");
+            }
             if (crearOtroDespues) {
                 formulario.limpiar();
                 formulario.tomarInstantanea();
                 formulario.enfocarPrimero();
-                Toasts.exito("Guardado. Puedes crear otro.");
             } else {
                 overlay.cerrar();
             }

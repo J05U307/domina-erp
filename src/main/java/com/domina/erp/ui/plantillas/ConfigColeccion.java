@@ -3,6 +3,7 @@ package com.domina.erp.ui.plantillas;
 import com.domina.erp.shared.enums.Estado;
 import com.domina.erp.ui.componentes.bloques.BarraFiltros;
 import com.domina.erp.ui.componentes.tabla.AccionFila;
+import com.domina.erp.ui.infra.Permisos;
 import com.domina.erp.ui.shell.PaginaMenu;
 import org.kordamp.ikonli.Ikon;
 
@@ -228,6 +229,11 @@ public abstract class ConfigColeccion<T, S extends ConfigColeccion<T, S>> {
     /** Roles de escritura; {@code null} = sin restricción. */
     String[] escritura() {
         return escritura == null ? null : escritura.clone();
+    }
+
+    /** ¿La sesión actual puede escribir? (sin {@link #escritura}: sí; ADMINISTRADOR: siempre). */
+    boolean permiteEscribir() {
+        return escritura == null || Permisos.permite(escritura);
     }
 
     /** Roles para el botón "Nuevo" (vacío = cualquiera con sesión). */

@@ -148,6 +148,14 @@ public abstract class PantallaTarjetas<T> extends PantallaBase {
         }
     }
 
+    /**
+     * ¿El rol de la sesión puede escribir en esta pantalla? Para formularios
+     * que se abren como "Ver" ({@code ModalFormulario.soloLectura(!puedeEscribir())}).
+     */
+    protected final boolean puedeEscribir() {
+        return config().permiteEscribir();
+    }
+
     /** Recarga y resalta la tarjeta con ese id (tras guardar en un modal). */
     protected final void recargarYResaltar(Object id) {
         lista.recargarYResaltarId(id);
