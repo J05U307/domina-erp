@@ -57,6 +57,29 @@ public final class EncabezadoPagina extends HBox {
         getChildren().add(0, nodo);
     }
 
+    /**
+     * Nodo en la misma línea que el título, justo a su derecha (p. ej. el
+     * badge de estado de un documento). {@code null} lo quita.
+     */
+    public void setJuntoAlTitulo(Node nodo) {
+        Node primero = textos.getChildren().get(0);
+        if (primero instanceof HBox fila && fila.getStyleClass().contains("dm-encabezado__linea-titulo")) {
+            fila.getChildren().setAll(titulo);
+            if (nodo != null) {
+                fila.getChildren().add(nodo);
+            }
+            return;
+        }
+        if (nodo == null) {
+            return;
+        }
+        textos.getChildren().remove(titulo);
+        HBox fila = new HBox(Tokens.ESPACIO_MD, titulo, nodo);
+        fila.setAlignment(Pos.CENTER_LEFT);
+        fila.getStyleClass().add("dm-encabezado__linea-titulo");
+        textos.getChildren().add(0, fila);
+    }
+
     public BarraAcciones acciones() {
         return acciones;
     }

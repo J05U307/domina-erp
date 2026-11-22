@@ -80,6 +80,9 @@ public final class EditorLineas<T> {
     }
 
     private static final PseudoClass ERROR = PseudoClass.getPseudoClass("error");
+    private static final double ALTO_FILA = 46;
+    private static final double ALTO_CABECERA = 40;
+    private static final double ALTO_VACIO = 190;
     private static final String EDITABLE = "dm-editable";
 
     private final ObservableList<T> lineas = FXCollections.observableArrayList();
@@ -96,12 +99,13 @@ public final class EditorLineas<T> {
     private Function<T, String> validadorLinea;
     private Function<List<T>, List<Total>> calculadorTotales;
     private boolean soloLectura;
+    private int filasMaximas;
 
     public EditorLineas() {
         raiz.getStyleClass().add("dm-editor-lineas");
         tabla.getStyleClass().add("dm-editor-lineas__tabla");
         tabla.setEditable(true);
-        tabla.setFixedCellSize(46);
+        tabla.setFixedCellSize(ALTO_FILA);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tabla.setMinHeight(170);
         tabla.setPrefHeight(300);
@@ -191,6 +195,22 @@ public final class EditorLineas<T> {
         TableColumn<T, V> c = columna(titulo, getter, 180);
         c.setCellFactory(col -> new CeldaEditable<V>(
                 linea -> new ComboBuscable<V>().texto(texto).items(opciones),
+                (v, l) -> v == null ? "" : texto.apply(v), Pos.CENTER_LEFT, false));
+        return agregarEditable(c, setter);
+    }
+
+    /**
+     * Como {@link #comboEditable(String, Function, BiFunction, List, Function)}, pero
+     * las opciones dependen de la línea (p. ej. solo las unidades de la misma
+     * magnitud que el insumo de esa fila).
+     */
+    public <V> EditorLineas<T> comboEditablePorLinea(String titulo, Function<T, V> getter,
+                                                     BiFunction<T, V, T> setter,
+                                                     Function<T, List<V>> opcionesDeLinea,
+                                                     Function<V, String> texto) {
+        TableColumn<T, V> c = columna(titulo, getter, 140);
+        c.setCellFactory(col -> new CeldaEditable<V>(
+                linea -> new ComboBuscable<V>().texto(texto).items(opcionesDeLinea.apply(linea)),
                 (v, l) -> v == null ? "" : texto.apply(v), Pos.CENTER_LEFT, false));
         return agregarEditable(c, setter);
     }
@@ -388,6 +408,16 @@ public final class EditorLineas<T> {
         irAlPrimerError();
     }
 
+    /**
+     * ¿El campo de un {@code DetalleError} apunta a una línea
+     * ({@code detalles[2].cantidad})? Sirve para repartir los errores entre
+     * el formulario de cabecera y el editor.
+     */
+    public static boolean esCampoDeLinea(String campo) {
+        LogicaEditor.RefLinea ref = LogicaEditor.parsearCampo(campo);
+        return ref != null && ref.indice() >= 0;
+    }
+
     public void limpiarErrores() {
         errores.clear();
         alerta.ocultar();
@@ -443,6 +473,32 @@ public final class EditorLineas<T> {
         return this;
     }
 
+    /**
+     * La tabla mide sus líneas (cabecera + filas, hasta {@code filasMaximas};
+     * con más, scroll interno) y, sin líneas, el alto justo del estado vacío.
+     * Así no queda hueco con una o dos líneas. Se recalcula en cada cambio.
+     */
+    public EditorLineas<T> altoSegunLineas(int filasMaximas) {
+        this.filasMaximas = Math.max(1, filasMaximas);
+        tabla.setMinHeight(Region.USE_PREF_SIZE);
+        tabla.setMaxHeight(Region.USE_PREF_SIZE);
+        VBox.setVgrow(tabla, Priority.NEVER);
+        ajustarAlto();
+        return this;
+    }
+
+    /** Alto de la tabla para {@code n} líneas (lógica pura, para pruebas). */
+    static double altoPara(int n, int filasMaximas) {
+        int filas = Math.min(Math.max(n, 0), filasMaximas);
+        return filas == 0 ? ALTO_VACIO : ALTO_CABECERA + filas * ALTO_FILA + 2;
+    }
+
+    private void ajustarAlto() {
+        if (filasMaximas > 0) {
+            tabla.setPrefHeight(altoPara(lineas.size(), filasMaximas));
+        }
+    }
+
     public Node nodo() {
         return raiz;
     }
@@ -473,6 +529,7 @@ public final class EditorLineas<T> {
             alerta.ocultar();
         }
         recalcularTotales();
+        ajustarAlto();
         tabla.refresh();
         for (Runnable r : List.copyOf(oyentes)) {
             r.run();
