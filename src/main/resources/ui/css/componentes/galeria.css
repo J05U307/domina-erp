@@ -1,0 +1,85 @@
+/* componentes/galeria.css — estilos de la Galería de componentes (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+
+.dm-galeria {
+  -fx-background-color: -dm-fondo;
+}
+
+.dm-galeria__cabecera {
+  -fx-background-color: -dm-superficie;
+  -fx-border-color: transparent transparent -dm-borde transparent;
+  -fx-border-width: 0 0 1px 0;
+  -fx-padding: 12px 24px;
+}
+
+/* Índice de secciones */
+.dm-galeria__indice-scroll,
+.dm-galeria__indice-scroll > .viewport {
+  -fx-background-color: -dm-superficie;
+  -fx-background: -dm-superficie;
+}
+.dm-galeria__indice-scroll {
+  -fx-border-color: transparent -dm-borde transparent transparent;
+  -fx-border-width: 0 1px 0 0;
+}
+.dm-galeria__indice {
+  -fx-background-color: -dm-superficie;
+  -fx-padding: 16px 12px;
+}
+.dm-galeria__indice-titulo {
+  -fx-text-fill: -dm-texto-muted;
+  -fx-font-weight: 600;
+  -fx-padding: 0 0 6px 10px;
+}
+.toggle-button.dm-galeria__item {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-background-radius: 8px;
+  -fx-border-width: 0;
+  -fx-alignment: CENTER-LEFT;
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-padding: 0 12px;
+  -fx-min-height: 36px;
+  -fx-cursor: hand;
+}
+.toggle-button.dm-galeria__item:hover {
+  -fx-background-color: -dm-superficie-hundida;
+}
+.toggle-button.dm-galeria__item:selected {
+  -fx-background-color: -dm-primario-suave;
+  -fx-text-fill: -dm-primario;
+  -fx-font-weight: 600;
+}
+.toggle-button.dm-galeria__item:focused {
+  -fx-border-color: -dm-primario;
+  -fx-border-width: 1px;
+  -fx-border-radius: 8px;
+}
+
+/* Contenido */
+.dm-galeria__contenido,
+.dm-galeria__contenido > .viewport {
+  -fx-background-color: -dm-fondo;
+  -fx-background: -dm-fondo;
+}
+.dm-galeria__subtitulo {
+  -fx-padding: 0 0 2px 0;
+}
+.dm-galeria__etiqueta {
+  -fx-text-fill: -dm-texto-secundario;
+}
+
+.dm-galeria__muestra {
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-radius: 8px;
+  -fx-background-radius: 8px;
+}
+
+/* Objetivo de las animaciones */
+.dm-galeria__demo:resaltada {
+  -fx-background-color: -dm-primario-suave;
+  -fx-border-color: -dm-primario;
+}
+.dm-galeria__barra {
+  -fx-background-color: -dm-primario;
+  -fx-background-radius: 999px;
+}

@@ -1,0 +1,18 @@
+/*
+ * componentes.css — un archivo por grupo de componentes (doc 12 · 05).
+ * Cada grupo vive en css/componentes/<grupo>.css. Solo tokens -dm-*.
+ */
+@import "componentes/basicos.css";
+@import "componentes/entradas.css";
+@import "componentes/bloques.css";
+@import "componentes/estados.css";
+@import "componentes/overlays.css";
+@import "componentes/tabla.css";
+@import "componentes/complejos.css";
+@import "componentes/plantillas.css";
+@import "componentes/shell.css";
+@import "componentes/galeria.css";
+@import "componentes/graficos.css";
+@import "componentes/pos.css";
+@import "componentes/ticket.css";
+@import "componentes/detalle-venta.css";

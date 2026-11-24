@@ -34,3 +34,7 @@ build/
 
 data/
 logs/
+
+### Configuración local con secretos (token de Factiliza) ###
+config/local.properties
+*.local.properties

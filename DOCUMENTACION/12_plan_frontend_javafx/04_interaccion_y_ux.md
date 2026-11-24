@@ -62,7 +62,7 @@ traen implementadas, así que las pantallas las obtienen gratis.
 -   Cambiar búsqueda o filtros **vuelve a la página 1**.
 -   La tabla mantiene su altura al cambiar de página (no salta el
     layout); mientras carga, muestra esqueleto.
--   Atajos: `Alt+→` / `Alt+←` para página siguiente/anterior.
+-   Atajos: `Alt+AvPág` / `Alt+RePág` para página siguiente/anterior (`Alt+←` es "atrás" del Navegador).
 
 ------------------------------------------------------------------------
 
@@ -146,7 +146,7 @@ traen implementadas, así que las pantallas las obtienen gratis.
   `Enter` (en tabla)       Acción principal de la fila
   `Supr` (en tabla)        Acción de desactivar/eliminar si existe (con deshacer o confirmación)
   `Esc`                    Cerrar modal/drawer/paleta, limpiar búsqueda
-  `Alt+←` / `Alt+→`        Página anterior / siguiente de la tabla
+  `Alt+RePág` / `Alt+AvPág` Página anterior / siguiente de la tabla
   `F2`                     (POS) Ir a cobrar · `F3` buscar producto (definir en la etapa de ventas)
 
 -   Los atajos se muestran en los tooltips ("Nuevo · Ctrl+N").

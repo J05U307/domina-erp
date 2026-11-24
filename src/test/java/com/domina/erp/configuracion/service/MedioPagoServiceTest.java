@@ -1,5 +1,6 @@
 package com.domina.erp.configuracion.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.configuracion.dto.MedioPagoRequest;
 import com.domina.erp.configuracion.dto.MedioPagoResponse;
 import com.domina.erp.configuracion.entity.TipoMedioPago;
@@ -34,6 +35,7 @@ class MedioPagoServiceTest {
 
     @Autowired
     private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
 
     @Autowired
     private SesionUsuario sesionUsuario;
@@ -44,7 +46,7 @@ class MedioPagoServiceTest {
     @BeforeEach
     void iniciarSesionAdministrador() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
     }
 
     @Test

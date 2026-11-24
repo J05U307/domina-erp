@@ -1,0 +1,38 @@
+# Configuración local de Domina ERP (NO se sube a Git).
+# 1. Copia este archivo como config/local.properties (en la carpeta desde la que se ejecuta la app).
+# 2. Descomenta la línea de abajo y pega tu token de Factiliza (https://factiliza.com).
+#    (Si la dejas comentada se usa la variable de entorno FACTILIZA_TOKEN.)
+# También puedes definir la variable de entorno FACTILIZA_TOKEN en lugar de usar este archivo.
+# Sin token la consulta RENIEC/SUNAT queda desactivada y los datos se llenan a mano.
+# domina.consulta.factiliza.token=PEGA_AQUI_TU_TOKEN
+# Opcionales:
+# domina.consulta.factiliza.timeout=5s
+# domina.consulta.cache-minutos=60
+
+# ===== Archivos adjuntos (fotos y PDF de comprobantes) =====
+# Por defecto se guardan en la carpeta local ${domina.datos}/archivos (~/.domina-erp/archivos).
+# domina.archivos.carpeta=/ruta/a/mis/archivos
+# domina.archivos.tamano-maximo=10MB
+# Al pasar a Supabase con varias cajas, usar Cloudflare R2 (también vía variables de entorno
+# R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY y R2_BUCKET). Nunca subas estas llaves a Git.
+# domina.archivos.almacen=r2
+# domina.archivos.r2.account-id=TU_ACCOUNT_ID
+# domina.archivos.r2.access-key-id=TU_ACCESS_KEY_ID
+# domina.archivos.r2.secret-access-key=TU_SECRET_ACCESS_KEY
+# domina.archivos.r2.bucket=domina-erp-archivos
+
+# ===== Caja de esta PC =====
+# Id de la caja que usa esta computadora (tabla caja). Si se deja comentada, la app pregunta
+# la primera vez y la recuerda en las preferencias del usuario (no va a Git ni a la BD).
+# domina.caja.id=1
+
+# ===== Ticket de venta =====
+# Datos del negocio que salen en la cabecera y el pie del ticket.
+# (Los .properties se leen en ISO-8859-1: escribe las tildes como \u00e9, \u00f3, \u00a1...)
+# domina.negocio.nombre=Domina Caf\u00e9 de Especialidad
+# domina.negocio.ruc=20123456789
+# domina.negocio.direccion=Av. Ejemplo 123, Lima
+# domina.negocio.telefono=999 999 999
+# domina.negocio.mensaje-pie=\u00a1Gracias por tu visita!
+# Ancho del ticket: 80 (por defecto) o 58 milímetros.
+# domina.ticket.ancho-mm=58

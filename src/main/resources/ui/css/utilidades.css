@@ -1,0 +1,41 @@
+/*
+ * utilidades.css — clases cortas reutilizables (doc 12 · 02 §6).
+ */
+
+/* Espaciado (padding) */
+.p-sm { -fx-padding: 0.57em; }
+.p-md { -fx-padding: 0.86em; }
+.p-lg { -fx-padding: 1.14em; }
+.p-xl { -fx-padding: 1.71em; }
+
+/* Separación entre hijos de HBox/VBox */
+.gap-sm { -fx-spacing: 8px; }
+.gap-md { -fx-spacing: 12px; }
+.gap-lg { -fx-spacing: 16px; }
+
+/* Texto */
+.texto-muted       { -fx-text-fill: -dm-texto-muted; }
+.texto-secundario  { -fx-text-fill: -dm-texto-secundario; }
+.texto-exito       { -fx-text-fill: -dm-exito; }
+.texto-peligro     { -fx-text-fill: -dm-peligro; }
+.texto-advertencia { -fx-text-fill: -dm-advertencia; }
+.texto-primario    { -fx-text-fill: -dm-primario; }
+.negrita           { -fx-font-weight: bold; }
+.semi-negrita      { -fx-font-weight: 600; }
+.alinear-derecha   { -fx-alignment: center-right; }
+.numeros           { -fx-font-family: "Inter"; }
+
+/* Superficies */
+.superficie       { -fx-background-color: -dm-superficie; }
+.superficie-alta  { -fx-background-color: -dm-superficie-alta; }
+.redondeado-lg    { -fx-background-radius: 14px; -fx-border-radius: 14px; }
+.sombra-1 { -fx-effect: dropshadow(gaussian, -dm-sombra, 8, 0, 0, 1); }
+.sombra-2 { -fx-effect: dropshadow(gaussian, -dm-sombra, 18, 0, 0, 4); }
+.sombra-3 { -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 32, 0, 0, 10); }
+.tarjeta {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-padding: 1.14em;
+}

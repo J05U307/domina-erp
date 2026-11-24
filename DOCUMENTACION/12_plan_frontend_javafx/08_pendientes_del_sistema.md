@@ -138,6 +138,28 @@ sus pantallas, ver el **doc 07 §8** y para sus tablas el **doc 06 §4.2**.
   Jars por sistema (perfiles `windows`/`linux`) + scripts de arranque   `pom.xml`, `distribucion/`
   Actualizar docs 8, 10 y 11                                   `DOCUMENTACION/`
   Capturas nuevas para informe y PPT                           `DOCUMENTACION/`
+  Cambiar la **propia** contraseña sin ser ADMINISTRADOR (ver nota)   `UsuarioService.cambiarPassword`
+  Impedir renombrar/desactivar los roles base (ver nota 3.4)   `RolService`
+
+> **Nota (tarea 2.6, pendiente de backend):** `UsuarioService.cambiarPassword`
+> llama a `sesionUsuario.requerirRol(ADMINISTRADOR)`, así que CAJERO,
+> COMPRAS y ALMACEN no pueden cambiar su propia contraseña (HU SEG-10
+> queda solo para el administrador). Propuesta: permitir la llamada si
+> `id` es el del usuario en sesión (y, opcionalmente, pedir la contraseña
+> actual). Mientras tanto la UI oculta "Cambiar contraseña" en el menú de
+> usuario para esos roles (`ModalCambiarPassword.disponiblePara`); al
+> corregir el Service basta con devolver `true` ahí.
+
+
+> **Nota (tarea 3.4, pendiente de backend):** `RolService` permite
+> renombrar y desactivar cualquier rol, incluidos los cuatro roles base
+> (ADMINISTRADOR, CAJERO, COMPRAS, ALMACEN). Los permisos se comprueban
+> por nombre (`Roles.*`), así que renombrar o desactivar uno dejaría al
+> sistema sin acceso para ese perfil. Propuesta: rechazar en el Service
+> el cambio de nombre y el cambio de estado de esos cuatro roles. Mientras
+> tanto la UI de Roles (`PantallaRoles`) bloquea el nombre y oculta
+> "Desactivar" en los roles base; al corregir el Service puede
+> quitarse esa restricción.
 
 ------------------------------------------------------------------------
 

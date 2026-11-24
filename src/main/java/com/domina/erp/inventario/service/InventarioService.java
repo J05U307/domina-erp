@@ -17,6 +17,9 @@ import com.domina.erp.shared.exception.ReglaNegocioException;
 import com.domina.erp.shared.exception.ValidacionException;
 import com.domina.erp.shared.session.SesionUsuario;
 import com.domina.erp.shared.validation.Validador;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -35,6 +38,9 @@ public class InventarioService {
     private final UsuarioRepository usuarioRepository;
     private final Validador validador;
     private final SesionUsuario sesionUsuario;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public InventarioService(MovimientoInventarioRepository movimientoRepository,
                              InsumoRepository insumoRepository,
@@ -87,6 +93,14 @@ public class InventarioService {
         return movimientoRepository.buscar(idInsumo, tipo, desde, hasta, pageable).map(this::toResponse);
     }
 
+    /**
+     * Mueve el stock y registra el movimiento. Bloquea la fila del insumo
+     * ({@code PESSIMISTIC_WRITE}) si quien llama no lo hizo ya con
+     * {@link InsumoRepository#buscarParaActualizar(Long)}; en ese caso relee su estado desde la BD.
+     * Lo ideal es que quien llama obtenga el insumo ya bloqueado antes de leer su stock.
+     * No cambia el costo promedio (eso es solo de la confirmación de compras).
+     * Guarda como costo unitario el costo promedio vigente del insumo (ver la sobrecarga).
+     */
     @Transactional
     public MovimientoInventario registrarMovimiento(Insumo insumo,
                                                     TipoMovimiento tipo,
@@ -94,12 +108,31 @@ public class InventarioService {
                                                     String motivo,
                                                     Long idCompra,
                                                     Long idVenta) {
+        return registrarMovimiento(insumo, tipo, cantidad, motivo, idCompra, idVenta, null);
+    }
+
+    /**
+     * Igual que {@link #registrarMovimiento(Insumo, TipoMovimiento, BigDecimal, String, Long, Long)}
+     * pero con el costo por unidad base que se guarda en el movimiento (V4, para valorizar en
+     * reportes). {@code costoUnitario} null → costo promedio vigente del insumo (leído tras el
+     * bloqueo). Compras pasa el costo de esa compra por unidad base.
+     */
+    @Transactional
+    public MovimientoInventario registrarMovimiento(Insumo insumo,
+                                                    TipoMovimiento tipo,
+                                                    BigDecimal cantidad,
+                                                    String motivo,
+                                                    Long idCompra,
+                                                    Long idVenta,
+                                                    BigDecimal costoUnitario) {
         if (tipo == null) {
             throw new ValidacionException("El tipo de movimiento es obligatorio");
         }
         if (cantidad == null || cantidad.signum() <= 0) {
             throw new ValidacionException("La cantidad debe ser mayor que cero");
         }
+
+        asegurarBloqueo(insumo);
 
         BigDecimal delta = tipo.esEntrada() ? cantidad : cantidad.negate();
         BigDecimal nuevoStock = insumo.getStockActual().add(delta);
@@ -118,7 +151,21 @@ public class InventarioService {
         movimiento.setCantidad(cantidad);
         movimiento.setFecha(OffsetDateTime.now());
         movimiento.setMotivo(motivo);
+        movimiento.setCostoUnitario(costoUnitario != null ? costoUnitario
+                : insumo.getCostoPromedio() == null ? BigDecimal.ZERO : insumo.getCostoPromedio());
         return movimientoRepository.save(movimiento);
+    }
+
+    private void asegurarBloqueo(Insumo insumo) {
+        if (insumo.getId() == null) {
+            return;
+        }
+        if (!entityManager.contains(insumo)) {
+            throw new IllegalStateException("El insumo debe estar asociado a la transacción actual");
+        }
+        if (entityManager.getLockMode(insumo) != LockModeType.PESSIMISTIC_WRITE) {
+            entityManager.refresh(insumo, LockModeType.PESSIMISTIC_WRITE);
+        }
     }
 
     private Usuario usuarioActual() {
@@ -128,8 +175,9 @@ public class InventarioService {
         return usuarioRepository.findById(sesionUsuario.getUsuario().id()).orElse(null);
     }
 
+    /** Merma y ajuste: lee el insumo ya bloqueado para que el stock no cambie entre leer y escribir. */
     private Insumo buscarInsumo(Long id) {
-        return insumoRepository.findById(id)
+        return insumoRepository.buscarParaActualizar(id)
                 .orElseThrow(() -> new NoEncontradoException("Insumo", id));
     }
 
@@ -153,6 +201,7 @@ public class InventarioService {
                 movimiento.getCantidad(),
                 movimiento.getFecha().toLocalDateTime(),
                 movimiento.getMotivo(),
-                usuario == null ? null : usuario.getNombres() + " " + usuario.getApellidos());
+                usuario == null ? null : usuario.getNombres() + " " + usuario.getApellidos(),
+                movimiento.getCostoUnitario());
     }
 }

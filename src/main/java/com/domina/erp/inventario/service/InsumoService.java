@@ -130,6 +130,8 @@ public class InsumoService {
                 insumo.getDescripcion(),
                 insumo.getStockActual(),
                 insumo.getStockMinimo(),
-                insumo.getEstado());
+                insumo.getEstado(),
+                insumo.getCostoPromedio(),
+                insumo.getUltimoCosto());
     }
 }

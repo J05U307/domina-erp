@@ -68,7 +68,7 @@ foto de café con licencia libre) y logo.
 7.  Animación de entrada de la tarjeta (doc 03 §4).
 8.  `DominaFxApp.start` muestra `PantallaLogin` (salvo `--galeria`).
 
-**Verificación:** login correcto con `admin`/`admin123`; incorrecto
+**Verificación:** login correcto con el administrador de la configuración inicial; incorrecto
 muestra error y sacude; usuario inactivo muestra el mensaje del backend;
 Bloq Mayús muestra aviso (donde el sistema lo soporte).
 
@@ -135,7 +135,7 @@ al pulsar, popover con: nombre completo y usuario, "Cambiar contraseña"
 área de contenido (`StackPane` con padding `XL`, fondo `-dm-fondo`).
 
 **Verificación:** iniciar sesión con un usuario de cada rol (crearlos
-con el seed de `DOCUMENTACION/Scripts/datos_prueba.sql` si existe, o
+con `--datos-demo`, ver `DOCUMENTACION/Scripts/README.md`, o
 desde la BD) y comprobar el menú contra doc 11 §3; navegar por todas las
 páginas (las no implementadas muestran "Próximamente").
 

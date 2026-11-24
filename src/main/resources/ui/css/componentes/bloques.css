@@ -1,0 +1,252 @@
+/* componentes/bloques.css — estilos del grupo 'bloques' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+
+/* ---------- Campo de formulario ---------- */
+.dm-campo-form__etiqueta {
+  -fx-font-size: 0.875em;
+  -fx-font-weight: 500;
+  -fx-text-fill: -dm-texto-secundario;
+}
+.dm-campo-form__mensaje {
+  -fx-font-size: 0.8em;
+  -fx-graphic-text-gap: 6px;
+}
+.dm-campo-form__mensaje--ayuda {
+  -fx-text-fill: -dm-texto-muted;
+}
+.dm-campo-form__mensaje--advertencia {
+  -fx-text-fill: -dm-advertencia;
+  -fx-font-weight: 500;
+}
+.dm-campo-form__mensaje--advertencia .dm-icono {
+  -fx-icon-color: -dm-advertencia;
+}
+.dm-campo-form__mensaje--exito {
+  -fx-text-fill: -dm-exito;
+}
+.dm-campo-form__mensaje--exito .dm-icono {
+  -fx-icon-color: -dm-exito;
+}
+.dm-campo-form__mensaje--error {
+  -fx-text-fill: -dm-peligro;
+  -fx-font-weight: 500;
+}
+.dm-campo-form__mensaje--error .dm-icono {
+  -fx-icon-color: -dm-peligro;
+}
+
+/* ---------- Alerta ---------- */
+.dm-alerta {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-radius: 10px;
+  -fx-border-width: 1px;
+  -fx-padding: 12px 14px;
+}
+.dm-alerta__texto { -fx-text-fill: -dm-texto; }
+.dm-alerta__icono { -fx-icon-color: -dm-texto-secundario; }
+
+.dm-alerta--primario { -fx-background-color: -dm-primario-suave; -fx-border-color: -dm-primario; }
+.dm-alerta--primario .dm-alerta__icono { -fx-icon-color: -dm-primario; }
+.dm-alerta--exito { -fx-background-color: -dm-exito-suave; -fx-border-color: -dm-exito; }
+.dm-alerta--exito .dm-alerta__icono { -fx-icon-color: -dm-exito; }
+.dm-alerta--advertencia { -fx-background-color: -dm-advertencia-suave; -fx-border-color: -dm-advertencia; }
+.dm-alerta--advertencia .dm-alerta__icono { -fx-icon-color: -dm-advertencia; }
+.dm-alerta--peligro { -fx-background-color: -dm-peligro-suave; -fx-border-color: -dm-peligro; }
+.dm-alerta--peligro .dm-alerta__icono { -fx-icon-color: -dm-peligro; }
+.dm-alerta--info { -fx-background-color: -dm-info-suave; -fx-border-color: -dm-info; }
+.dm-alerta--info .dm-alerta__icono { -fx-icon-color: -dm-info; }
+
+/* ---------- Encabezado de página y acciones ---------- */
+.dm-encabezado {
+  -fx-padding: 0 0 4px 0;
+}
+.dm-barra-acciones {
+  -fx-alignment: CENTER-RIGHT;
+}
+
+/* ---------- Barra de filtros ---------- */
+.dm-barra-filtros__activos {
+  -fx-padding: 2px 0 0 0;
+}
+.dm-barra-filtros__contador {
+  -fx-text-fill: -dm-texto-muted;
+}
+
+/* ---------- Paginador ---------- */
+.dm-paginador {
+  -fx-padding: 6px 0;
+}
+
+/* ---------- Tarjeta ---------- */
+.dm-tarjeta {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+  -fx-padding: 16px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra, 8, 0, 0, 1);
+  transition: -fx-border-color 120ms ease-out;
+}
+.dm-tarjeta--sin-padding {
+  -fx-padding: 0;
+}
+.dm-tarjeta--interactiva {
+  -fx-cursor: hand;
+}
+.dm-tarjeta--interactiva:hover {
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 18, 0, 0, 4);
+}
+.dm-tarjeta--interactiva:focused {
+  -fx-border-color: -dm-primario;
+  -fx-effect: dropshadow(gaussian, -dm-primario-anillo, 8, 0.4, 0, 0);
+}
+.dm-tarjeta:seleccionada {
+  -fx-background-color: -dm-primario-suave;
+  -fx-border-color: -dm-primario;
+}
+
+/* ---------- KPI ---------- */
+.dm-kpi {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+  -fx-padding: 16px 20px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra, 8, 0, 0, 1);
+  transition: -fx-translate-y 120ms ease-out, -fx-border-color 120ms ease-out;
+}
+.dm-kpi__icono {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 999px;
+}
+.dm-kpi__icono .dm-icono { -fx-icon-color: -dm-texto-secundario; }
+.dm-kpi__titulo {
+  -fx-font-size: 0.875em;
+  -fx-font-weight: 500;
+  -fx-text-fill: -dm-texto-secundario;
+}
+.dm-kpi__valor {
+  -fx-font-size: 2.25em;
+  -fx-font-weight: bold;
+  -fx-text-fill: -dm-texto;
+}
+.dm-kpi__ayuda {
+  -fx-text-fill: -dm-texto-muted;
+}
+
+.dm-kpi--primario .dm-kpi__icono { -fx-background-color: -dm-primario-suave; }
+.dm-kpi--primario .dm-kpi__icono .dm-icono { -fx-icon-color: -dm-primario; }
+.dm-kpi--exito .dm-kpi__icono { -fx-background-color: -dm-exito-suave; }
+.dm-kpi--exito .dm-kpi__icono .dm-icono { -fx-icon-color: -dm-exito; }
+.dm-kpi--advertencia .dm-kpi__icono { -fx-background-color: -dm-advertencia-suave; }
+.dm-kpi--advertencia .dm-kpi__icono .dm-icono { -fx-icon-color: -dm-advertencia; }
+.dm-kpi--peligro .dm-kpi__icono { -fx-background-color: -dm-peligro-suave; }
+.dm-kpi--peligro .dm-kpi__icono .dm-icono { -fx-icon-color: -dm-peligro; }
+.dm-kpi--info .dm-kpi__icono { -fx-background-color: -dm-info-suave; }
+.dm-kpi--info .dm-kpi__icono .dm-icono { -fx-icon-color: -dm-info; }
+
+.dm-kpi--interactiva {
+  -fx-cursor: hand;
+}
+.dm-kpi--interactiva:hover {
+  -fx-translate-y: -2px;
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 18, 0, 0, 6);
+}
+.dm-kpi:activa {
+  -fx-background-color: -dm-primario-suave;
+  -fx-border-color: -dm-primario;
+}
+
+/* ---------- Barra de stock ---------- */
+.dm-barra-stock__pista {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 999px;
+}
+.dm-barra-stock__relleno {
+  -fx-background-color: -dm-exito;
+  -fx-background-radius: 999px;
+}
+.dm-barra-stock__texto {
+  -fx-font-size: 0.9em;
+  -fx-font-weight: 500;
+  -fx-text-fill: -dm-texto;
+}
+.dm-barra-stock--ok .dm-barra-stock__relleno { -fx-background-color: -dm-exito; }
+.dm-barra-stock--cerca .dm-barra-stock__relleno { -fx-background-color: -dm-advertencia; }
+.dm-barra-stock--cerca .dm-barra-stock__texto { -fx-text-fill: -dm-advertencia; }
+.dm-barra-stock--bajo .dm-barra-stock__relleno { -fx-background-color: -dm-peligro; }
+.dm-barra-stock--bajo .dm-barra-stock__texto { -fx-text-fill: -dm-peligro; }
+.dm-barra-stock--sin-stock .dm-barra-stock__relleno { -fx-background-color: -dm-peligro; }
+.dm-barra-stock--sin-stock .dm-barra-stock__texto { -fx-text-fill: -dm-peligro; -fx-font-weight: 600; }
+.dm-barra-stock--inactivo .dm-barra-stock__relleno { -fx-background-color: -dm-texto-muted; }
+.dm-barra-stock--inactivo .dm-barra-stock__texto { -fx-text-fill: -dm-texto-muted; }
+
+/* ---------- Sección ---------- */
+.dm-seccion__titulo {
+  -fx-text-fill: -dm-texto;
+}
+
+/* ---------- Pestañas (subrayado primario) ---------- */
+.tab-pane.dm-pestanas {
+  -fx-background-color: transparent;
+  -fx-tab-min-height: 42px;
+}
+.tab-pane.dm-pestanas > .tab-header-area {
+  -fx-background-color: transparent;
+  -fx-padding: 0;
+}
+.tab-pane.dm-pestanas > .tab-header-area > .tab-header-background {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-border-color: transparent transparent -dm-borde transparent;
+  -fx-border-width: 0 0 1px 0;
+}
+.tab-pane.dm-pestanas > .tab-header-area > .headers-region > .tab {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-background-radius: 8px 8px 0 0;
+  -fx-border-color: transparent transparent transparent transparent;
+  -fx-border-width: 0 0 2px 0;
+  -fx-padding: 0 0.4em;
+  -fx-cursor: hand;
+}
+.tab-pane.dm-pestanas > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-font-weight: 500;
+  -fx-padding: 0.5em 0.6em;
+}
+.tab-pane.dm-pestanas > .tab-header-area > .headers-region > .tab:hover {
+  -fx-background-color: -dm-superficie-hundida;
+}
+.tab-pane.dm-pestanas > .tab-header-area > .headers-region > .tab:hover > .tab-container > .tab-label {
+  -fx-text-fill: -dm-texto;
+}
+.tab-pane.dm-pestanas > .tab-header-area > .headers-region > .tab:top:selected {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent transparent -dm-primario transparent;
+}
+.tab-pane.dm-pestanas > .tab-header-area > .headers-region > .tab:top:selected > .tab-container > .tab-label {
+  -fx-text-fill: -dm-primario;
+  -fx-font-weight: 600;
+}
+.tab-pane.dm-pestanas > .tab-header-area > .headers-region > .tab:top:selected > .tab-container > .tab-label > * {
+  -fx-icon-color: -dm-primario;
+  -fx-fill: -dm-primario;
+}
+.tab-pane.dm-pestanas > .tab-content-area {
+  -fx-background-color: transparent;
+}
+.tab-pane.dm-pestanas > .tab-header-area > .headers-region > .tab:focused {
+  -fx-focus-color: transparent;
+  -fx-faint-focus-color: transparent;
+}
+
+/* Ayuda del KPI con color (variación vs. ayer, avisos) */
+.dm-kpi__ayuda.dm-kpi__ayuda--exito { -fx-text-fill: -dm-exito; -fx-font-weight: 600; }
+.dm-kpi__ayuda.dm-kpi__ayuda--peligro { -fx-text-fill: -dm-peligro; -fx-font-weight: 600; }
+.dm-kpi__ayuda.dm-kpi__ayuda--advertencia { -fx-text-fill: -dm-advertencia; -fx-font-weight: 600; }

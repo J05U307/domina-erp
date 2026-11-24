@@ -1,0 +1,36 @@
+/* componentes/estados.css — estilos del grupo 'estados' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+
+/* ---------- Vacío / sin resultados ---------- */
+.dm-estado-vacio,
+.dm-estado-error {
+  -fx-padding: 40px 24px;
+}
+.dm-estado-vacio__icono {
+  -fx-background-color: -dm-primario-suave;
+  -fx-background-radius: 999px;
+}
+.dm-estado-vacio__icono .dm-icono {
+  -fx-icon-color: -dm-primario;
+}
+
+/* ---------- Error ---------- */
+.dm-estado-error__icono {
+  -fx-background-color: -dm-peligro-suave;
+  -fx-background-radius: 999px;
+}
+.dm-estado-error__icono .dm-icono {
+  -fx-icon-color: -dm-peligro;
+}
+
+/* ---------- Esqueleto ---------- */
+.dm-esqueleto__bloque {
+  -fx-background-color: -dm-esqueleto;
+  -fx-background-radius: 6px;
+}
+.dm-esqueleto__tarjeta {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-padding: 16px;
+}

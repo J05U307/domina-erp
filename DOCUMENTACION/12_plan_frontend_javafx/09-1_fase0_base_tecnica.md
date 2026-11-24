@@ -274,7 +274,7 @@ desenvolvimiento de excepciones de `Tareas` como método estático puro.
     mostrar "Hola, <nombres>. Hay N categorías".
 4.  Mientras corre, el botón se deshabilita (`enCursoProperty`).
 
-**Verificación:** con `admin` / `admin123` muestra el saludo; con una
+**Verificación:** con el administrador creado en la configuración inicial muestra el saludo; con una
 contraseña mala muestra el error de negocio; la ventana no se congela
 (se puede mover mientras consulta).
 

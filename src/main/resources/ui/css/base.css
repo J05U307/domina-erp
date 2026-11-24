@@ -1,0 +1,77 @@
+/*
+ * base.css — raíz, tipografía, scrollbars, selección y foco (doc 12 · 02 §4).
+ * Sin colores literales: todo sale de tokens-*.css.
+ */
+
+.root {
+  -fx-font-family: "Inter", "Segoe UI", "Noto Sans", sans-serif;
+  -fx-font-size: 14px;
+  -fx-text-fill: -dm-texto;
+  -fx-background-color: -dm-fondo;
+  -fx-highlight-fill: -dm-primario-suave;
+  -fx-highlight-text-fill: -dm-texto;
+}
+
+.dm-raiz,
+.dm-capa-contenido { -fx-background-color: -dm-fondo; }
+
+.label { -fx-text-fill: -dm-texto; }
+
+/* ===== Escala tipográfica ===== */
+.texto-display    { -fx-font-size: 2.25em; -fx-font-weight: bold; }
+.texto-titulo     { -fx-font-size: 1.5em; -fx-font-weight: 600; }
+.texto-subtitulo  { -fx-font-size: 1.15em; -fx-font-weight: 600; }
+.texto-cuerpo     { -fx-font-size: 1em; -fx-font-weight: normal; }
+.texto-etiqueta   { -fx-font-size: 0.875em; -fx-font-weight: 500; -fx-text-fill: -dm-texto-secundario; }
+.texto-pequeno    { -fx-font-size: 0.8em; }
+
+/* ===== Scrollbars finas ===== */
+.scroll-bar { -fx-background-color: transparent; -fx-padding: 2px; }
+.scroll-bar .track,
+.scroll-bar .track-background { -fx-background-color: transparent; -fx-border-color: transparent; }
+.scroll-bar .thumb {
+  -fx-background-color: -dm-borde-fuerte;
+  -fx-background-radius: 999px;
+  -fx-background-insets: 0;
+}
+.scroll-bar:vertical .thumb { -fx-pref-width: 6px; }
+.scroll-bar:horizontal .thumb { -fx-pref-height: 6px; }
+.scroll-bar .thumb:hover { -fx-background-color: -dm-texto-muted; }
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button { -fx-padding: 0; -fx-pref-width: 0; -fx-pref-height: 0; }
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow { -fx-shape: ""; -fx-padding: 0; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.scroll-pane { -fx-background-insets: 0; -fx-padding: 0; }
+.scroll-pane > .corner { -fx-background-color: transparent; }
+
+/* ===== Foco visible y consistente ===== */
+.text-input:focused,
+.combo-box-base:focused,
+.date-picker:focused {
+  -fx-border-color: -dm-primario;
+}
+
+/* ===== Tooltips ===== */
+.tooltip {
+  -fx-background-color: -dm-texto;
+  -fx-text-fill: -dm-superficie;
+  -fx-font-size: 0.85em;
+  -fx-background-radius: 6px;
+  -fx-padding: 0.35em 0.6em;
+  -fx-opacity: 1;            /* AtlantaFX lo deja en 0.85: se lee peor sobre los gráficos */
+  -fx-effect: null;          /* anula también la sombra de AtlantaFX */
+  /*
+   * Sin sombra: la sombra agranda la ventana del tooltip con un borde
+   * transparente que en Linux/X11 igual atrapa el puntero (parpadeo).
+   * Sin -fx-show-delay/-fx-hide-delay/-fx-show-duration: los tiempos los fija
+   * ui.infra.Tooltips en código (una hoja de estilos los pisaría).
+   */
+}
+
+/* ===== Splash ===== */
+.dm-splash { -fx-background-color: -dm-sidebar; -fx-background-radius: 16px; }
+.dm-splash__titulo { -fx-text-fill: -dm-sidebar-texto; -fx-font-size: 1.8em; -fx-font-weight: bold; }
+.dm-splash__lema, .dm-splash__estado { -fx-text-fill: -dm-sidebar-muted; }
+.dm-splash__barra .track { -fx-background-color: -dm-sidebar-hover; }
+.dm-splash__barra .bar { -fx-background-color: -dm-primario; }

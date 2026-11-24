@@ -1,0 +1,51 @@
+DOMINA ERP · Café de Especialidad
+=================================
+
+REQUISITOS
+- Java 21 o superior instalado (no se incluye dentro de la aplicación).
+  Comprobar con:  java -version
+  * Windows: winget install EclipseAdoptium.Temurin.21.JRE
+             (o el instalador MSI de https://adoptium.net)
+  * Ubuntu:  sudo apt install openjdk-21-jre
+  * Arch:    sudo pacman -S jre21-openjdk
+- JavaFX ya viene dentro del jar: no hay que instalarlo.
+
+CÓMO EJECUTAR
+- Windows: doble clic en  ejecutar.bat   (usa domina-erp-windows.jar)
+- Linux:   ./ejecutar.sh                 (usa domina-erp-linux.jar)
+  Si la versión de Java es menor a 21, el script lo avisa.
+
+DÓNDE SE GUARDAN LOS DATOS
+- Carpeta  .domina-erp  dentro de la carpeta del usuario:
+  * Windows: C:\Users\<usuario>\.domina-erp\
+  * Linux:   /home/<usuario>/.domina-erp/
+- Para usar otra carpeta:  java -jar domina-erp-<so>.jar --domina.datos=/ruta/carpeta
+- También se puede poner un archivo application.properties junto al jar
+  (Spring Boot lo lee solo), por ejemplo para apuntar a PostgreSQL.
+
+CONSULTA RENIEC/SUNAT (opcional, Factiliza)
+- Sin token todo funciona igual: los datos de clientes y proveedores se llenan a mano.
+- Para autocompletar por DNI/RUC, poner el token de Factiliza de una de estas formas:
+  * Variable de entorno FACTILIZA_TOKEN antes de ejecutar el script.
+  * Archivo config/local.properties en esta carpeta con la línea
+      domina.consulta.factiliza.token=TU_TOKEN
+- No compartas ese archivo ni el token.
+
+PRIMER ARRANQUE (SIN USUARIO POR DEFECTO)
+- La primera vez aparece "Configuración inicial": crea ahí la cuenta del
+  administrador (nombres, apellidos, usuario y contraseña). Luego ingresa
+  con ella en el login. Los demás usuarios se crean desde Usuarios.
+
+DATOS DE PRUEBA (OPCIONAL)
+- Requisito: haber creado el administrador (ver arriba) y tener la app CERRADA.
+- Windows: ejecutar.bat --datos-demo      Linux: ./ejecutar.sh --datos-demo
+  Carga una cafetería de ejemplo (30 días de ventas, compras, caja, mermas),
+  muestra un resumen y se cierra sin abrir ventanas. Si ya hay datos no hace
+  nada; con --forzar agrega solo lo que falta (nunca borra).
+- Usuarios creados: josue/josue123 (cajero), luis/luis123 (compras),
+  alison/alison123 (administradora), camila/camila123 (almacén).
+
+PROBLEMAS COMUNES
+- "Se necesita Java 21 o superior": instalar Java 21 (ver arriba).
+- "La base de datos está en uso": ya hay otra ventana de Domina ERP abierta.
+- Letra pequeña en Linux: editar ejecutar.sh y agregar -Dglass.gtk.uiScale=1.5

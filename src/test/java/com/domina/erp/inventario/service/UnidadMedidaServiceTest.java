@@ -1,5 +1,6 @@
 package com.domina.erp.inventario.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.inventario.dto.UnidadMedidaRequest;
 import com.domina.erp.inventario.dto.UnidadMedidaResponse;
 import com.domina.erp.inventario.entity.Magnitud;
@@ -30,6 +31,7 @@ class UnidadMedidaServiceTest {
 
     @Autowired
     private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
 
     @Autowired
     private SesionUsuario sesionUsuario;
@@ -37,7 +39,7 @@ class UnidadMedidaServiceTest {
     @BeforeEach
     void iniciarSesionAdministrador() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
     }
 
     @Test

@@ -1,0 +1,62 @@
+/* componentes/ticket.css — Ticket de venta (ui/modulos/ventas/ticket). Solo tokens -dm-*.
+ * El papel es siempre blanco con tinta negra (tokens -dm-papel-*), también en modo oscuro. */
+
+.dm-ticket__scroll,
+.dm-ticket__scroll > .viewport { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.dm-ticket__marco { -fx-background-color: transparent; }
+
+.dm-ticket { -fx-effect: dropshadow(gaussian, -dm-papel-sombra, 14, 0, 0, 3); }
+.dm-ticket__dientes { -fx-fill: -dm-papel; -fx-stroke: transparent; }
+
+.dm-ticket__papel {
+  -fx-background-color: -dm-papel;
+  -fx-padding: 10px 17px 12px 17px;
+  -fx-font-family: "Inter";
+  -fx-font-size: 12px;
+}
+.dm-ticket--58 { -fx-padding: 8px 12px 10px 12px; -fx-font-size: 11px; }
+
+.dm-ticket__papel .label { -fx-text-fill: -dm-papel-tinta; }
+/* Tinta térmica: sin subpíxeles de color (LCD) en los textos. */
+.dm-ticket__papel .text { -fx-font-smoothing-type: gray; }
+
+.dm-ticket__separador {
+  -fx-border-color: -dm-papel-linea;
+  -fx-border-width: 1 0 0 0;
+  -fx-border-style: segments(3, 3);
+}
+
+.dm-ticket__negocio { -fx-font-size: 1.25em; -fx-font-weight: bold; }
+.dm-ticket__papel .label.dm-ticket__dato-negocio { -fx-font-size: 0.92em; -fx-text-fill: -dm-papel-tinta-suave; }
+.dm-ticket__numero { -fx-font-size: 1.1em; -fx-font-weight: bold; }
+
+.dm-ticket__papel .label.dm-ticket__etiqueta { -fx-text-fill: -dm-papel-tinta-suave; }
+.dm-ticket__valor { -fx-font-weight: 500; }
+
+.dm-ticket__descripcion { -fx-font-weight: 600; }
+.dm-ticket__mono { -fx-font-family: "Liberation Mono"; -fx-font-size: 0.95em; }
+.dm-ticket__papel .label.dm-ticket__cantidad {
+  -fx-font-family: "Liberation Mono";
+  -fx-font-size: 0.92em;
+  -fx-text-fill: -dm-papel-tinta-suave;
+}
+.dm-ticket__importe { -fx-font-weight: normal; }
+
+.dm-ticket__total-etiqueta { -fx-font-size: 1.3em; -fx-font-weight: bold; }
+.dm-ticket__mono.dm-ticket__total { -fx-font-size: 1.45em; -fx-font-weight: bold; }
+
+.dm-ticket__pago { -fx-font-weight: 500; }
+.dm-ticket__papel .label.dm-ticket__pago-detalle { -fx-font-size: 0.92em; -fx-text-fill: -dm-papel-tinta-suave; }
+.dm-ticket__papel .label.dm-ticket__importe-detalle { -fx-font-size: 0.88em; -fx-text-fill: -dm-papel-tinta-suave; }
+.dm-ticket__vuelto-etiqueta { -fx-font-size: 1.1em; -fx-font-weight: bold; }
+.dm-ticket__mono.dm-ticket__vuelto { -fx-font-size: 1.15em; -fx-font-weight: bold; }
+
+.dm-ticket__mensaje { -fx-font-weight: 600; }
+.dm-ticket__papel .label.dm-ticket__leyenda { -fx-font-size: 0.85em; -fx-text-fill: -dm-papel-tinta-suave; }
+
+/* ModalTicket: mesa hundida que contrasta con el papel blanco. */
+.dm-ticket-modal__mesa {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 10px;
+  -fx-padding: 8px;
+}

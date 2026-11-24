@@ -1,0 +1,267 @@
+/* componentes/plantillas.css — estilos del grupo 'plantillas' (doc 12 · 05 §7 y 07). Solo tokens -dm-*, sin colores literales. */
+/* El padding XL (24px) y la separación LG (16px) de la página se fijan en Java (Tokens) para que no dependan del CSS. */
+
+/* ---------- Página ---------- */
+.dm-pagina {
+  -fx-background-color: -dm-fondo;
+}
+
+.dm-pagina__scroll,
+.dm-pagina__scroll > .viewport {
+  -fx-background-color: -dm-fondo;
+}
+
+.dm-pagina__scroll > .viewport > * {
+  -fx-background-color: -dm-fondo;
+}
+
+/* Ícono junto al título del encabezado */
+.dm-pagina__icono {
+  -fx-background-color: -dm-primario-suave;
+  -fx-background-radius: 10px;
+}
+
+.dm-pagina__icono > .ikonli-font-icon {
+  -fx-icon-color: -dm-primario;
+}
+
+.dm-pagina .dm-encabezado {
+  -fx-padding: 0 0 4px 0;
+}
+
+/* Fila de KPIs */
+.dm-fila-kpis {
+  -fx-padding: 0;
+}
+
+/* Maestro-detalle: el split ocupa el alto restante */
+.dm-pagina__maestro-detalle {
+  -fx-background-color: transparent;
+}
+
+/* ---------- Operación (formulario guiado) ---------- */
+.dm-operacion__columnas {
+  -fx-max-width: 1120px;
+}
+
+/* Ancho máximo cómodo del formulario (Tokens.ANCHO_MAXIMO_FORMULARIO). */
+.dm-operacion__formulario {
+  -fx-max-width: 720px;
+  -fx-min-width: 380px;
+  -fx-padding: 24px;
+}
+
+.dm-operacion__vista-previa {
+  -fx-pref-width: 340px;
+  -fx-min-width: 280px;
+  -fx-max-width: 380px;
+  -fx-padding: 20px;
+  -fx-background-color: -dm-superficie-alta;
+}
+
+.dm-operacion__inferior {
+  -fx-pref-height: 320px;
+  -fx-min-height: 220px;
+}
+
+.dm-operacion__titulo-previa {
+  -fx-padding: 0 0 4px 0;
+}
+
+/* ---------- Tablero ---------- */
+.dm-tablero__rejilla {
+  -fx-padding: 0;
+}
+
+.dm-tablero__tarjeta {
+  -fx-padding: 20px;
+  -fx-spacing: 12px;
+}
+
+.dm-tablero__titulo {
+  -fx-text-fill: -dm-texto;
+}
+
+/* ---------- Documento con líneas (PantallaDocumento) ---------- */
+.dm-documento__titulo-tarjeta {
+  -fx-padding: 0 0 4px 0;
+}
+
+.dm-documento__cabecera {
+  -fx-padding: 20px;
+}
+
+.dm-documento__lineas {
+  -fx-padding: 20px;
+}
+
+.dm-documento__totales {
+  -fx-padding: 20px;
+  -fx-spacing: 12px;
+  -fx-background-color: -dm-superficie-alta;
+}
+
+.dm-documento__total-etiqueta {
+  -fx-text-fill: -dm-texto-secundario;
+}
+
+.dm-documento__total-valor {
+  -fx-text-fill: -dm-texto;
+  -fx-font-weight: 600;
+}
+
+.dm-documento__total--destacado {
+  -fx-border-color: -dm-borde transparent transparent transparent;
+  -fx-border-width: 1px 0 0 0;
+  -fx-padding: 12px 0 0 0;
+}
+
+.dm-documento__total--destacado > .dm-documento__total-etiqueta {
+  -fx-text-fill: -dm-texto;
+  -fx-font-weight: bold;
+}
+
+.dm-documento__total--destacado > .dm-documento__total-valor {
+  -fx-font-size: 1.6em;
+  -fx-font-weight: bold;
+  -fx-text-fill: -dm-primario;
+}
+
+/* El badge de estado se ilumina un momento al cambiar (p. ej. a CONFIRMADA). */
+.dm-documento__estado:resaltada {
+  -fx-effect: dropshadow(gaussian, -dm-primario-anillo, 12, 0.5, 0, 0);
+}
+
+.dm-documento__barra-cambios {
+  -fx-effect: dropshadow(gaussian, -dm-sombra, 12, 0, 0, 2);
+}
+
+/* ---------- Caja: tarjeta de estado (PantallaCaja, doc 07 §8.3) ---------- */
+.dm-caja__tarjeta {
+  -fx-padding: 24px;
+}
+.dm-caja__icono {
+  -fx-background-color: -dm-primario-suave;
+  -fx-background-radius: 999px;
+}
+.dm-caja__icono .ikonli-font-icon { -fx-icon-color: -dm-primario; }
+.dm-caja__tarjeta--abierta .dm-caja__icono { -fx-background-color: -dm-exito-suave; }
+.dm-caja__tarjeta--abierta .dm-caja__icono .ikonli-font-icon { -fx-icon-color: -dm-exito; }
+.dm-caja__cambiar { -fx-font-size: 0.875em; -fx-font-weight: normal; }
+
+/* KPIs dentro de la tarjeta: planos (sin sombra) sobre la superficie alta. */
+.dm-caja__tarjeta .dm-kpi {
+  -fx-effect: null;
+  -fx-background-color: -dm-superficie-alta;
+  -fx-padding: 14px 16px;
+}
+.dm-caja__tarjeta .dm-kpi__valor { -fx-font-size: 1.6em; }
+
+/* Esperado en caja: el número que importa. */
+.dm-caja__tarjeta .dm-kpi.dm-caja__esperado {
+  -fx-background-color: -dm-exito-suave;
+  -fx-border-color: -dm-exito;
+  -fx-padding: 20px 24px;
+}
+.dm-caja__tarjeta .dm-caja__esperado .dm-kpi__icono { -fx-background-color: -dm-superficie; }
+.dm-caja__tarjeta .dm-caja__esperado .dm-kpi__titulo { -fx-text-fill: -dm-exito; -fx-font-weight: 600; }
+.dm-caja__tarjeta .dm-caja__esperado .dm-kpi__valor { -fx-font-size: 2.5em; -fx-text-fill: -dm-texto; }
+
+.dm-caja__otros {
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-padding: 16px 20px;
+}
+.dm-caja__otros-total { -fx-font-size: 1.15em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+.dm-caja__monto { -fx-font-weight: 600; }
+
+.dm-caja__acciones {
+  -fx-border-color: -dm-borde transparent transparent transparent;
+  -fx-border-width: 1px 0 0 0;
+  -fx-padding: 16px 0 0 0;
+}
+.dm-caja__movimiento { -fx-padding: 6px 0; }
+.dm-caja__movimiento--separado {
+  -fx-border-color: transparent transparent -dm-borde transparent;
+  -fx-border-width: 0 0 1px 0;
+}
+.dm-caja__opcion { -fx-padding: 12px 16px; }
+/* ---------- Inicio (tablero por rol) ---------- */
+.dm-inicio__caja-monto { -fx-font-size: 1.9em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+.dm-inicio__actualizado { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.8em; }
+.dm-inicio__avisos { -fx-spacing: 8px; }
+.dm-inicio__aviso { -fx-cursor: hand; -fx-padding: 4px 6px 4px 14px; }
+.dm-inicio__aviso .dm-alerta__texto { -fx-font-weight: 500; }
+
+/* Tarjeta: cabecera, cuerpo y pie con línea arriba */
+.dm-inicio__tarjeta { -fx-padding: 18px 20px 14px 20px; -fx-spacing: 10px; }
+.dm-inicio__pie {
+  -fx-border-color: -dm-borde transparent transparent transparent;
+  -fx-border-width: 1px 0 0 0;
+  -fx-padding: 10px 0 0 0;
+}
+.dm-inicio__pie-texto { -fx-text-fill: -dm-texto-secundario; -fx-font-size: 0.85em; }
+.dm-inicio__vacio { -fx-padding: 16px 12px; }
+
+/* Filas de las listas */
+.dm-inicio__fila {
+  -fx-padding: 9px 8px;
+  -fx-background-radius: 10px;
+  -fx-border-color: transparent transparent -dm-borde transparent;
+  -fx-border-width: 0 0 1px 0;
+}
+.dm-inicio__fila--ultima { -fx-border-color: transparent; }
+.dm-inicio__fila--interactiva { -fx-cursor: hand; }
+.dm-inicio__fila--interactiva:hover { -fx-background-color: -dm-superficie-alta; }
+.dm-inicio__fila-titulo { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+.dm-inicio__fila-detalle { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.8em; }
+.dm-inicio__fila-monto { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+
+/* Ícono pequeño en círculo, con tono */
+.dm-inicio__icono { -fx-background-radius: 999px; -fx-background-color: -dm-superficie-hundida; }
+.dm-inicio__icono .dm-icono { -fx-icon-color: -dm-texto-secundario; }
+.dm-inicio__icono--primario { -fx-background-color: -dm-primario-suave; }
+.dm-inicio__icono--primario .dm-icono { -fx-icon-color: -dm-primario; }
+.dm-inicio__icono--exito { -fx-background-color: -dm-exito-suave; }
+.dm-inicio__icono--exito .dm-icono { -fx-icon-color: -dm-exito; }
+.dm-inicio__icono--advertencia { -fx-background-color: -dm-advertencia-suave; }
+.dm-inicio__icono--advertencia .dm-icono { -fx-icon-color: -dm-advertencia; }
+.dm-inicio__icono--peligro { -fx-background-color: -dm-peligro-suave; }
+.dm-inicio__icono--peligro .dm-icono { -fx-icon-color: -dm-peligro; }
+.dm-inicio__icono--info { -fx-background-color: -dm-info-suave; }
+.dm-inicio__icono--info .dm-icono { -fx-icon-color: -dm-info; }
+
+/* Puesto del ranking de más vendidos */
+.dm-inicio__puesto {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 999px;
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-font-weight: 600;
+  -fx-font-size: 0.85em;
+  -fx-alignment: center;
+}
+.dm-inicio__puesto--primero { -fx-background-color: -dm-primario-suave; -fx-text-fill: -dm-primario; }
+
+/* Mi caja (CAJERO) */
+.dm-inicio__caja-etiqueta { -fx-text-fill: -dm-texto-secundario; -fx-font-size: 0.85em; }
+.dm-inicio__caja-otros { -fx-background-color: -dm-superficie-alta; -fx-background-radius: 10px; -fx-padding: 8px 12px; }
+
+/* Accesos rápidos */
+.dm-inicio__acceso { -fx-padding: 14px 16px; -fx-spacing: 12px; -fx-effect: null; }
+.dm-inicio__acceso-titulo { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+.dm-inicio__acceso-texto { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.8em; }
+.dm-inicio__acceso .dm-inicio__flecha { -fx-icon-color: -dm-texto-muted; }
+.dm-inicio__acceso:hover .dm-inicio__flecha { -fx-icon-color: -dm-primario; }
+.dm-inicio__acceso:hover { -fx-background-color: -dm-superficie-alta; }
+
+/* KPIs de Inicio: un poco más compactos para que 4 quepan en una fila a 1366 px */
+.dm-inicio__kpis .dm-kpi { -fx-padding: 14px 16px; }
+.dm-inicio__kpis .dm-kpi__valor { -fx-font-size: 1.7em; }
+.dm-inicio__seccion {
+  -fx-text-fill: -dm-texto-muted;
+  -fx-font-size: 0.75em;
+  -fx-font-weight: 600;
+  -fx-padding: 0 8px 2px 8px;
+}

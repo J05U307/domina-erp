@@ -1,0 +1,176 @@
+/* componentes/complejos.css — estilos del grupo 'complejos' (doc 12 · 05). Solo tokens -dm-*, sin colores literales. */
+
+/* ================= EditorLineas ================= */
+.dm-editor-lineas__barra { -fx-alignment: center-left; }
+.dm-editor-lineas__tabla {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+}
+.dm-editor-lineas__tabla .column-header-background { -fx-background-radius: 10px 10px 0 0; }
+.dm-editor-lineas__tabla .table-row-cell { -fx-background-color: -dm-superficie; -fx-border-color: transparent transparent -dm-borde transparent; }
+.dm-editor-lineas__tabla .table-row-cell:selected { -fx-background-color: -dm-primario-suave; }
+.dm-editor-lineas__tabla .table-row-cell:resaltada { -fx-background-color: -dm-primario-suave; }
+.dm-editor-lineas__tabla .table-row-cell:error { -fx-background-color: -dm-peligro-suave; }
+.dm-editor-lineas__tabla .table-cell { -fx-text-fill: -dm-texto; -fx-border-color: transparent; }
+.dm-editor-lineas__celda-editable { -fx-cursor: text; }
+.dm-editor-lineas__celda-editable:hover:filled {
+  -fx-background-color: -dm-superficie-hundida;
+  -fx-background-radius: 6px;
+  -fx-background-insets: 6 4 6 4;
+}
+.dm-editor-lineas__papelera .ikonli-font-icon { -fx-icon-color: -dm-texto-muted; }
+.dm-editor-lineas__papelera:hover { -fx-background-color: -dm-peligro-suave; }
+.dm-editor-lineas__papelera:hover .ikonli-font-icon { -fx-icon-color: -dm-peligro; }
+.dm-editor-lineas__totales {
+  -fx-padding: 8 16 8 16;
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+}
+.dm-editor-lineas__total-valor { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+.dm-editor-lineas__total-valor--final { -fx-font-size: 1.25em; -fx-font-weight: bold; -fx-text-fill: -dm-primario; }
+
+/* ================= VistaMaestroDetalle ================= */
+.dm-maestro-detalle { -fx-background-color: -dm-fondo; -fx-padding: 0; }
+.dm-maestro-detalle > .split-pane-divider { -fx-background-color: transparent; -fx-padding: 0 1 0 1; }
+/* El "grabber" del divisor solo se ve al pasar el mouse. */
+.dm-maestro-detalle > .split-pane-divider > .vertical-grabber,
+.dm-maestro-detalle > .split-pane-divider > .horizontal-grabber { -fx-background-color: transparent; }
+.dm-maestro-detalle > .split-pane-divider:hover > .vertical-grabber,
+.dm-maestro-detalle > .split-pane-divider:hover > .horizontal-grabber { -fx-background-color: -dm-borde-fuerte; }
+/* Columna maestra como tarjeta (radio lg) y lista como recuadro (radio md). */
+.dm-maestro-detalle__izquierda {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+}
+.dm-maestro-detalle__columna { -fx-background-color: transparent; }
+.dm-maestro-detalle__derecha { -fx-background-color: -dm-fondo; }
+.dm-maestro-detalle__lista {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 10px;
+  -fx-background-insets: 0;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+  -fx-border-width: 1px;
+  -fx-padding: 4px;
+}
+.dm-maestro-detalle__lista:focused {
+  -fx-border-color: -dm-borde-fuerte;
+}
+.dm-maestro-detalle__lista > .virtual-flow > .clipped-container > .sheet > .list-cell:empty { -fx-background-color: transparent; }
+.dm-maestro-detalle__lista .list-cell { -fx-padding: 8 10 8 10; -fx-background-radius: 8px; -fx-text-fill: -dm-texto; }
+.dm-maestro-detalle__celda { -fx-background-color: transparent; }
+.dm-maestro-detalle__celda:hover { -fx-background-color: -dm-superficie-hundida; }
+.dm-maestro-detalle__celda:selected { -fx-background-color: -dm-primario-suave; }
+.dm-maestro-detalle__celda:selected .label { -fx-text-fill: -dm-primario; }
+.dm-maestro-detalle__titulo { -fx-font-weight: 600; }
+
+/* ================= Wizard ================= */
+.dm-wizard__indicador { -fx-padding: 4 0 8 0; }
+.dm-wizard__circulo {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 16px;
+  -fx-border-color: -dm-borde-fuerte;
+  -fx-border-width: 2px;
+  -fx-border-radius: 16px;
+}
+.dm-wizard__circulo:actual { -fx-border-color: -dm-primario; -fx-background-color: -dm-primario-suave; }
+.dm-wizard__circulo:completado { -fx-background-color: -dm-primario; -fx-border-color: -dm-primario; }
+.dm-wizard__circulo:completado .ikonli-font-icon { -fx-icon-color: -dm-texto-sobre-primario; }
+.dm-wizard__numero { -fx-text-fill: -dm-texto-muted; -fx-font-weight: 600; }
+.dm-wizard__circulo:actual .dm-wizard__numero { -fx-text-fill: -dm-primario; }
+.dm-wizard__titulo { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.875em; }
+.dm-wizard__titulo:actual { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+.dm-wizard__titulo:completado { -fx-text-fill: -dm-texto-secundario; }
+.dm-wizard__linea { -fx-background-color: -dm-borde-fuerte; -fx-background-radius: 1px; }
+.dm-wizard__linea:completado { -fx-background-color: -dm-primario; }
+.dm-wizard__pie { -fx-padding: 8 0 0 0; -fx-border-color: -dm-borde transparent transparent transparent; }
+
+/* ===== Paleta ===== */
+.dm-paleta__velo { -fx-background-color: -dm-velo; }
+.dm-paleta {
+  -fx-background-color: -dm-superficie;
+  -fx-background-radius: 14px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+  -fx-padding: 12px;
+  -fx-spacing: 8px;
+  -fx-effect: dropshadow(gaussian, -dm-sombra-fuerte, 40, 0, 0, 14);
+}
+.dm-paleta__lista,
+.dm-paleta__lista:focused {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-padding: 0;
+  -fx-faint-focus-color: transparent;
+  -fx-focus-color: transparent;
+}
+.dm-paleta__lista .list-cell {
+  -fx-background-color: transparent;
+  -fx-background-radius: 10px;
+  -fx-padding: 0 12px;
+  -fx-cell-size: 46px;
+  -fx-text-fill: -dm-texto;
+}
+.dm-paleta__lista .list-cell:filled:hover { -fx-background-color: -dm-superficie-hundida; }
+.dm-paleta__lista .list-cell:filled:selected,
+.dm-paleta__lista:focused .list-cell:filled:selected {
+  -fx-background-color: -dm-primario-suave;
+}
+.dm-paleta__lista .list-cell .ikonli-font-icon { -fx-icon-color: -dm-texto-muted; }
+.dm-paleta__lista .list-cell:selected .ikonli-font-icon { -fx-icon-color: -dm-primario; }
+.dm-paleta__titulo { -fx-text-fill: -dm-texto; -fx-font-weight: 600; }
+.dm-paleta__subtitulo { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.8125em; }
+.dm-paleta__vacio { -fx-text-fill: -dm-texto-muted; -fx-padding: 20px 8px; }
+.dm-paleta__ayuda { -fx-text-fill: -dm-texto-muted; -fx-font-size: 0.75em; -fx-padding: 0 4px; }
+
+/* ================= ContadorDenominaciones ================= */
+.dm-contador__titulo {
+  -fx-font-size: 0.875em;
+  -fx-font-weight: 600;
+  -fx-text-fill: -dm-texto-secundario;
+  -fx-padding: 0 0 4 0;
+}
+.dm-contador__denominacion { -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-contador__subtotal { -fx-text-fill: -dm-texto; -fx-font-weight: 500; }
+.dm-contador__subtotal--vacio { -fx-text-fill: -dm-texto-muted; -fx-font-weight: normal; }
+.dm-contador__pie {
+  -fx-padding: 12 16 12 16;
+  -fx-background-color: -dm-superficie-alta;
+  -fx-background-radius: 10px;
+  -fx-border-color: -dm-borde;
+  -fx-border-radius: 10px;
+}
+.dm-contador__total-etiqueta { -fx-font-size: 1em; -fx-font-weight: 600; -fx-text-fill: -dm-texto-secundario; }
+.dm-contador__total { -fx-font-size: 1.75em; -fx-font-weight: bold; -fx-text-fill: -dm-texto; }
+
+/* ================= AsistenteCierreCaja ================= */
+.dm-cierre__paso { -fx-padding: 4 0 0 0; }
+.dm-cierre__ayuda { -fx-text-fill: -dm-texto-secundario; }
+.dm-cierre__titulo { -fx-font-size: 0.9em; -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-cierre__nota { -fx-font-size: 0.8em; -fx-text-fill: -dm-texto-muted; }
+.dm-cierre__fila-etiqueta { -fx-text-fill: -dm-texto-secundario; }
+.dm-cierre__fila-etiqueta--fuerte { -fx-font-weight: 600; -fx-text-fill: -dm-texto; }
+.dm-cierre__fila-valor { -fx-text-fill: -dm-texto; }
+.dm-cierre__fila-valor--fuerte { -fx-font-weight: bold; }
+.dm-cierre__separador { -fx-background-color: -dm-borde; }
+.dm-cierre__diferencia {
+  -fx-padding: 14 20 14 20;
+  -fx-background-radius: 14px;
+  -fx-border-radius: 14px;
+  -fx-border-width: 1px;
+}
+.dm-cierre__diferencia-texto { -fx-font-size: 2em; -fx-font-weight: bold; }
+.dm-cierre__diferencia--cuadra { -fx-background-color: -dm-exito-suave; -fx-border-color: -dm-exito; }
+.dm-cierre__diferencia--cuadra .dm-cierre__diferencia-texto { -fx-text-fill: -dm-exito; }
+.dm-cierre__diferencia--sobra { -fx-background-color: -dm-advertencia-suave; -fx-border-color: -dm-advertencia; }
+.dm-cierre__diferencia--sobra .dm-cierre__diferencia-texto { -fx-text-fill: -dm-advertencia; }
+.dm-cierre__diferencia--falta { -fx-background-color: -dm-peligro-suave; -fx-border-color: -dm-peligro; }
+.dm-cierre__diferencia--falta .dm-cierre__diferencia-texto { -fx-text-fill: -dm-peligro; }

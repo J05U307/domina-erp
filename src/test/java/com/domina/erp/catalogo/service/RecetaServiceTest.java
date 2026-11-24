@@ -1,5 +1,6 @@
 package com.domina.erp.catalogo.service;
 
+import com.domina.erp.soporte.UsuariosDePrueba;
 import com.domina.erp.catalogo.dto.CategoriaRequest;
 import com.domina.erp.catalogo.dto.DetalleRecetaRequest;
 import com.domina.erp.catalogo.dto.ProductoCreateRequest;
@@ -56,6 +57,7 @@ class RecetaServiceTest {
 
     @Autowired
     private AuthService authService;
+    @Autowired private UsuariosDePrueba usuariosPrueba;
 
     @Autowired
     private SesionUsuario sesionUsuario;
@@ -68,7 +70,7 @@ class RecetaServiceTest {
     @BeforeEach
     void prepararDatos() {
         sesionUsuario.cerrar();
-        authService.iniciarSesion(new LoginRequest("admin", "admin123"));
+        usuariosPrueba.iniciarSesionAdministrador();
 
         Long unidadId = unidadMedidaRepository.findByNombre("gramo").orElseThrow().getId();
         categoriaId = categoriaService.crear(new CategoriaRequest("TEST-Cat", null)).id();
