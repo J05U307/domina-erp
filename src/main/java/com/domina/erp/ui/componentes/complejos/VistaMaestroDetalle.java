@@ -68,7 +68,7 @@ import java.util.function.Supplier;
  */
 public final class VistaMaestroDetalle<M> {
 
-    public static final double ANCHO_LISTA = 340;
+    public static final double ANCHO_LISTA = 400;
     public static final double ANCHO_MINIMO_LISTA = 280;
     private static final int TAMANO_PAGINA = 30;
     private static final double ALTO_FILA_INICIAL = 48;
