@@ -72,14 +72,6 @@ public class PantallaRecetas extends PantallaLista<VarianteResponse> {
          .sustantivo("variante", "variantes").id(VarianteResponse::id);
     }
 
-    @Override
-    protected javafx.scene.Node construir() {
-        javafx.scene.Node raiz = super.construir();
-        // La tabla mide sus filas (la mínima de TablaDatos deja hueco con pocas variantes).
-        ((javafx.scene.layout.Region) tabla().nodo()).setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        return raiz;
-    }
-
     private void alCargar(List<VarianteResponse> datos) {
         boolean haySin = LogicaCatalogo.haySinReceta(datos);
         if (!filtroInicialAplicado) {
