@@ -33,7 +33,7 @@ final class DatosCafeteria {
             new UsuarioDemo("josue", "Josue", "Cusquisiban Alcantara", Roles.CAJERO),
             new UsuarioDemo("luis", "Luis", "Ibanez Araujo", Roles.COMPRAS),
             new UsuarioDemo("alison", "Alison", "Cipriano Gomez", Roles.ADMINISTRADOR),
-            new UsuarioDemo("camila", "Camila", "Rojas Paredes", Roles.ALMACEN));
+            new UsuarioDemo("camila", "Camila", "Alva Alvarez", Roles.ALMACEN));
 
     static final String CAJERO = "josue";
     static final String COMPRAS = "luis";
