@@ -73,9 +73,11 @@ public final class MenuUsuario extends Button {
 
         Switch reducir = Switch.de("Reducir animaciones");
         reducir.valorProperty().bindBidirectional(Preferencias.get().reducirAnimacionesProperty());
+        // Sin onAction: el Switch alterna solo al soltar el mouse dentro de él.
+        // El CustomMenuItem ya dispara su acción al hacer clic en el contenido;
+        // alternar aquí también lo devolvería a su valor anterior.
         CustomMenuItem itemReducir = new CustomMenuItem(reducir, false);
         itemReducir.getStyleClass().add("dm-menu-usuario__switch");
-        itemReducir.setOnAction(e -> reducir.setSelected(!reducir.isSelected()));
         menu.getItems().add(itemReducir);
 
         MenuItem salir = new MenuItem("Cerrar sesión", Iconos.crear(Iconos.SALIR, Tokens.ICONO_SM));
