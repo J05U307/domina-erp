@@ -113,7 +113,7 @@ public class InventarioService {
 
     /**
      * Igual que {@link #registrarMovimiento(Insumo, TipoMovimiento, BigDecimal, String, Long, Long)}
-     * pero con el costo por unidad base que se guarda en el movimiento (V4, para valorizar en
+     * pero con el costo por unidad base que se guarda en el movimiento (para valorizar en
      * reportes). {@code costoUnitario} null → costo promedio vigente del insumo (leído tras el
      * bloqueo). Compras pasa el costo de esa compra por unidad base.
      */

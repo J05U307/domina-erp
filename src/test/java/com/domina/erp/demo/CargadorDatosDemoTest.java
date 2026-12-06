@@ -84,7 +84,7 @@ class CargadorDatosDemoTest {
         assertThat(jdbc.queryForObject("select count(distinct s.id_caja) from venta v "
                 + "join sesion_caja s on s.id_sesion_caja = v.id_sesion_caja", Long.class)).isEqualTo(2);
 
-        // Fechas en el pasado y coherentes; costo unitario V4 guardado en cada salida por venta
+        // Fechas en el pasado y coherentes; costo unitario guardado en cada salida por venta
         assertThat(contar("venta v where v.fecha < current_date - 3")).isPositive();
         assertThat(contar("movimiento_inventario m join venta v on v.id_venta = m.id_venta where m.fecha <> v.fecha"))
                 .isZero();

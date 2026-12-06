@@ -11,9 +11,9 @@ import java.util.List;
 /**
  * Reporte de ventas CONFIRMADAS del periodo (CU-17). Montos escala 2 HALF_UP.
  * <ul>
- *   <li>Costo de una venta = Σ cantidad descontada × costo unitario guardado en el movimiento
- *       (V4); si falta (ventas anteriores a V4) se usa el costo promedio actual y la ganancia se
- *       marca {@code estimada}. Ganancia = total − costo; margen % = ganancia / total × 100.</li>
+ *   <li>Costo de una venta = Σ cantidad descontada × costo unitario guardado en el movimiento;
+ *       si falta, se usa el costo promedio actual y la ganancia se marca {@code estimada}.
+ *       Ganancia = total − costo; margen % = ganancia / total × 100.</li>
  *   <li>{@code porDia}: todos los días del periodo (0 si no hubo ventas); {@code porHora}: las 24
  *       horas (0–23) con 0 si no hubo ventas.</li>
  *   <li>{@code topProductos}: todos los vendidos, de más a menos unidades (la UI corta el top).

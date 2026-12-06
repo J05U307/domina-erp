@@ -24,7 +24,7 @@ import java.util.Set;
 
 /**
  * Ventas con el flujo normal del POS ({@link VentaService#registrar}): precio vigente, descuento de
- * stock por receta y costo unitario (V4) guardado en cada SALIDA_VENTA. Carrito de 1–3 productos
+ * stock por receta y costo unitario guardado en cada SALIDA_VENTA. Carrito de 1–3 productos
  * según su popularidad; pago en efectivo (con vuelto), Yape, Plin, tarjeta (con n.º de operación)
  * o mixto; a veces con cliente.
  */

@@ -12,7 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Apoyo de tests: el ERP ya no trae usuario por defecto (V5), así que cada test que necesita
+ * Apoyo de tests: el ERP no trae usuario por defecto, así que cada test que necesita
  * sesión crea (o reutiliza) su propio administrador de prueba.
  *
  * <p>Uso: {@code @Autowired UsuariosDePrueba usuariosPrueba;} y en el {@code @BeforeEach}
