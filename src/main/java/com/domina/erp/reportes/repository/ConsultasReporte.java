@@ -52,7 +52,7 @@ public class ConsultasReporte {
                             BigDecimal cantidad, BigDecimal subtotal) {
     }
 
-    /** Movimiento con el costo guardado (null antes de V4) y el costo promedio actual del insumo. */
+    /** Movimiento con el costo guardado (puede ser null) y el costo promedio actual del insumo. */
     public record FilaConsumo(Long idVenta, Long idInsumo, BigDecimal cantidad, BigDecimal costoUnitario,
                               BigDecimal costoPromedio) {
     }

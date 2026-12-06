@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
 /**
- * Doc 6 §17 + V3 (usuario y observación de cierre). Una sola sesión ABIERTA por caja: lo
+ * Doc 6 §17 + usuario y observación de cierre. Una sola sesión ABIERTA por caja: lo
  * garantiza la BD (columna auxiliar {@code abierta_unica} en H2, índice parcial en PostgreSQL;
  * ninguna se mapea aquí).
  */

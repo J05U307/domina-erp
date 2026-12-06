@@ -38,3 +38,18 @@ logs/
 ### Configuración local con secretos (token de Factiliza) ###
 config/local.properties
 *.local.properties
+
+### Documentos de oficina (solo locales; el informe se versiona en Markdown) ###
+*.docx
+*.doc
+*.dotx
+*.pdf
+*.pptx
+*.ppt
+*.potx
+.~lock.*#
+~$*
+
+### Informe: entorno de Python y salida generada (Word/PDF) ###
+.venv/
+DOCUMENTACION/informe/salida/

@@ -59,8 +59,8 @@ public class MovimientoInventario {
     private String motivo;
 
     /**
-     * V4: costo por unidad base al registrar el movimiento (promedio vigente; en ENTRADA_COMPRA, el
-     * costo de esa compra). Null en movimientos anteriores a V4.
+     * Costo por unidad base al registrar el movimiento (promedio vigente; en ENTRADA_COMPRA, el
+     * costo de esa compra). Puede ser null (los reportes usan el costo promedio actual).
      */
     @Column(name = "costo_unitario", precision = 14, scale = 6)
     private BigDecimal costoUnitario;

@@ -20,7 +20,7 @@ Corregido (aditivo): los parámetros de texto opcionales de `InsumoRepository`, 
    `CREATE ROLE domina LOGIN PASSWORD '...';` y `CREATE DATABASE domina_erp OWNER domina ENCODING 'UTF8';`
 2. Definir variables de entorno: `DOMINA_DB_PASSWORD` (obligatoria) y, si difieren del valor por defecto, `DOMINA_DB_HOST`, `DOMINA_DB_PORT`, `DOMINA_DB_NAME`, `DOMINA_DB_USER`.
 3. Arrancar con el perfil: `SPRING_PROFILES_ACTIVE=postgresql` (o `--spring.profiles.active=postgresql`). El perfil `src/main/resources/application-postgresql.properties` ya trae URL, driver y `spring.flyway.locations=classpath:db/migration/postgresql`.
-4. Al primer arranque Flyway crea las tablas y datos base desde `db/migration/postgresql/`; no hay usuario por defecto: la app muestra "Configuración inicial" para crear el primer administrador (V5 borra el antiguo `admin` de desarrollo si nunca se usó).
+4. Al primer arranque Flyway crea las tablas y datos base desde `db/migration/postgresql/`; no hay usuario por defecto: la app muestra "Configuración inicial" para crear el primer administrador. El esquema completo está en una sola migración (`V1__esquema_inicial.sql`); `database/esquema_postgresql.sql` es una copia para aplicarla a mano.
 5. Migrar datos existentes de H2 (si hacen falta): exportar con `SCRIPT` o CSV desde H2 e importar con `COPY`; después ajustar las secuencias de identidad (`ALTER TABLE t ALTER COLUMN id RESTART WITH max+1`). Para pruebas, empezar con base vacía es suficiente.
 6. Verificar: arrancar la app, iniciar sesión y recorrer listados con búsqueda (insumos, productos, usuarios) y movimientos con filtro de fechas.
 
@@ -36,10 +36,10 @@ El driver ya viene en el jar (el binario incluye H2 y PostgreSQL). Para quitar H
 - Índices únicos parciales y columnas generadas se escriben aparte por motor.
 - Los tests corren sobre H2: no dependen de su comportamiento propio (orden de nulos, `LIKE` insensible). Orden de nulos: `DEFAULT_NULL_ORDERING=HIGH` imita a PostgreSQL; si un `order by` depende de nulos, usar `nulls first/last` explícito.
 
-## 4. Pendientes y puntos a vigilar (no verificados: no hay PostgreSQL instalado)
+## 4. Pendientes y puntos a vigilar
 
 - Probar `MovimientoInventarioRepository.buscar`: usa `:desde is null` con `OffsetDateTime`; si PostgreSQL protesta por el tipo del parámetro, dividir en dos consultas o construir el filtro con Criteria/Specification.
-- Probar las migraciones de PostgreSQL en una base vacía antes de la entrega.
+- Verificado (PostgreSQL 18): la V1 se aplica en una base vacía, Hibernate valida las entidades y `--datos-demo` carga todo el escenario.
 - Se puede añadir una prueba con Testcontainers (PostgreSQL) en CI.
 
 ## 5. Destino previsto: Supabase con varias cajas

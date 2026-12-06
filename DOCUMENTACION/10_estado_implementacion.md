@@ -553,6 +553,6 @@ Diferencia = contado − esperado; si ≠ 0 la observación es obligatoria.
     16 clientes, ~45 compras, 30 días de ventas con caja, mermas y alertas).
     Arranca sin JavaFX y se cierra; no duplica (`--forzar` solo agrega).
 -   Fechas pasadas con UPDATE JPQL tras cada operación; caja fijada solo
-    en memoria (`CajaLocal.usarTemporalmente`). `Scripts/datos_prueba.sql`
-    queda obsoleto. Guía: `Scripts/README.md`.
+    en memoria (`CajaLocal.usarTemporalmente`). El antiguo `Scripts/datos_prueba.sql`
+    se eliminó. Guía: `Scripts/README.md`.
 -   645 pruebas en verde.

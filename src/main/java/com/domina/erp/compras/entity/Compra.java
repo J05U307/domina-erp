@@ -25,7 +25,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Doc 6 §14 + V2 (comprobante adjunto). Las líneas se guardan y borran en cascada con la compra. */
+/** Doc 6 §14 + comprobante adjunto. Las líneas se guardan y borran en cascada con la compra. */
 @Entity
 @Table(name = "compra")
 @Getter

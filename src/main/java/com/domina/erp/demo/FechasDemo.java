@@ -10,7 +10,7 @@ import java.time.OffsetDateTime;
 
 /**
  * Lleva al pasado lo que los Services registraron "ahora". Cada operación se crea con su Service
- * (stock, costo promedio y costo unitario V4 salen del flujo normal) y luego se le pone la fecha
+ * (stock, costo promedio y costo unitario salen del flujo normal) y luego se le pone la fecha
  * simulada con UPDATE JPQL portables. Todo lo de una misma operación recibe la misma fecha
  * (p. ej. la venta, sus pagos y sus SALIDA_VENTA).
  */

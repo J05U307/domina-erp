@@ -45,7 +45,7 @@ public record ReporteInventarioResponse(
 
     /**
      * MERMA, AJUSTE_ENTRADA o AJUSTE_SALIDA (más recientes primero). Valor = cantidad × costo
-     * guardado; {@code estimado} si es anterior a V4 (se usa el costo promedio actual).
+     * guardado; {@code estimado} si el movimiento no tiene costo guardado (se usa el costo promedio actual).
      */
     public record Movimiento(LocalDateTime fecha,
                              Long idInsumo,

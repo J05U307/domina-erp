@@ -86,6 +86,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
+        <!-- Soporte de PostgreSQL para Flyway (desde Flyway 10 va en un módulo aparte). -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
 
         <!-- ===== Archivos adjuntos (shared.archivos) ===== -->
         <!-- Cloudflare R2 vía API S3. Solo el cliente HTTP liviano de java.net (sin Netty ni Apache). -->

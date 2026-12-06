@@ -50,8 +50,8 @@ import java.util.TreeMap;
  * <ul>
  *   <li>Permisos: ventas e Inicio → ADMINISTRADOR; inventario → ADMINISTRADOR o ALMACEN;
  *       compras → ADMINISTRADOR o COMPRAS. Otro rol → {@code SIN_PERMISO}.</li>
- *   <li>Costo de venta = Σ cantidad descontada (SALIDA_VENTA) × costo unitario guardado (V4).
- *       Sin costo guardado (ventas anteriores a V4) se usa el costo promedio actual y se marca
+ *   <li>Costo de venta = Σ cantidad descontada (SALIDA_VENTA) × costo unitario guardado.
+ *       Sin costo guardado (movimientos sin costo guardado) se usa el costo promedio actual y se marca
  *       {@code estimada}.</li>
  *   <li>Por día y por hora se agrupa aquí (zona del sistema): ver {@link ConsultasReporte}.</li>
  * </ul>

@@ -16,11 +16,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -145,48 +143,18 @@ class InstalacionServiceTest {
         assertEquals("USERNAME_DUPLICADO", ex.getCodigo());
     }
 
-    // ------------------------------------------------------------- migración V5
+    // ------------------------------------------------------------- esquema V1
 
     @Test
-    void laBaseNoTraeElUsuarioSemillaYV5EstaAplicada() {
+    void laBaseNoTraeUsuariosYSoloTieneLaMigracionV1() {
         assertEquals(0, jdbc.queryForObject("select count(*) from usuario where username = 'admin'", Integer.class));
         assertEquals(1, jdbc.queryForObject(
-                "select count(*) from flyway_schema_history where version = '5' and success = true", Integer.class));
-        // Los datos base de la V1 siguen ahí.
+                "select count(*) from flyway_schema_history where version is not null", Integer.class));
+        assertEquals(1, jdbc.queryForObject(
+                "select count(*) from flyway_schema_history where version = '1' and success = true", Integer.class));
+        // Datos base de la V1.
         assertEquals(4, jdbc.queryForObject("select count(*) from rol", Integer.class));
         assertTrue(jdbc.queryForObject("select count(*) from caja where nombre = 'Caja principal'", Integer.class) == 1);
         assertTrue(jdbc.queryForObject("select count(*) from medio_pago", Integer.class) >= 4);
-    }
-
-    @Test
-    void v5BorraLaSemillaSinHistorialYConservaLaQueTieneRegistros() throws Exception {
-        Long idRol = jdbc.queryForObject("select id_rol from rol where nombre = 'ADMINISTRADOR'", Long.class);
-        insertarSemilla(idRol);
-        ejecutarV5();
-        assertEquals(0, jdbc.queryForObject("select count(*) from usuario where username = 'admin'", Integer.class));
-
-        Long idSemilla = insertarSemilla(idRol);
-        Long idCaja = jdbc.queryForObject("select id_caja from caja where nombre = 'Caja principal'", Long.class);
-        jdbc.update("insert into sesion_caja (id_caja, id_usuario_apertura, monto_inicial, fecha_cierre, estado) "
-                + "values (?, ?, 0, current_timestamp, 'CERRADA')", idCaja, idSemilla);
-        ejecutarV5();
-        assertEquals(1, jdbc.queryForObject("select count(*) from usuario where username = 'admin'", Integer.class));
-    }
-
-    private Long insertarSemilla(Long idRol) {
-        jdbc.update("insert into usuario (id_rol, nombres, apellidos, username, password_hash, estado) "
-                + "values (?, 'Administrador', 'Sistema', 'admin', 'x', 'ACTIVO')", idRol);
-        return jdbc.queryForObject("select id_usuario from usuario where username = 'admin'", Long.class);
-    }
-
-    private void ejecutarV5() throws Exception {
-        for (String carpeta : new String[]{"h2", "postgresql"}) {
-            String sql = new ClassPathResource("db/migration/" + carpeta + "/V5__sin_usuario_por_defecto.sql")
-                    .getContentAsString(StandardCharsets.UTF_8);
-            String sinComentarios = sql.lines().filter(l -> !l.trim().startsWith("--"))
-                    .collect(Collectors.joining("\n")).trim();
-            jdbc.update(sinComentarios.endsWith(";")
-                    ? sinComentarios.substring(0, sinComentarios.length() - 1) : sinComentarios);
-        }
     }
 }
