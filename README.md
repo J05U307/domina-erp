@@ -266,3 +266,6 @@ Cada módulo de negocio tiene los subpaquetes `controller`, `dto`, `entity`,
 -   Guía de ejecución y problemas comunes: `DOCUMENTACION/Guia_ejecucion.md`
 -   Base de datos en PostgreSQL: `DOCUMENTACION/Guia_postgresql.md`
 -   Casos de uso, modelos y arquitectura: `DOCUMENTACION/`
+-   Informe final: `DOCUMENTACION/informe/informe.md`. Se convierte a Word y
+    PDF con `DOCUMENTACION/informe/generar_word.py` (instrucciones al inicio
+    del script; el PDF necesita ONLYOFFICE).
