@@ -45,3 +45,7 @@ config/local.properties
 *.dotx
 .~lock.*#
 ~$*
+
+### Informe: entorno de Python y salida generada (Word/PDF) ###
+.venv/
+DOCUMENTACION/informe/salida/
