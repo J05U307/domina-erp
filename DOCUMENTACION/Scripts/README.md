@@ -112,14 +112,8 @@ muestran en el resumen.
     orden: crea cada operación con su Service y luego le pone la fecha
     simulada con UPDATE JPQL portables (venta, sus pagos y sus salidas de
     inventario con la misma fecha; compra y sus entradas; apertura/cierre y
-    movimientos de caja; mermas). El costo unitario (V4) de cada salida lo
+    movimientos de caja; mermas). El costo unitario de cada salida lo
     guarda el flujo normal de venta.
 -   La caja de cada venta se fija **solo en memoria** durante la carga
     (`CajaLocal.usarTemporalmente`): la caja elegida en esta PC
     (`domina.caja.id` o preferencias) no cambia.
-
-## Script viejo
-
-`datos_prueba.sql` es **obsoleto** (usuarios `cajero1/compras1/almacen1`,
-sin compras ni ventas, stock fijado a mano). Se conserva solo como
-referencia histórica; no usarlo.
