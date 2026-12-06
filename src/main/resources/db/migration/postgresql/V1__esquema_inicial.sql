@@ -1,7 +1,8 @@
 -- ============================================================
--- ERP DOMINA CAFE DE ESPECIALIDAD
--- Base de datos: PostgreSQL (etapa final)
--- Version: V1 (equivalente funcional de db/migration/h2/V1)
+-- DOMINA ERP
+-- Base de datos: PostgreSQL (perfil postgresql)
+-- Version: V1 (esquema completo en una sola migracion;
+--          equivalente funcional de db/migration/h2/V1)
 -- ============================================================
 -- Mismo modelo fisico que la V1 de H2. Unica diferencia:
 --   * La regla "una sola sesion ABIERTA por caja" usa un indice unico
@@ -128,6 +129,10 @@ CREATE TABLE insumo (
     descripcion VARCHAR(250),
     stock_actual NUMERIC(14,4) NOT NULL DEFAULT 0,
     stock_minimo NUMERIC(14,4) NOT NULL DEFAULT 0,
+    -- Costo por unidad BASE. Lo recalcula la confirmacion de compras
+    -- (promedio ponderado); salidas, mermas y ajustes no lo cambian.
+    costo_promedio NUMERIC(14,6) NOT NULL DEFAULT 0,
+    ultimo_costo NUMERIC(14,6),
     estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
 
     CONSTRAINT fk_insumo_unidad_base
@@ -140,6 +145,12 @@ CREATE TABLE insumo (
 
     CONSTRAINT ck_insumo_stock_minimo
         CHECK (stock_minimo >= 0),
+
+    CONSTRAINT ck_insumo_costo_promedio
+        CHECK (costo_promedio >= 0),
+
+    CONSTRAINT ck_insumo_ultimo_costo
+        CHECK (ultimo_costo IS NULL OR ultimo_costo >= 0),
 
     CONSTRAINT ck_insumo_estado
         CHECK (estado IN ('ACTIVO', 'INACTIVO'))
@@ -291,6 +302,10 @@ CREATE TABLE compra (
     numero_documento VARCHAR(50),
     total NUMERIC(12,2) NOT NULL DEFAULT 0,
     estado VARCHAR(20) NOT NULL DEFAULT 'EN_PROCESO',
+    -- Comprobante del proveedor adjunto (opcional): clave en el almacen de
+    -- archivos y nombre original del archivo.
+    comprobante_ref VARCHAR(500),
+    comprobante_nombre VARCHAR(255),
 
     CONSTRAINT fk_compra_proveedor
         FOREIGN KEY (id_proveedor)
@@ -390,6 +405,10 @@ CREATE TABLE sesion_caja (
     monto_esperado NUMERIC(12,2),
     monto_contado NUMERIC(12,2),
     diferencia NUMERIC(12,2),
+    -- Usuario que cerro la sesion (puede ser distinto del que la abrio) y
+    -- explicacion del cajero cuando lo contado no coincide con lo esperado.
+    id_usuario_cierre BIGINT,
+    observacion_cierre VARCHAR(500),
     estado VARCHAR(20) NOT NULL DEFAULT 'ABIERTA',
 
     CONSTRAINT fk_sesion_caja_caja
@@ -399,6 +418,11 @@ CREATE TABLE sesion_caja (
 
     CONSTRAINT fk_sesion_caja_usuario
         FOREIGN KEY (id_usuario_apertura)
+        REFERENCES usuario(id_usuario)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_sesion_caja_usuario_cierre
+        FOREIGN KEY (id_usuario_cierre)
         REFERENCES usuario(id_usuario)
         ON DELETE RESTRICT,
 
@@ -580,6 +604,10 @@ CREATE TABLE movimiento_inventario (
     cantidad NUMERIC(14,4) NOT NULL,
     fecha TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     motivo VARCHAR(250),
+    -- Costo por unidad base al registrar el movimiento: costo promedio
+    -- vigente en SALIDA_VENTA, MERMA y AJUSTE_*; costo de la compra en
+    -- ENTRADA_COMPRA.
+    costo_unitario NUMERIC(14,6),
 
     CONSTRAINT fk_movimiento_inventario_insumo
         FOREIGN KEY (id_insumo)
@@ -707,9 +735,9 @@ INSERT INTO medio_pago (nombre, tipo) VALUES
 -- 6. Una compra CONFIRMADA no debe anularse en V1.
 -- 7. movimiento_inventario constituye la base del futuro Kardex.
 -- 8. No se crea una tabla ticket; el ticket se obtiene de venta y relaciones.
--- 9. Este script crea el esquema y los datos base. El usuario administrador
---    inicial NO se inserta aqui: se crea desde Java (hash BCrypt) al primer
---    arranque si la tabla usuario esta vacia.
+-- 9. Este script crea el esquema y los datos base. No se inserta ningun
+--    usuario: el primer administrador se crea en la pantalla
+--    "Configuracion inicial" del primer arranque (hash BCrypt).
 -- 10. En JPA (ddl-auto=validate): usar GenerationType.IDENTITY, BigDecimal
 --     para NUMERIC y @Enumerated(EnumType.STRING) para los VARCHAR de
 --     estado/tipo.
