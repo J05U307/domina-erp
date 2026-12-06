@@ -74,11 +74,7 @@ Con varias cajas contra la misma BD (Supabase), solo la primera que guarde
 crea el administrador; si otra PC lo intenta a la vez recibe "El sistema ya
 tiene un administrador" y pasa al login.
 
-Bases de datos antiguas: hasta la migración V4 la app creaba un usuario de
-desarrollo `admin`. La migración **V5** lo borra si nunca se usó; si ya
-tiene ventas, compras, sesiones de caja o movimientos, se conserva para no
-perder el historial (desactivarlo o cambiarle la clave desde Usuarios). Si
-se perdió el acceso de todos los administradores, basta con dejarlos
+Si se perdió el acceso de todos los administradores, basta con dejarlos
 inactivos en la BD para que la app vuelva a mostrar la configuración
 inicial.
 
