@@ -38,3 +38,10 @@ logs/
 ### Configuración local con secretos (token de Factiliza) ###
 config/local.properties
 *.local.properties
+
+### Documentos Word (solo locales; el informe se versiona en Markdown) ###
+*.docx
+*.doc
+*.dotx
+.~lock.*#
+~$*
